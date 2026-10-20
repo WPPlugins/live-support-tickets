@@ -1,0 +1,389 @@
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Live Support Tickets & Contact Forms\n"
+"POT-Creation-Date: 2025-02-06 10:03+0200\n"
+"PO-Revision-Date: 2024-03-06 18:19+0200\n"
+"Last-Translator: VideoWhisper.com <submit.ticket@videowhisper.com>\n"
+"Language-Team: VideoWhisper.com <submit.ticket@videowhisper.com>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+"X-Generator: Poedit 3.5\n"
+"X-Poedit-Basepath: ..\n"
+"X-Poedit-Flags-xgettext: --add-comments=translators:\n"
+"X-Poedit-WPHeader: live-support-tickets.php\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+"X-Poedit-KeywordsList: __;_e;_n:1,2;_x:1,2c;_ex:1,2c;_nx:4c,1,2;esc_attr__;"
+"esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c;_n_noop:1,2;"
+"_nx_noop:3c,1,2;__ngettext_noop:1,2\n"
+"X-Poedit-SearchPath-0: .\n"
+"X-Poedit-SearchPathExcluded-0: *.min.js\n"
+"X-Poedit-SearchPathExcluded-1: server/vendor\n"
+
+#: inc/options.php:14 inc/options.php:187
+msgid "Settings"
+msgstr ""
+
+#: inc/options.php:64
+msgid "Add Plugins"
+msgstr ""
+
+#: inc/options.php:73 inc/shortcodes.php:842
+msgid "Contact Support"
+msgstr ""
+
+#: inc/options.php:99
+msgid "Conversations"
+msgstr ""
+
+#: inc/options.php:108
+msgid "Contacts"
+msgstr ""
+
+#: inc/options.php:117
+msgid "New Conversation"
+msgstr ""
+
+#: inc/options.php:126
+msgid "Invite"
+msgstr ""
+
+#: inc/options.php:135
+msgid "Form Invite"
+msgstr ""
+
+#: inc/options.php:144
+msgid "Setup Pages"
+msgstr ""
+
+#: inc/options.php:156
+msgid "Accounts"
+msgstr ""
+
+#: inc/options.php:165
+msgid "Account Plans"
+msgstr ""
+
+#: inc/options.php:177
+msgid "Account Status"
+msgstr ""
+
+#: inc/options.php:197
+msgid "Documentation"
+msgstr ""
+
+#: inc/options.php:216
+msgid "Support Conversations"
+msgstr ""
+
+#: inc/options.php:228 inc/options.php:2056 inc/shortcodes.php:852
+msgid "My Conversations"
+msgstr ""
+
+#: inc/options.php:240 inc/options.php:2061
+msgid "My Accounts"
+msgstr ""
+
+#: inc/options.php:1040 inc/options.php:1480 inc/options.php:1616
+#: inc/options.php:1952
+msgid "&laquo;"
+msgstr ""
+
+#: inc/options.php:1041 inc/options.php:1481 inc/options.php:1617
+#: inc/options.php:1953
+msgid "&raquo;"
+msgstr ""
+
+#. translators: %s is the number of items
+#: inc/options.php:1475
+#, php-format
+msgid "%s item"
+msgid_plural "%s items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/options.php:2055 inc/shortcodes.php:937 template-support.php:25
+msgid "Support"
+msgstr ""
+
+#: inc/options.php:2057
+msgid "Support Terms"
+msgstr ""
+
+#: inc/options.php:2060
+msgid "My Fees"
+msgstr ""
+
+#: inc/options.php:2063
+msgid "Contact Login"
+msgstr ""
+
+#: inc/server.php:84 inc/server.php:680 inc/shortcodes.php:852
+msgid "New"
+msgstr ""
+
+#: inc/server.php:85 inc/server.php:682
+msgid "Answered"
+msgstr ""
+
+#: inc/server.php:86 inc/server.php:684
+msgid "Closed"
+msgstr ""
+
+#: inc/server.php:87 inc/server.php:685
+msgid "Public"
+msgstr ""
+
+#: inc/server.php:88 inc/server.php:686
+msgid "Locked"
+msgstr ""
+
+#: inc/server.php:89 inc/server.php:681
+msgid "Pending"
+msgstr ""
+
+#: inc/server.php:90 inc/server.php:683
+msgid "Pending Answered"
+msgstr ""
+
+#: inc/server.php:116
+msgid "#NotFound"
+msgstr ""
+
+#: inc/server.php:127
+msgid "Never"
+msgstr ""
+
+#: inc/server.php:662
+msgid "Open Conversation"
+msgstr ""
+
+#: inc/server.php:663
+msgid "Add Contact"
+msgstr ""
+
+#: inc/server.php:664
+msgid "Remove Contact"
+msgstr ""
+
+#: inc/server.php:665
+msgid "Contact Name"
+msgstr ""
+
+#: inc/server.php:666 live-support-tickets.php:377
+msgid "Contact"
+msgstr ""
+
+#: inc/server.php:667
+msgid "Contact Type"
+msgstr ""
+
+#: inc/server.php:668 inc/shortcodes.php:270
+msgid "Email"
+msgstr ""
+
+#: inc/server.php:669
+msgid "Contact Role"
+msgstr ""
+
+#: inc/server.php:670
+msgid "Upload"
+msgstr ""
+
+#: inc/server.php:671
+msgid "Insert Recording"
+msgstr ""
+
+#: inc/server.php:674
+msgid "Send"
+msgstr ""
+
+#: inc/server.php:675
+msgid "Send Message"
+msgstr ""
+
+#: inc/server.php:676
+msgid "Write your message here"
+msgstr ""
+
+#: inc/server.php:677
+msgid "Emoticons"
+msgstr ""
+
+#: inc/server.php:678
+msgid "Nevermind"
+msgstr ""
+
+#: inc/server.php:679
+msgid "All"
+msgstr ""
+
+#: inc/server.php:687
+msgid "Status"
+msgstr ""
+
+#: inc/server.php:688
+msgid "Created"
+msgstr ""
+
+#: inc/server.php:689
+msgid "Updated"
+msgstr ""
+
+#: inc/server.php:722
+msgid "My Language"
+msgstr ""
+
+#: inc/server.php:723
+msgid ""
+"Language you will be using in conversations and target for translations."
+msgstr ""
+
+#: inc/server.php:1442
+msgid "Contact fields updated."
+msgstr ""
+
+#: inc/server.php:2115
+msgid "Contact participated with messages in this conversation. Cannot remove."
+msgstr ""
+
+#: inc/server.php:2122
+msgid "Contact was removed from conversation."
+msgstr ""
+
+#: inc/server.php:2137
+msgid "Tag already exists."
+msgstr ""
+
+#: inc/server.php:2141
+msgid "Conversation was tagged."
+msgstr ""
+
+#: inc/server.php:2143
+msgid "Empty tag."
+msgstr ""
+
+#: inc/server.php:2154
+msgid "Tag not found."
+msgstr ""
+
+#: inc/server.php:2158
+msgid "Tag removed."
+msgstr ""
+
+#: inc/server.php:2187
+msgid "Invalid email address."
+msgstr ""
+
+#: inc/server.php:2197
+msgid "Unsupported email provider."
+msgstr ""
+
+#: inc/server.php:2261
+msgid "Contact was added to conversation."
+msgstr ""
+
+#: inc/server.php:2905
+msgid "This contact was already confirmed."
+msgstr ""
+
+#: inc/server.php:3122
+msgid ""
+"Please check your Inbox for confirmation email with link to proceed further. "
+"Check Spam folder if not found. Register with a different email if your "
+"current mail server does not receive notification for any reason."
+msgstr ""
+
+#: inc/shortcodes.php:202
+msgid "You are logged with email:"
+msgstr ""
+
+#: inc/shortcodes.php:204
+msgid "Logout"
+msgstr ""
+
+#: inc/shortcodes.php:220
+msgid "Contact not found for :"
+msgstr ""
+
+#: inc/shortcodes.php:252
+msgid "Login link sent to:"
+msgstr ""
+
+#: inc/shortcodes.php:252
+msgid "Access link is valid for 1 hour."
+msgstr ""
+
+#: inc/shortcodes.php:255
+msgid "User not found for :"
+msgstr ""
+
+#: inc/shortcodes.php:286 inc/shortcodes.php:748 inc/shortcodes.php:819
+msgid "Login to Access!"
+msgstr ""
+
+#: inc/shortcodes.php:286 inc/shortcodes.php:748 inc/shortcodes.php:819
+msgid "Login"
+msgstr ""
+
+#: inc/shortcodes.php:794
+msgid "Conversation Price"
+msgstr ""
+
+#: inc/shortcodes.php:799
+msgid "Message Price"
+msgstr ""
+
+#: inc/shortcodes.php:803
+msgid "Set Prices"
+msgstr ""
+
+#: inc/shortcodes.php:807
+msgid "Set 0 to use defaults."
+msgstr ""
+
+#: inc/shortcodes.php:936
+msgid "Toggle Support Dialog"
+msgstr ""
+
+#: live-support-tickets.php:363
+msgid "Report"
+msgstr ""
+
+#: live-support-tickets.php:544
+msgid "Contact Creator"
+msgstr ""
+
+#. Plugin Name of the plugin/theme
+msgid "Contact Forms, Live Support, CRM, Video Messages"
+msgstr ""
+
+#. Plugin URI of the plugin/theme
+msgid "https://consult.videowhisper.com/"
+msgstr ""
+
+#. Description of the plugin/theme
+msgid ""
+"<strong>Contact Forms, Live Support, CRM</strong> provides site support desk "
+"& messaging features for backend/frontend, combining ticket management with "
+"live chat interface in unified conversation interface. Custom contact forms "
+"enable collecting custom data (fields) per per contact or conversation. "
+"Supports advanced features like registration forms for registering accounts."
+"<a href='admin.php?page=vw-support&tab=pages'>Setup</a> | <a href='admin.php?"
+"page=vw-support-conversations'>Conversations</a> | <a href='https://consult."
+"videowhisper.com/'>Consult VideoWhisper</a>"
+msgstr ""
+
+#. Author of the plugin/theme
+msgid "VideoWhisper.com"
+msgstr ""
+
+#. Author URI of the plugin/theme
+msgid "https://videowhisper.com/"
+msgstr ""
+
+#. Template Name of the plugin/theme
+msgid "VideoWhisper Support - Full Page, without Site Template"
+msgstr ""
