@@ -45,6 +45,12 @@ trait Server {
 		 'permission_callback' => function ( \WP_REST_Request $request ) { return true; },
 	  ) );
 
+	register_rest_route( 'video-live-support/v1', '/attachment', array(
+		'methods' => 'POST',
+		'callback' => array( $this, 'rest_attachment' ),
+		'permission_callback' => function ( \WP_REST_Request $request ) { return true; },
+	) );
+
 	register_rest_route( 'video-live-support/v1', '/list', array(
 		   'methods' => 'POST',
 		   'callback' =>  array(  $this, 'rest_list' ),
@@ -3297,7 +3303,7 @@ trait Server {
 			@file_put_contents($logFile, $message, FILE_APPEND);
 
 			//disable others from accessing log file for extra security
-			@chmod($logFile, 0600);		
+			self::attachmentFilesystem()->chmod( $logFile, 0600 );
 		}
 	}
 
@@ -3632,7 +3638,7 @@ trait Server {
 	 * Private streaming networks are supported, so the saved host is the destination policy.
 	 */
 	/** Read the separately configured streaming database; filter values always use mysqli bindings. */
-	static function accountListing( $accounts_db, $contact_id, $organization_id, $search, $sort, $order, $offset, $limit )
+	static function accountListing( $accounts_db, $contact_id, $organization_id, $search, $sort, $order, $offset, $limit, $matching_contact_ids = array() )
 	{
 		try {
 		$sort = in_array( $sort, array( 'created', 'lastAccess' ), true ) ? $sort : 'created';
@@ -3646,9 +3652,17 @@ trait Server {
 			$where[] = 'accounts.organizationId = ?'; $parameters[] = absint( $organization_id ); $types .= 'i';
 		}
 		if ( '' !== $search ) {
-			$where[] = '(accounts.name LIKE ? OR accounts.token LIKE ?)';
+			$search_conditions = array( 'accounts.name LIKE ?', 'accounts.token LIKE ?' );
 			$like = '%' . addcslashes( $search, '_%\\' ) . '%';
 			$parameters[] = $like; $parameters[] = $like; $types .= 'ss';
+			$matching_contact_ids = array_values( array_unique( array_filter( array_map( 'absint', (array) $matching_contact_ids ) ) ) );
+			if ( $matching_contact_ids ) {
+				$search_conditions[] = 'accounts.contactId IN (' . implode( ',', array_fill( 0, count( $matching_contact_ids ), '?' ) ) . ')';
+				foreach ( $matching_contact_ids as $matching_contact_id ) {
+					$parameters[] = $matching_contact_id; $types .= 'i';
+				}
+			}
+			$where[] = '(' . implode( ' OR ', $search_conditions ) . ')';
 		}
 		$filter = $where ? ' WHERE ' . implode( ' AND ', $where ) : '';
 		$count = $accounts_db->prepare( 'SELECT COUNT(*) AS total FROM accounts' . $filter );
@@ -4312,7 +4326,7 @@ trait Server {
 
 		$allowed_options = [ 'vws_mode' ];
 
-		if ( ! $contact_id || ! in_array( $name, $allowed_options ) ) {
+		if ( ! $contact_id || ! in_array( $name, $allowed_options, true ) || ! in_array( $value, array( 'auto', 'light', 'dark', 'system' ), true ) ) {
 			echo json_encode( [ 'error' => true, 'info' => 'Invalid parameters' ] );
 			die();
 		}
@@ -4340,7 +4354,8 @@ trait Server {
 			) );
 		}
 
-		if ( ! $contact && is_user_logged_in() ) {
+		$nonce = isset( $_POST['_wpnonce'] ) && is_string( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
+		if ( ! $contact && is_user_logged_in() && wp_verify_nonce( $nonce, 'wp_rest' ) ) {
 			$uid     = intval( get_current_user_id() );
 			$contact = $wpdb->get_row( $wpdb->prepare(
 				"SELECT * FROM `$table_contacts` WHERE id=%d AND uid=%d LIMIT 1",
@@ -5858,6 +5873,46 @@ trait Server {
 		return $value;
 	}
 
+	/** Restrict administrator selections to known non-executable attachment types. */
+	static function attachmentAllowedTypes( $options ) {
+		$supported = array( 'jpg', 'jpeg', 'png', 'gif', 'txt', 'doc', 'docx', 'pdf', 'mp4', 'mp3', 'ogg', 'opus', 'flv', 'avi', 'mpg', 'mpeg', 'webm', 'ppt', 'pptx', 'pps', 'ppsx', 'odt', 'odf', 'rtf', 'xls', 'xlsx' );
+		$setting = $options['attachmentTypes'] ?? implode( ',', $supported );
+		if ( ! is_string( $setting ) ) {
+			return array();
+		}
+		$requested = array_map( 'trim', explode( ',', strtolower( $setting ) ) );
+		return array_values( array_unique( array_intersect( $supported, $requested ) ) );
+	}
+
+	/** Validate the whole upload before creating a message or storing any file. */
+	static function attachmentValidateUploads( $files, $options, $record_mode = '' ) {
+		if ( ! is_array( $files ) || ! $files ) {
+			return __( 'No attachment was received.', 'live-support-tickets' );
+		}
+		if ( $record_mode && count( $files ) !== 1 ) {
+			return __( 'A recording must contain exactly one file.', 'live-support-tickets' );
+		}
+		$allowed = self::attachmentAllowedTypes( $options );
+		if ( $record_mode ) {
+			$allowed = array_intersect( $allowed, 'audio' === $record_mode ? array( 'mp3', 'ogg', 'opus', 'webm', 'mp4' ) : array( 'mp4', 'webm' ) );
+		}
+		$max = max( 0, intval( $options['attachmentMaxBytes'] ?? 0 ) );
+		foreach ( $files as $file ) {
+			if ( ! is_array( $file ) || ! isset( $file['name'], $file['tmp_name'], $file['error'] ) || ! is_string( $file['name'] ) || ! is_string( $file['tmp_name'] ) || ! is_scalar( $file['error'] ) || (int) $file['error'] !== UPLOAD_ERR_OK || ! is_uploaded_file( $file['tmp_name'] ) ) {
+				return __( 'The attachment upload failed.', 'live-support-tickets' );
+			}
+			$extension = strtolower( pathinfo( sanitize_file_name( $file['name'] ), PATHINFO_EXTENSION ) );
+			if ( ! in_array( $extension, $allowed, true ) ) {
+				return __( 'This attachment type is not allowed.', 'live-support-tickets' );
+			}
+			$size = filesize( $file['tmp_name'] );
+			if ( false === $size || ( $max && $size > $max ) ) {
+				return __( 'The attachment exceeds the configured size limit.', 'live-support-tickets' );
+			}
+		}
+		return '';
+	}
+
 	static function handle_upload( $file, $destination ) {
 		// ex $_FILE['myfile']
 
@@ -5871,7 +5926,9 @@ trait Server {
 			if ( ! $destination ) {
 				return 0;
 			}
-			rename( $movefile['file'], $destination ); // $movefile[file, url, type]
+			if ( ! self::attachmentFilesystem()->move( $movefile['file'], $destination, true ) ) {
+				return __( 'The uploaded file could not be moved.', 'live-support-tickets' );
+			}
 			return 0;
 		} else {
 			/*
@@ -5970,7 +6027,7 @@ trait Server {
 		{
 			$info['representative'] = true;
 			$table_properties = $wpdb->prefix . 'vws_properties';
-			$sqlP = "SELECT * FROM `$table_properties` WHERE cid='" . $contact->id . "'";
+			$sqlP = $wpdb->prepare( "SELECT * FROM `$table_properties` WHERE cid = %d", $contact_id );
 			$properties = $wpdb->get_results( $sqlP );
 		
 			$properties_array = [];
@@ -6290,7 +6347,7 @@ trait Server {
 		$list = esc_sql( sanitize_text_field( self::arrayValue( $params, 'list', 0 ) ) );
 
 		//controls
-		$page = intval( self::arrayValue( $params, 'page', 0 ) );
+		$page = max( 0, min( 1000000, intval( self::arrayValue( $params, 'page', 0 ) ) ) );
 		$search = esc_sql( sanitize_text_field( self::arrayValue( $params, 'search', '' ) ) );
 		$perPage = max( 1, min( 100, intval( self::arrayValue( $params, 'perPage', intval( $options['perPage'] ?? 10 ) ) ) ) );
 
@@ -6329,7 +6386,7 @@ trait Server {
 		{
 			$meta = unserialize( $contact->meta, array( 'allowed_classes' => false ) );
 			if ( !is_array($meta) ) $meta = [];
-			$uid = $contact->uid; //user ID
+			$uid = intval( $contact->uid ); // user ID
 
 			$representativeAny = false;
 
@@ -6429,7 +6486,7 @@ trait Server {
 				{
 					$id = intval($value);
 
-					$aTicket = $wpdb->get_row( $sql1 . " AND t.id='$id'" );
+					$aTicket = $wpdb->get_row( $wpdb->prepare( $sql1 . ' AND t.id=%d', $id ) );
 
 
 					if (!$aTicket) $actionInfo .= 'Conversation not found or you do NOT have permissions to manage it: ' . $id ;
@@ -6493,7 +6550,7 @@ trait Server {
 					//ticket contacts
 					$contacts = [];
 
-					$sqlSC = "SELECT tc.*, ttc.pin as code, ttc.rep FROM `$table_contacts` tc, $table_ticket_contacts ttc  WHERE ttc.tid = '" . $r->id . "' AND ttc.cid = tc.id";
+					$sqlSC = $wpdb->prepare( "SELECT tc.*, ttc.pin as code, ttc.rep FROM `$table_contacts` tc, $table_ticket_contacts ttc WHERE ttc.tid = %d AND ttc.cid = tc.id", $r->id );
 					$resultsC = $wpdb->get_results($sqlSC);
 
 					$url = '';
@@ -6536,7 +6593,7 @@ trait Server {
 					WHERE m.tid = '" . intval( $r->id ) . "' AND m.status = 0 AND tc.rep = '0'") );
 
 					//first message (topic)
-					$sqlM = "SELECT * FROM `$table_messages` WHERE tid='" . intval( $r->id ) . "' AND status=0 ORDER BY `created` ASC LIMIT 1";
+					$sqlM = $wpdb->prepare( "SELECT * FROM `$table_messages` WHERE tid=%d AND status=0 ORDER BY `created` ASC LIMIT 1", $r->id );
 					$message = $wpdb->get_row( $sqlM );
 					if ($message)
 					{
@@ -6544,7 +6601,7 @@ trait Server {
 						$tkt['first_contact'] = self::contactName(intval($message->cid), $contacts) ;
 						$tkt['first_id'] = $message->id;
 						//determine if first contact is rep
-						$tkt['first_rep'] = intval( $wpdb->get_var( "SELECT rep FROM $table_ticket_contacts WHERE tid='" . $r->id . "' AND cid='" . intval( $message->cid ) . "'" ) );
+						$tkt['first_rep'] = intval( $wpdb->get_var( $wpdb->prepare( "SELECT rep FROM $table_ticket_contacts WHERE tid = %d AND cid = %d", $r->id, $message->cid ) ) );
 					} else
 					{
 						$tkt['first_message'] = 'No messages yet in conversation #' . $r->id;
@@ -6554,7 +6611,7 @@ trait Server {
 					}
 
 					//last message
-					$sqlM = "SELECT * FROM `$table_messages` WHERE tid='" . intval( $r->id ) . "' AND status=0 ORDER BY `created` DESC LIMIT 1";
+					$sqlM = $wpdb->prepare( "SELECT * FROM `$table_messages` WHERE tid=%d AND status=0 ORDER BY `created` DESC LIMIT 1", $r->id );
 					$message = $wpdb->get_row( $sqlM );
 					if ($message)
 					{
@@ -6812,6 +6869,12 @@ trait Server {
 				}else $result = [ 'error' => true, 'info' => 'Contact not found!' . ( $options['devMode'] ? " $debug" : '' ) ];
 			}
 
+			// A confirmation code alone can open a new ticket but cannot access an existing one.
+			if ( $ticket_id && ! $pin && ! $rep ) {
+				echo wp_json_encode( array( 'error' => true, 'info' => __( 'Ticket access code required.', 'live-support-tickets' ) ) );
+				die();
+			}
+
 			if ($ticket_id && $pin && !$rep ) //access based on access code
 			{
 				$sqlS = $wpdb->prepare("SELECT * FROM `$table_ticket_contacts` WHERE tid = %d AND cid = %d AND pin = %s LIMIT 1", $ticket_id, $contact_id, $pin);
@@ -6894,6 +6957,28 @@ trait Server {
 					die();
 				}
 
+				// A contact PIN alone is not representative authority for this ticket.
+				if ( $rep && ! self::isRepresentative( $contact, $ticket ) ) {
+					echo wp_json_encode( array( 'error' => true, 'info' => __( 'Representative access denied.', 'live-support-tickets' ) ) );
+					die();
+				}
+
+				if ( $uploadMode || $recordMode ) {
+					if ( $uploadMode && $recordMode ) {
+						self::errorExit( __( 'Choose either an attachment or a recording.', 'live-support-tickets' ) );
+					}
+					if ( $uploadMode && $filesCount > 0 && count( $_FILES ) !== $filesCount ) {
+						self::errorExit( __( 'Some attachments were not received. Please try again.', 'live-support-tickets' ) );
+					}
+					if ( $recordMode && ! in_array( $recordMode, array( 'audio', 'video' ), true ) ) {
+						self::errorExit( __( 'Invalid recording type.', 'live-support-tickets' ) );
+					}
+					$upload_error = self::attachmentValidateUploads( $_FILES, $options, $recordMode );
+					if ( $upload_error ) {
+						self::errorExit( $upload_error );
+					}
+				}
+
 				//confirm conversation if contact confirmed and ticket is pending or pending answered
 				if ( !$rep && $contact->confirmed && in_array( $ticket->status, [ 5, 6 ] ) ) //non representative contact confirmed but ticket is pending or pending answered
 				{
@@ -6917,7 +7002,7 @@ trait Server {
 				if ($uploadMode && !$message) 
 				{
 					// Build message from filenames of allowed-extension files
-					$_allowedMsg = array( 'jpg', 'jpeg', 'png', 'gif', 'txt', 'doc', 'docx', 'pdf', 'mp4', 'mp3', 'flv', 'avi', 'mpg', 'mpeg', 'webm', 'ppt', 'pptx', 'pps', 'ppsx', 'odt', 'odf', 'rtf', 'xls', 'xlsx' );
+					$_allowedMsg = self::attachmentAllowedTypes( $options );
 					$_fnames = [];
 					if ( $_FILES ) foreach ( $_FILES as $_f ) {
 						$_fn = sanitize_file_name( $_f['name'] ?? '' );
@@ -7045,8 +7130,6 @@ trait Server {
 					$contactAdd_id = 0;
 
 				
-					if ($isRep && $contactAddRole != 'client')
-
 					$invalid = $contactAddName ? self::invalidContactName($contactAddName, $options) : false;
 					if ( $invalid ) 
 					{
@@ -7261,138 +7344,31 @@ trait Server {
 						$microPayments = 1; //do transactions
 					}
 
-					//uploads
-					if ($uploadMode)
-					{
-						$destination = $options['uploadsPath'];
-						if (!file_exists($destination)) wp_mkdir_p($destination);
-					
-						$destination.="/$ticket_id";
-						if (!file_exists($destination)) wp_mkdir_p($destination);	
-						
-						$destination.="/$contact_id";
-						if (!file_exists($destination)) wp_mkdir_p($destination);	
-
-
-				$allowed = array( 'swf', 'jpg', 'jpeg', 'png', 'gif', 'txt', 'doc', 'docx', 'pdf', 'mp4', 'mp3', 'flv', 'avi', 'mpg', 'mpeg', 'webm', 'ppt', 'pptx', 'pps', 'ppsx', 'doc', 'docx', 'odt', 'odf', 'rtf', 'xls', 'xlsx' );
-
-				$uploads = 0;
-
-				if ( $_FILES ) if ( is_array( $_FILES ) ) {
-						$meta['files'] = [];
-						foreach ( $_FILES as $ix => $file ) {
-							$filename = sanitize_file_name( $file['name'] );
-							$filepath = $destination . '/' . $filename;
-
-							$ext                       = strtolower( pathinfo( $filename, PATHINFO_EXTENSION ) );
-							$debugData['uploadLastExt'] = $ext;
-							$debugData['uploadLastF']   = $filename;
-
-							if ( in_array( $ext, $allowed ) ) {
-								if ( file_exists( $file['tmp_name'] ) ) {
-									$errorUp = self::handle_upload( $file, $filepath ); // handle trough wp_handle_upload()
-									
-									if ( $errorUp ) {
-										$info .= ' Error uploading ' . esc_html( $filename . ': ' . $errorUp );
-										$debugData['lastError'] = $info;
-									} else {
-														//add file in chat
-														$metaF = [ 'file_name' => $filename , 'file_url' => self::path2url( $filepath ), 'file_size' => self::humanSize( filesize( $filepath ) ) ];
-														
-														//display
-														if ( in_array($ext, ['jpg', 'jpeg', 'png', 'gif'] ) ) $metaF['picture'] = $metaF['file_url'];
-														if ( in_array($ext, ['mp4', 'webm'] ) ) $metaF['video'] = $metaF['file_url'];																					
-														if ( in_array($ext, ['mp3'] ) ) $metaF['audio'] = $metaF['file_url'];	
-
-														$meta['files'][] = $metaF;											
-									}
-
-									$debugData['metaFiles'] = $meta['files'];
-									$debugData['uploadLast'] = $filepath;
-
-									$uploads++;
+					// Store all message media directly in private storage.
+					$stored_attachment_keys = array();
+					if ( $uploadMode || $recordMode ) {
+						if ( $uploadMode ) $meta['files'] = array();
+						foreach ( $_FILES as $file ) {
+							$stored = self::attachmentStoreUpload( $file );
+							if ( is_wp_error( $stored ) ) {
+								foreach ( $stored_attachment_keys as $stored_key ) {
+									$stored_path = self::attachmentPrivatePath( $stored_key );
+									if ( $stored_path ) wp_delete_file( $stored_path );
 								}
+								self::errorExit( $stored->get_error_message() );
+							}
+							$stored_attachment_keys[] = $stored['key'];
+							$item = array( '_private_key' => $stored['key'], 'file_name' => $stored['name'], 'file_size' => self::humanSize( $stored['size'] ) );
+							if ( $recordMode ) {
+								$item['kind'] = $recordMode;
+								$meta['_private_recording'] = $item;
 							} else {
-								if ( $filename ) $info .= ' ' . __( 'File type not allowed', 'live-support-tickets' ) . ': ' . esc_html( $ext ) . '.';
+								$extension = strtolower( pathinfo( $stored['name'], PATHINFO_EXTENSION ) );
+								$item['kind'] = in_array( $extension, array( 'jpg', 'jpeg', 'png', 'gif' ), true ) ? 'picture' : ( in_array( $extension, array( 'mp4', 'webm' ), true ) ? 'video' : ( in_array( $extension, array( 'mp3', 'ogg', 'opus' ), true ) ? 'audio' : 'file' ) );
+								$meta['files'][] = $item;
 							}
 						}
-					}
-				
-				//$result = [ ...$result,  'uploadComplete' => true ];
-				$result = array_merge( $result, ['uploadComplete' => true ] );
-				
-				$debugData['uploadCount'] = $uploads;
-
-					}
-					
-					//recording
-					if ($recordMode)
-					{
-	$destination = $options['uploadsPath'];
-	if (!file_exists($destination)) wp_mkdir_p($destination);
-
-	$destination.="/$ticket_id";
-	if (!file_exists($destination)) wp_mkdir_p($destination);	
-	
-	$destination.="/$contact_id";
-	if (!file_exists($destination)) wp_mkdir_p($destination);	
-
-	$debugData['_FILES'] = $_FILES;
-
-	$allowed = array('mp3', 'ogg', 'opus', 'mp4', 'webm');
-
-	$uploads = 0;
-	$filename = '';
-
-	if ($_FILES) if (is_array($_FILES))
-			foreach ($_FILES as $ix => $file)
-			{
-
-				$filename = sanitize_file_name( $file['name'] );
-
-				$ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
-				$debugData['uploadRecLastExt'] = $ext;
-				$debugData['uploadRecLastF'] = $filename;
-
-				$filepath = $destination . '/' . $filename;
-
-				if (in_array($ext, $allowed))
-					if (file_exists($file['tmp_name']))
-					{
-						//move_uploaded_file($file['tmp_name'], $filepath);
-						self::handle_upload($file, $filepath); // handle trough wp_handle_upload(
-
-						$debugData['uploadRecLast'] = $filepath;
-						$uploads++;
-						
-						$filetype = wp_check_filetype($filepath);
-
-						$url = self::path2url( $filepath );
-
-						if ( $recordMode == 'audio' ) {
-							$meta['audio'] = $url;
-						} else {
-							$meta['video'] = $url;
-						}					
-					
-					}
-			}
-
-		$debugData['uploadCount'] = $uploads;
-
-
-	if (!file_exists($filepath))
-	{
-		$debugData['warning'] = 'Recording upload failed!';
-	} else 	
-	{
-		//$result = [ ...$result,  'recorderComplete' => true ];
-		$result = array_merge( $result, ['recorderComplete' => true ] );
-
-	}
-
-
-//end recording
+						$result = array_merge( $result, $recordMode ? array( 'recorderComplete' => true ) : array( 'uploadComplete' => true ) );
 					}
 
 					if ($options['multilanguage'])
@@ -7424,6 +7400,10 @@ trait Server {
 					$ticket_message_id = $wpdb->insert_id ?? 0;
 					if (!$ticket_message_id)
 					{
+						foreach ( $stored_attachment_keys as $stored_key ) {
+							$stored_path = self::attachmentPrivatePath( $stored_key );
+							if ( $stored_path ) wp_delete_file( $stored_path );
+						}
 						$debug .= '-SQL error: ' . $wpdb->last_error . ' / ' . $sqlI;
 						$info .= ' Error: Message could not be sent.';
 						if ($options['devMode']) $info .= $debug;
@@ -7566,7 +7546,7 @@ trait Server {
 				//ticket data
 
 				//ticket contact list
-				$sqlSC = "SELECT tc.id, tc.name, ttc.rep FROM `$table_contacts` tc, `$table_ticket_contacts` ttc  WHERE ttc.tid = '" . $ticket_id . "' AND ttc.cid = tc.id";
+				$sqlSC = $wpdb->prepare( "SELECT tc.id, tc.name, ttc.rep FROM `$table_contacts` tc, `$table_ticket_contacts` ttc WHERE ttc.tid = %d AND ttc.cid = tc.id", $ticket_id );
 				$resultsC = $wpdb->get_results($sqlSC);
 
 				$contacts = [];
@@ -7623,16 +7603,34 @@ trait Server {
 					if ($meta['video'] ?? false) $msg['video'] = $meta['video'];
 					if ($meta['audio'] ?? false) $msg['audio'] = $meta['audio'];
 					if ($meta['picture'] ?? false) $msg['picture'] = $meta['picture'];
-					if ($meta['files'] ?? false) $msg['files'] = $meta['files'];
+					if ( ! empty( $meta['files'] ) && is_array( $meta['files'] ) ) {
+						$msg['files'] = array();
+						foreach ( $meta['files'] as $file_index => $file_meta ) {
+							if ( ! is_array( $file_meta ) ) continue;
+							if ( ! empty( $file_meta['_private_key'] ) ) {
+								$msg['files'][] = array( 'private_index' => (int) $file_index, 'file_name' => sanitize_file_name( $file_meta['file_name'] ?? '' ), 'file_size' => sanitize_text_field( $file_meta['file_size'] ?? '' ), 'kind' => sanitize_key( $file_meta['kind'] ?? 'file' ) );
+							} else {
+								$msg['files'][] = $file_meta;
+							}
+						}
+					}
+					if ( ! empty( $meta['_private_recording']['_private_key'] ) ) {
+						$msg['privateRecording'] = array( 'private_index' => -1, 'file_name' => sanitize_file_name( $meta['_private_recording']['file_name'] ?? '' ), 'kind' => sanitize_key( $meta['_private_recording']['kind'] ?? '' ) );
+					}
+					if ( ! empty( $meta['_attachment_removed'] ) ) $msg['attachmentRemoved'] = true;
+					if ( ! empty( $msg['privateRecording'] ) || ! empty( $msg['files'] ) ) {
+						$msg['attachmentEndpoint'] = rest_url( 'video-live-support/v1/attachment' );
+					}
 
 					if ($meta['mentionUser'] ?? false) $msg['mentionUser'] = $meta['mentionUser'];
 					if ($meta['mentionMessage'] ?? false) 
 					{
-						$msg['mentionMessage'] = $meta['mentionMessage'];
-						//retrieve mentioned message and include first 50 characters
-						$sqlS = "SELECT * FROM `$table_messages` WHERE id='" . intval( $meta['mentionMessage'] ) . "' LIMIT 1";
-						$mentionMessage = $wpdb->get_row( $sqlS );
-						if ($mentionMessage) $msg['mentionMessageText'] = substr($mentionMessage->content, 0, 50);
+						// A mention may only preview a message in this conversation.
+						$mentionMessage = $wpdb->get_row( $wpdb->prepare( "SELECT id,content FROM `$table_messages` WHERE id=%d AND tid=%d AND status=0 LIMIT 1", $meta['mentionMessage'], $ticket_id ) );
+						if ( $mentionMessage ) {
+							$msg['mentionMessage'] = (int) $mentionMessage->id;
+							$msg['mentionMessageText'] = substr( $mentionMessage->content, 0, 50 );
+						}
 					}
 					
 					$msg['info'] = self::messageInfo( $contact, $r, $msg, $options );
@@ -7716,6 +7714,7 @@ trait Server {
 				if ($rep) $accessURL = add_query_arg( [ 'ticket' => $ticket_id, 'contact' => $contact_id, 'rep' => $rep ], $options['appURL'] ) . '#vws';
 				else $accessURL = add_query_arg( [ 'ticket' => $ticket_id, 'contact' => $contact_id, 'code' => $pin ], $options['appURL'] ) . '#vws';
 
+				$tmeta = array();
 				if (isset($ticket) && $ticket->meta) $tmeta = unserialize( $ticket->meta, array( 'allowed_classes' => false ) );
 				if (!is_array($tmeta)) $tmeta = [];
 				$tmeta['access_time'] = time();

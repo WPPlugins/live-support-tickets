@@ -8,8 +8,8 @@ Donate link: https://videowhisper.com/
 Tags: helpdesk, support tickets, live chat, contact form, crm
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
-Requires at least: 5.7
-Requires PHP: 7.4
+Requires at least: 6.9
+Requires PHP: 8.2
 Tested up to: 7.1
 Stable tag: trunk
 
@@ -42,6 +42,7 @@ Revamp your customer service with this powerful tool that combines contact forms
 * Floating support buttons (contact, new messages) on all pages (can be disabled)
 * Message counter in backend (site support) and frontend (for creators)
 * Send webcam/screen/microphone recordings and file uploads in conversations
+* Store new conversation attachments outside the web root and retrieve them with conversation access proof; administrators can inventory, migrate, and remove attachments
 * Protected software/resource downloads catalog with optional plan-based access control
 * Secure download gateway with short-lived signed links (no direct file URL exposure in frontend)
 * API endpoint for updater/client plugins to list authorized downloads by contact credentials
@@ -74,6 +75,10 @@ A visitor needs to register a contact and confirm email to create a new ticket.
 = How are tickets secured ? =
 
 Each contact (email) has a code to access ticket.
+
+= How are conversation attachments stored? =
+
+New attachments and recordings require writable storage outside the web document root. The default is a `vw-support-attachments/site-{blog-id}` directory beside the WordPress home directory; a site administrator can configure another private local path through the `vwls_attachment_storage_directory` filter. Attachment types and size limits are in Application settings. Ticket Admin can count, migrate and remove attachments for selected tickets. Migration verifies a private backup and retains originals for review when it detects shared or unsupported references. Existing files remain public until migrated and verified public copies are removed. Backups are retained separately and are not included in attachment counts.
 
 = How are downloads secured ? =
 
@@ -108,6 +113,17 @@ Fomantic UI 2.9.4 (MIT), https://github.com/fomantic/Fomantic-UI , and Chart.js 
 This plugin is released under a GPL license.
 
 == Changelog ==
+
+= 1.12.12 =
+* Search accounts by contact name or email and avoid empty-pagination warnings.
+* Require ticket-specific or representative access for existing conversations, and protect logged-in display-mode updates with a session nonce.
+* Store new conversation files and recordings privately, enforce configurable upload types and sizes, and provide ticket-level inventory, migration with private backups, and removal tools. Existing public files require migration; shared or unusual references are retained for review.
+* Store new restricted catalog uploads outside the web root and warn about existing files in public uploads.
+* Bind additional database lookups and refresh the bundled support application.
+
+= 1.12.11 =
+* Generic capability-checked download catalog extension API with revision conflicts and atomic option preservation; no AI or paid tool registration.
+
 
 = 1.12.10 =
 * Resolve Plugin Check output/input findings, bind account property writes and combined account search filters, keep shortcode parameters as data, and protect provider diagnostics and client IP rate limits.

@@ -536,6 +536,20 @@ static function adminDownloads() {
 	$options = self::getOptions();
 	$downloads = $options['downloadsCatalog'] ?? array();
 	if ( ! is_array( $downloads ) ) $downloads = array();
+	$upload_info = wp_get_upload_dir();
+	$uploads_root = ! empty( $upload_info['basedir'] ) ? realpath( $upload_info['basedir'] ) : false;
+	$legacy_public_files = 0;
+	foreach ( $downloads as $download ) {
+		if ( ! is_array( $download ) || empty( $download['access'] ) ) continue;
+		$resolved_path = self::downloadResolvePath( $download );
+		$stored_path = $resolved_path ? realpath( $resolved_path ) : false;
+		$is_public_path = $stored_path && $uploads_root && strpos( wp_normalize_path( $stored_path ), trailingslashit( wp_normalize_path( $uploads_root ) ) ) === 0;
+		$is_public_url = ! empty( $download['file_url'] ) && is_string( $download['file_url'] ) && ! empty( $upload_info['baseurl'] ) && strpos( $download['file_url'], trailingslashit( $upload_info['baseurl'] ) ) === 0;
+		if ( $is_public_path || $is_public_url ) ++$legacy_public_files;
+	}
+	if ( $legacy_public_files ) {
+		echo '<div class="notice notice-warning"><p>' . esc_html( sprintf( /* translators: %d: number of restricted files in the uploads directory. */ _n( '%d access-restricted download is stored in the public uploads directory. Replace it with a privately stored upload and arrange removal of the old public copy.', '%d access-restricted downloads are stored in the public uploads directory. Replace them with privately stored uploads and arrange removal of the old public copies.', $legacy_public_files, 'live-support-tickets' ), $legacy_public_files ) ) . '</p></div>';
+	}
 
 	$message = '';
 	$error = '';
@@ -584,8 +598,31 @@ static function adminDownloads() {
 			$uploaded_file          = null;
 			$uploaded_original_name = '';
 			if ( empty( $error ) && isset( $_FILES['download_file'] ) && ! empty( $_FILES['download_file']['name'] ) ) {
+				if ( ! current_user_can( 'upload_files' ) ) {
+					$error = __( 'You do not have permission to upload files.', 'live-support-tickets' );
+				} else {
 				$uploaded_original_name = sanitize_file_name( wp_unslash( $_FILES['download_file']['name'] ) );
 				require_once ABSPATH . 'wp-admin/includes/file.php';
+				$home_path = get_home_path();
+				$private_dir = apply_filters( 'vwls_download_storage_directory', dirname( untrailingslashit( $home_path ) ) . '/vw-support-downloads' );
+				$private_real = is_string( $private_dir ) && wp_mkdir_p( $private_dir ) ? realpath( $private_dir ) : false;
+				$public_roots = array_filter( array( realpath( ABSPATH ), realpath( $home_path ), $uploads_root, ! empty( $_SERVER['DOCUMENT_ROOT'] ) && is_string( $_SERVER['DOCUMENT_ROOT'] ) ? realpath( sanitize_text_field( wp_unslash( $_SERVER['DOCUMENT_ROOT'] ) ) ) : false ) );
+				foreach ( $public_roots as $public_root ) {
+					if ( $private_real && strpos( trailingslashit( wp_normalize_path( $private_real ) ), trailingslashit( wp_normalize_path( $public_root ) ) ) === 0 ) $private_real = false;
+				}
+				if ( ! $private_real || ! wp_is_writable( $private_real ) ) {
+					$error = __( 'Configure a writable download storage directory outside the public document root before uploading.', 'live-support-tickets' );
+				} else {
+				$private_upload_dir = static function ( $upload ) use ( $private_real ) {
+					$upload['path'] = $private_real;
+					$upload['basedir'] = $private_real;
+					$upload['url'] = '';
+					$upload['baseurl'] = '';
+					$upload['subdir'] = '';
+					return $upload;
+				};
+				add_filter( 'upload_dir', $private_upload_dir );
+				try {
 				$uploaded_file = wp_handle_upload(
 					$_FILES['download_file'],
 					array(
@@ -595,8 +632,13 @@ static function adminDownloads() {
 						},
 					)
 				);
+				} finally {
+					remove_filter( 'upload_dir', $private_upload_dir );
+				}
 				if ( isset( $uploaded_file['error'] ) ) {
 					$error = __( 'Upload failed: ', 'live-support-tickets' ) . sanitize_text_field( $uploaded_file['error'] );
+				}
+				}
 				}
 			}
 
@@ -630,8 +672,8 @@ static function adminDownloads() {
 					'count_web'   => intval( $existing['count_web'] ?? 0 ),
 				);
 
-				if ( is_array( $uploaded_file ) && ! empty( $uploaded_file['url'] ) ) {
-					$item['file_url'] = esc_url_raw( $uploaded_file['url'] );
+				if ( is_array( $uploaded_file ) && ! empty( $uploaded_file['file'] ) ) {
+					$item['file_url'] = '';
 					$item['file_path'] = sanitize_text_field( wp_normalize_path( $uploaded_file['file'] ?? '' ) );
 					$item['file_name'] = $uploaded_original_name ? $uploaded_original_name : sanitize_file_name( basename( $uploaded_file['file'] ?? '' ) );
 					$item['file_mime'] = sanitize_text_field( $uploaded_file['type'] ?? '' );
@@ -1742,7 +1784,7 @@ static function adminConversationNew()
 	//add representative contact to ticket and generate access pin
 	$repPin = self::pinGenerate();
 	//retrieve current user contact 
-	$repContact = $wpdb->get_row( "SELECT * FROM `$table_contacts` WHERE uid = '" . get_current_user_id() . "' LIMIT 1" );
+	$repContact = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_contacts` WHERE uid = %d LIMIT 1", get_current_user_id() ) );
 	if ($repContact)
 	{
 		$repArgs = [ 'contact' => $repContact->id, 'rep' => $repContact->pin, 'ticket' => $ticket_id, 'code' => $repPin];
@@ -3192,7 +3234,7 @@ static function adminAccounts()
 
 			//get contact id based on user id as uid, from vws_contacts table
 			$contacts_table = $wpdb->prefix . 'vws_contacts';
-			$contact_id = $wpdb->get_var( "SELECT id FROM $contacts_table WHERE uid = ".get_current_user_id() );
+			$contact_id = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $contacts_table WHERE uid = %d", get_current_user_id() ) );
 			$token = 'vws-domain-' . $contact_id . '-'. self::pinGenerate();
 
 			echo '<tr><th><label for="token">Token:</label></th><td><input size="64" type="text" name="token" value="' . esc_html($token) . '"></td></tr>';
@@ -3379,7 +3421,8 @@ if (isset($_GET['action']) && $_GET['action'] == 'add-account') {
 		if ($filterOrgId) echo '<input type="hidden" name="organizationId" value="' . esc_html( $filterOrgId ) . '">';
 		echo '<p class="search-box">';
 		echo '<label class="screen-reader-text" for="search-input">Search Accounts:</label>';
-		echo '<input type="search" id="search-input" name="s" value="' . (isset($_GET['s']) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['s'] ?? '' ) ) ) : '') . '">';
+		$search_keyword = isset( $_GET['s'] ) && is_string( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '';
+		echo '<input type="search" id="search-input" name="s" value="' . esc_attr( $search_keyword ) . '" placeholder="' . esc_attr__( 'Account, token, contact name or email', 'live-support-tickets' ) . '">';
 		echo '<input type="submit" id="search-submit" class="button" value="Search">';
 		echo '</p>';
 		echo '</form>';
@@ -3397,8 +3440,18 @@ if (isset($_GET['action']) && $_GET['action'] == 'add-account') {
 	$validSorts = array( 'created', 'lastAccess' );
 	$sort = isset( $_GET['sort'] ) && in_array( $_GET['sort'], $validSorts, true ) ? $_GET['sort'] : 'created';
 	$order = isset( $_GET['order'] ) && 'asc' === strtolower( sanitize_text_field( wp_unslash( $_GET['order'] ?? '' ) ) ) ? 'ASC' : 'DESC';
-	$search_keyword = sanitize_text_field( wp_unslash( $_GET['s'] ?? '' ) );
-	$listing = self::accountListing( $mysqli, $cid, $filterOrgId, $search_keyword, $sort, $order, $start, $perPage );
+	$matching_contact_ids = array();
+	if ( '' !== $search_keyword ) {
+		$table_contacts = $wpdb->prefix . 'vws_contacts';
+		$contact_like = '%' . $wpdb->esc_like( $search_keyword ) . '%';
+		$matching_contact_ids = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM `$table_contacts` WHERE name LIKE %s OR contact LIKE %s", $contact_like, $contact_like ) );
+		if ( $wpdb->last_error ) {
+			echo '<div class="notice notice-error"><p>' . esc_html__( 'Contact search could not be completed. Please retry.', 'live-support-tickets' ) . '</p></div>';
+			$mysqli->close();
+			return;
+		}
+	}
+	$listing = self::accountListing( $mysqli, $cid, $filterOrgId, $search_keyword, $sort, $order, $start, $perPage, $matching_contact_ids );
 	$data = $listing['rows'];
 	$total = $listing['total'];
 	if ( ! $data ) {
@@ -3489,7 +3542,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'add-account') {
 		echo '<a href="' . esc_url( admin_url('admin-ajax.php?action=vws_settings&token=' . $row['token'] ) ) . '">Settings</a>';
 
 		//frontend account page
-		if ($options['p_videowhisper_support_accounts']) 
+		if ( ! empty( $options['p_videowhisper_support_accounts'] ) )
 		{
 		echo '<BR><a href="' . esc_url( get_permalink( $options['p_videowhisper_support_accounts'] ) ) . '?editAccount=' . esc_attr( $row['id'] )  . '">Front Edit</a>';
 		
@@ -3529,14 +3582,15 @@ if (isset($_GET['action']) && $_GET['action'] == 'add-account') {
  //translators: %s is the number of items
  echo '<span class="displaying-num">' . sprintf(esc_html( /* translators: %s: total. */ _n('%s item', '%s items', $total, 'live-support-tickets') ), esc_html($total)) . '</span>';
  echo '<span class="pagination-links">';
- echo wp_kses_post( paginate_links(array(
+ $pagination_links = paginate_links(array(
 	 'base' => add_query_arg('paged', '%#%'),
 	 'format' => '',
 	 'prev_text' => __('&laquo;', 'live-support-tickets'),
 	 'next_text' => __('&raquo;', 'live-support-tickets'),
 	 'total' => $pages,
 	 'current' => $page
- )) );
+ ));
+ if ( is_string( $pagination_links ) ) echo wp_kses_post( $pagination_links );
  echo '</span>';
  echo '</div>';
  echo '</div>';
@@ -3674,7 +3728,7 @@ static function adminCans()
 		$total_query = "SELECT COUNT(1) FROM ({$query}) AS combined_table";
 		$total = $wpdb->get_var( $total_query );
 		$items_per_page = 20;
-		$page = isset( $_GET['cpage'] ) ? abs( (int) $_GET['cpage'] ) : 1;
+		$page = max( 1, min( 1000000, absint( $_GET['cpage'] ?? 1 ) ) );
 		$offset = ( $page * $items_per_page ) - $items_per_page;
 
 		$results = $wpdb->get_results( "{$query} LIMIT {$offset}, {$items_per_page}" );
@@ -4805,8 +4859,9 @@ if ($filterOrganizationId) {
 		$total_query     = "SELECT COUNT(1) FROM ({$query}) AS combined_table";
 		$total             = $wpdb->get_var( $total_query );
 		$items_per_page = 10;
-		$page             = isset( $_GET['cpage'] ) ? abs( (int) $_GET['cpage'] ) : 1;
-		$orderby = isset( $_GET['orderby'] ) ? sanitize_text_field( wp_unslash( $_GET['orderby'] ?? '' ) ) : 'created';
+		$page             = max( 1, min( 1000000, absint( $_GET['cpage'] ?? 1 ) ) );
+		$orderby = isset( $_GET['orderby'] ) && is_string( $_GET['orderby'] ) ? sanitize_key( wp_unslash( $_GET['orderby'] ) ) : 'created';
+		if ( ! in_array( $orderby, array( 'created', 'lform', 'confirmed' ), true ) ) $orderby = 'created';
 		$offset         = ( $page * $items_per_page ) - $items_per_page;
 		$results         = $wpdb->get_results( $query . " ORDER BY `$orderby` DESC LIMIT {$offset}, {$items_per_page}" );
 		$totalPage         = ceil($total / $items_per_page);
@@ -4914,7 +4969,7 @@ foreach ($results as $r)
 	}
 
 	//get tickets count for contact
-	$tickets = $wpdb->get_var( "SELECT COUNT(*) FROM $table_ticket_contacts WHERE cid = " . $r->id );
+	$tickets = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $table_ticket_contacts WHERE cid = %d", $r->id ) );
 	
 	//count accounts if configured
 	$accountCount = '';
@@ -5112,6 +5167,7 @@ static function adminTicketAdmin()
 
 	$filters = array(
 		'all'             => __( 'All', 'live-support-tickets' ),
+		'attachments'     => __( 'With attachment files', 'live-support-tickets' ),
 		'no_participants' => __( 'No Participants', 'live-support-tickets' ),
 		'no_contacts'     => __( 'No Contacts', 'live-support-tickets' ),
 		'no_messages'     => __( 'No Messages', 'live-support-tickets' ),
@@ -5128,6 +5184,71 @@ static function adminTicketAdmin()
 	$per_page = 5;
 	$notice   = '';
 	$error    = '';
+	$attachment_actions = array( 'vws_ticket_migrate_attachments', 'vws_ticket_remove_attachments', 'vws_ticket_cleanup_attachments', 'vws_ticket_delete_selected' );
+	$requested_actions = array_filter( $attachment_actions, static function ( $action ) { return isset( $_POST[ $action ] ); } );
+	if ( count( $requested_actions ) > 1 ) {
+		wp_die( esc_html__( 'Choose one ticket administration action at a time.', 'live-support-tickets' ), '', array( 'response' => 400 ) );
+	}
+	if ( isset( $_POST['vws_ticket_cleanup_attachments'] ) ) {
+		check_admin_referer( 'vws_ticket_admin_delete', 'vws_ticket_admin_nonce' );
+		$selected = array_values( array_unique( array_filter( array_map( 'absint', (array) ( $_POST['ticket_ids'] ?? array() ) ) ) ) );
+		if ( ! $selected || count( $selected ) > 10 ) {
+			$error = __( 'Select between one and ten tickets for public-copy cleanup.', 'live-support-tickets' );
+		} else {
+			$cleaned = 0;
+			$review = 0;
+			foreach ( $selected as $selected_id ) {
+				$result = self::attachmentCleanupTicket( $selected_id );
+				if ( is_wp_error( $result ) ) {
+					$error = sprintf( /* translators: 1: ticket ID, 2: error message. */ __( 'Ticket #%1$d: %2$s', 'live-support-tickets' ), $selected_id, $result->get_error_message() );
+					break;
+				}
+				$cleaned += $result['removed'];
+				$review += $result['review'];
+			}
+			$notice = sprintf( /* translators: %d: file count. */ _n( '%d verified public copy removed.', '%d verified public copies removed.', $cleaned, 'live-support-tickets' ), $cleaned );
+			if ( $review ) $error = __( 'Some public copies require manual review and were retained.', 'live-support-tickets' );
+		}
+	}
+	if ( isset( $_POST['vws_ticket_remove_attachments'] ) ) {
+		check_admin_referer( 'vws_ticket_admin_delete', 'vws_ticket_admin_nonce' );
+		$selected = array_values( array_unique( array_filter( array_map( 'absint', (array) ( $_POST['ticket_ids'] ?? array() ) ) ) ) );
+		if ( ! $selected || count( $selected ) > 10 ) {
+			$error = __( 'Select between one and ten tickets for attachment removal.', 'live-support-tickets' );
+		} else {
+			$deleted = 0;
+			$retained = 0;
+			foreach ( $selected as $selected_id ) {
+				$result = self::attachmentRemoveTicket( $selected_id );
+				if ( is_wp_error( $result ) ) {
+					$error = sprintf( /* translators: 1: ticket ID, 2: error message. */ __( 'Ticket #%1$d: %2$s', 'live-support-tickets' ), $selected_id, $result->get_error_message() );
+					break;
+				}
+				$deleted += $result['deleted'];
+				$retained += $result['retained'];
+			}
+			$notice = sprintf( /* translators: %d: file count. */ _n( '%d private attachment file removed.', '%d private attachment files removed.', $deleted, 'live-support-tickets' ), $deleted );
+			if ( $retained ) $error = __( 'Some files were retained because they are referenced elsewhere or could not be removed.', 'live-support-tickets' );
+		}
+	}
+	if ( isset( $_POST['vws_ticket_migrate_attachments'] ) ) {
+		check_admin_referer( 'vws_ticket_admin_delete', 'vws_ticket_admin_nonce' );
+		$selected = array_values( array_unique( array_filter( array_map( 'absint', (array) ( $_POST['ticket_ids'] ?? array() ) ) ) ) );
+		if ( ! $selected || count( $selected ) > 10 ) {
+			$error = __( 'Select between one and ten tickets for migration.', 'live-support-tickets' );
+		} else {
+			$migrated = 0;
+			foreach ( $selected as $selected_id ) {
+				$result = self::attachmentMigrateTicket( $selected_id );
+				if ( is_wp_error( $result ) ) {
+					$error = sprintf( /* translators: 1: ticket ID, 2: error message. */ __( 'Ticket #%1$d: %2$s', 'live-support-tickets' ), $selected_id, $result->get_error_message() );
+					break;
+				}
+				$migrated += $result;
+			}
+			$notice = sprintf( /* translators: %d: attachment count. */ _n( '%d attachment migrated with a private backup.', '%d attachments migrated with private backups.', $migrated, 'live-support-tickets' ), $migrated );
+		}
+	}
 
 	if ( isset( $_POST['vws_ticket_delete_selected'] ) ) {
 		check_admin_referer( 'vws_ticket_admin_delete', 'vws_ticket_admin_nonce' );
@@ -5187,6 +5308,17 @@ static function adminTicketAdmin()
 
 	$where = '';
 	switch ( $issue ) {
+		case 'attachments':
+			$attachment_options = self::getOptions();
+			$attachment_inventory = self::attachmentCombinedInventory( $attachment_options['uploadsPath'] ?? '' );
+			$attachment_ticket_ids = array_keys( $attachment_inventory['tickets'] );
+			if ( ! $attachment_inventory['complete'] || count( $attachment_ticket_ids ) > 5000 ) {
+				$error = __( 'The attachment scan was incomplete or exceeded 5,000 tickets. The attachment filter cannot show reliable results.', 'live-support-tickets' );
+				$where = 'WHERE 1=0';
+			} else {
+				$where = $attachment_ticket_ids ? 'WHERE t.id IN (' . implode( ',', array_map( 'absint', $attachment_ticket_ids ) ) . ')' : 'WHERE 1=0';
+			}
+			break;
 		case 'no_participants':
 			$where = "WHERE NOT EXISTS (
 				SELECT 1 FROM `$table_ticket_contacts` tc WHERE tc.tid = t.id
@@ -5279,6 +5411,18 @@ static function adminTicketAdmin()
 			<input type="hidden" name="paged" value="<?php echo esc_attr( $page ); ?>">
 
 			<p>
+				<button type="submit" name="vws_ticket_migrate_attachments" value="1" class="button button-secondary"
+					onclick="return confirm('<?php echo esc_js( __( 'Move supported attachments from the selected tickets into private storage? Existing direct file links will stop working.', 'live-support-tickets' ) ); ?>');">
+					<?php esc_html_e( 'Migrate Selected Attachments', 'live-support-tickets' ); ?>
+				</button>
+				<button type="submit" name="vws_ticket_remove_attachments" value="1" class="button button-secondary"
+					onclick="return confirm('<?php echo esc_js( __( 'Remove private attachments from the selected tickets? Legacy files must first be migrated. Private migration backups are retained.', 'live-support-tickets' ) ); ?>');">
+					<?php esc_html_e( 'Remove Selected Attachments', 'live-support-tickets' ); ?>
+				</button>
+				<button type="submit" name="vws_ticket_cleanup_attachments" value="1" class="button button-secondary"
+					onclick="return confirm('<?php echo esc_js( __( 'Remove verified public copies left by migration? Private backups will be retained.', 'live-support-tickets' ) ); ?>');">
+					<?php esc_html_e( 'Clean Up Migrated Public Copies', 'live-support-tickets' ); ?>
+				</button>
 				<button type="submit" name="vws_ticket_delete_selected" value="1" class="button button-secondary"
 					onclick="var n=document.querySelectorAll('.vws-ticket-select:checked').length;if(!n){alert('<?php echo esc_js( __( 'Select at least one ticket.', 'live-support-tickets' ) ); ?>');return false;}return confirm('<?php echo esc_js( __( 'Permanently delete the selected tickets and their dependent data?', 'live-support-tickets' ) ); ?>');">
 					<?php esc_html_e( 'Delete Selected', 'live-support-tickets' ); ?>
@@ -5299,11 +5443,12 @@ static function adminTicketAdmin()
 						<th><?php esc_html_e( 'Meta', 'live-support-tickets' ); ?></th>
 						<th><?php esc_html_e( 'Participants', 'live-support-tickets' ); ?></th>
 						<th><?php esc_html_e( 'Messages', 'live-support-tickets' ); ?></th>
+						<th><?php esc_html_e( 'Attachment files', 'live-support-tickets' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
 				<?php if ( empty( $tickets ) ) : ?>
-					<tr><td colspan="8"><?php esc_html_e( 'No matching tickets found.', 'live-support-tickets' ); ?></td></tr>
+					<tr><td colspan="9"><?php esc_html_e( 'No matching tickets found.', 'live-support-tickets' ); ?></td></tr>
 				<?php else : ?>
 					<?php foreach ( $tickets as $ticket ) : ?>
 						<?php
@@ -5327,6 +5472,8 @@ static function adminTicketAdmin()
 								$ticket->id
 							)
 						);
+						$ticket_attachment_options = self::getOptions();
+						$ticket_attachment_inventory = self::attachmentCombinedInventory( $ticket_attachment_options['uploadsPath'] ?? '', (int) $ticket->id );
 						?>
 						<tr>
 							<th class="check-column">
@@ -5397,6 +5544,15 @@ static function adminTicketAdmin()
 										<?php endforeach; ?>
 									</details>
 								<?php endif; ?>
+							</td>
+							<td>
+								<?php
+								/* translators: 1: number of files, 2: total file size. */
+								printf( esc_html( _n( '%1$s file, %2$s total.', '%1$s files, %2$s total.', $ticket_attachment_inventory['files'], 'live-support-tickets' ) ), esc_html( number_format_i18n( $ticket_attachment_inventory['files'] ) ), esc_html( size_format( $ticket_attachment_inventory['bytes'], 2 ) ) );
+								if ( ! $ticket_attachment_inventory['complete'] ) {
+									echo '<br><strong>' . esc_html__( 'Count incomplete.', 'live-support-tickets' ) . '</strong>';
+								}
+								?>
 							</td>
 						</tr>
 					<?php endforeach; ?>
@@ -5909,6 +6065,8 @@ static function adminDocumentation()
 			'logDays'	=> 7, //days to keep log files
 
 			'autosaveInterval' => 10,    // seconds between draft autosaves
+			'attachmentTypes' => 'jpg,jpeg,png,gif,txt,doc,docx,pdf,mp4,mp3,ogg,opus,flv,avi,mpg,mpeg,webm,ppt,pptx,pps,ppsx,odt,odf,rtf,xls,xlsx',
+			'attachmentMaxBytes' => 0, // Zero uses the PHP/WordPress upload limit.
 			'autosaveDrafts'   => 3,     // number of draft snapshots to keep per contact/ticket
 			'autosaveCleanup'  => 90,    // days before old drafts are purged
 			'perPage'          => 10,    // conversations per page in list view
@@ -6325,6 +6483,48 @@ static function renderNotificationTemplateEditor( $template, $options, $optionsD
 
 
 
+/** Count files in the legacy ticket/contact upload directories without following links. */
+static function attachmentInventory( $root, $ticket_id = 0 ) {
+	$result = array( 'files' => 0, 'bytes' => 0, 'complete' => true, 'tickets' => array() );
+	if ( ! is_string( $root ) || '' === $root || is_link( $root ) ) {
+		$result['complete'] = false;
+		return $result;
+	}
+	if ( ! file_exists( $root ) ) {
+		return $result;
+	}
+	try {
+		foreach ( new \DirectoryIterator( $root ) as $ticket ) {
+			if ( $ticket->isDot() || $ticket->isLink() || ! $ticket->isDir() || ! ctype_digit( $ticket->getFilename() ) ) {
+				continue;
+			}
+			if ( $ticket_id && (string) $ticket_id !== $ticket->getFilename() ) {
+				continue;
+			}
+			foreach ( new \DirectoryIterator( $ticket->getPathname() ) as $contact ) {
+				if ( $contact->isDot() || $contact->isLink() || ! $contact->isDir() || ! ctype_digit( $contact->getFilename() ) ) {
+					continue;
+				}
+				foreach ( new \DirectoryIterator( $contact->getPathname() ) as $file ) {
+					if ( $file->isDot() || $file->isLink() || ! $file->isFile() ) {
+						continue;
+					}
+					if ( $result['files'] >= 100000 ) {
+						$result['complete'] = false;
+						return $result;
+					}
+					$result['files']++;
+					$result['bytes'] += $file->getSize();
+					$result['tickets'][ (int) $ticket->getFilename() ] = true;
+				}
+			}
+		}
+	} catch ( \Throwable $exception ) {
+		$result['complete'] = false;
+	}
+	return $result;
+}
+
 static function adminOptions()
 {
 	if ( ! current_user_can( 'manage_options' ) ) {
@@ -6340,6 +6540,11 @@ static function adminOptions()
 	$terms_template_error  = '';
 	$vws_notification_notice = '';
 	$vws_notification_error = '';
+	$vws_attachment_inventory = null;
+	if ( isset( $_POST['vws_attachment_inventory'] ) ) {
+		check_admin_referer( 'vws_attachment_inventory', 'vws_attachment_inventory_nonce' );
+		$vws_attachment_inventory = self::attachmentCombinedInventory( $options['uploadsPath'] ?? '' );
+	}
 
 	// Handle clear-rate-limits via GET (link button) — must be before form processing.
 	if (
@@ -6357,7 +6562,8 @@ static function adminOptions()
 		{
 			// Dedicated action forms (clear caches, htaccess toggle) carry their own nonces
 			// and are handled further down — skip the settings block for them entirely.
-			$_vws_dedicated_action = isset( $_POST['vws_clear_caches'] )
+			$_vws_dedicated_action = isset( $_POST['vws_attachment_inventory'] )
+				|| isset( $_POST['vws_clear_caches'] )
 				|| isset( $_POST['vws_htaccess_enable'] )
 				|| isset( $_POST['vws_htaccess_remove'] );
 
@@ -6431,6 +6637,13 @@ static function adminOptions()
 						if ( $new_value !== ( $options[ $key ] ?? '' ) ) {
 							$options['wikiSlugFlush'] = 1;
 						}
+					}
+					if ( 'attachmentTypes' === $key ) {
+						$allowed_types = self::attachmentAllowedTypes( array( 'attachmentTypes' => $new_value ) );
+						$new_value = implode( ',', $allowed_types );
+					}
+					if ( 'attachmentMaxBytes' === $key ) {
+						$new_value = max( 0, min( PHP_INT_MAX, intval( $new_value ) ) );
 					}
 					if ( 'notifyEmailMailer' === $key && ! in_array( $new_value, array( 'wp_mail', 'postmark', 'brevo' ), true ) ) {
 						$new_value = 'wp_mail';
@@ -8358,6 +8571,32 @@ static function adminOptions()
 			?>
 			<h3>Application Settings</h3>
 			These settings control the behavior of the support app interface.
+			<?php $attachment_private_root = self::attachmentPrivateRoot( true ); ?>
+			<p><strong><?php echo $attachment_private_root && wp_is_writable( $attachment_private_root ) ? esc_html__( 'Private attachment storage is ready.', 'live-support-tickets' ) : esc_html__( 'Private attachment storage is unavailable. Configure a writable local directory outside the web root before uploading.', 'live-support-tickets' ); ?></strong></p>
+			<h4><?php esc_html_e( 'Allowed attachment types', 'live-support-tickets' ); ?></h4>
+			<input name="attachmentTypes" type="text" class="large-text" value="<?php echo esc_attr( $options['attachmentTypes'] ); ?>" />
+			<p><?php esc_html_e( 'Comma-separated file extensions. Only supported, non-executable types are accepted. The same limit applies to recordings.', 'live-support-tickets' ); ?></p>
+			<h4><?php esc_html_e( 'Maximum attachment size', 'live-support-tickets' ); ?></h4>
+			<input name="attachmentMaxBytes" type="number" min="0" step="1" value="<?php echo esc_attr( $options['attachmentMaxBytes'] ); ?>" />
+			<p><?php esc_html_e( 'Maximum size in bytes per file. Zero uses the server upload limit; the server limit also applies when a smaller value is configured.', 'live-support-tickets' ); ?></p>
+
+			<h4><?php esc_html_e( 'Attachment storage inventory', 'live-support-tickets' ); ?></h4>
+			<p><?php esc_html_e( 'Count legacy ticket files and referenced private attachments, including recordings. Symbolic links and private backup files are not counted.', 'live-support-tickets' ); ?></p>
+			<?php wp_nonce_field( 'vws_attachment_inventory', 'vws_attachment_inventory_nonce' ); ?>
+			<button type="submit" name="vws_attachment_inventory" value="1" class="button button-secondary"><?php esc_html_e( 'Count attachment files', 'live-support-tickets' ); ?></button>
+			<?php if ( null !== $vws_attachment_inventory ) : ?>
+				<p><?php
+					printf(
+						/* translators: 1: number of files, 2: total file size. */
+						esc_html( _n( '%1$s file, %2$s total.', '%1$s files, %2$s total.', $vws_attachment_inventory['files'], 'live-support-tickets' ) ),
+						esc_html( number_format_i18n( $vws_attachment_inventory['files'] ) ),
+						esc_html( size_format( $vws_attachment_inventory['bytes'], 2 ) )
+					);
+				?></p>
+				<?php if ( ! $vws_attachment_inventory['complete'] ) : ?>
+					<p><strong><?php esc_html_e( 'The count is incomplete because a file or directory could not be read, a referenced file was missing, or the scan limit was reached.', 'live-support-tickets' ); ?></strong></p>
+				<?php endif; ?>
+			<?php endif; ?>
 
 			<h4>Autosave Interval</h4>
 			<input name="autosaveInterval" type="number" id="autosaveInterval" min="5" max="300" value="<?php echo esc_attr( $options['autosaveInterval'] ?? 10 ); ?>" size="5" /> seconds

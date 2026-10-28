@@ -3,9 +3,9 @@
 Plugin Name: Contact Forms, Live Support, CRM, Video Messages
 Plugin URI: https://consult.videowhisper.com/
 Description: <strong>Contact Forms, Live Support, CRM</strong> provides site support desk & messaging features for backend/frontend, combining ticket management with live chat interface in unified conversation interface. Custom contact forms enable collecting custom data (fields) per per contact or conversation. Supports advanced features like registration forms for registering accounts.<a href='admin.php?page=vw-support&tab=pages'>Setup</a> | <a href='admin.php?page=vw-support-conversations'>Conversations</a> | <a href='https://consult.videowhisper.com/'>Consult VideoWhisper</a>
-Version: 1.12.10
-Requires at least: 5.7
-Requires PHP: 7.4
+Version: 1.12.12
+Requires at least: 6.9
+Requires PHP: 8.2
 Author: VideoWhisper.com
 Author URI: https://videowhisper.com/
 Contributors: videowhisper, VideoWhisper.com
@@ -17,13 +17,15 @@ Domain Path: /languages/
 
 defined( 'ABSPATH' ) or exit;
 
-define( 'VWLS_VERSION', '1.12.10' );
+define( 'VWLS_VERSION', '1.12.12' );
 
 require_once plugin_dir_path( __FILE__ ) . '/inc/options.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/shortcodes.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/server.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/wiki.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/lead-forms.php';
+require_once plugin_dir_path( __FILE__ ) . '/inc/download-catalog.php';
+require_once plugin_dir_path( __FILE__ ) . '/inc/attachments.php';
 
 use VideoWhisper\LiveSupport;
 
@@ -50,6 +52,7 @@ class VWliveSupport {
 	use VideoWhisper\LiveSupport\Server;
 	use VideoWhisper\LiveSupport\Wiki;
 	use VideoWhisper\LiveSupport\LeadForms;
+	use VideoWhisper\LiveSupport\Attachments;
 
 	public function __construct() {         }
 
