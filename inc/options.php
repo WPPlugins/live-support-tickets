@@ -488,7 +488,7 @@ private static function adminValidateJsonField( $raw, $field_label = null ) {
 		);
 	}
 
-	$decoded = json_decode( $raw, true );
+	$decoded = json_decode( $raw );
 	if ( JSON_ERROR_NONE !== json_last_error() ) {
 		return array(
 			'value' => $raw,
@@ -501,7 +501,7 @@ private static function adminValidateJsonField( $raw, $field_label = null ) {
 		);
 	}
 
-	if ( ! is_array( $decoded ) ) {
+	if ( ! is_array( $decoded ) && ! is_object( $decoded ) ) {
 		return array(
 			'value' => $raw,
 			'error' => sprintf(
@@ -513,7 +513,7 @@ private static function adminValidateJsonField( $raw, $field_label = null ) {
 	}
 
 	return array(
-		'value' => self::adminEncodeArrayData( $decoded ),
+		'value' => $raw,
 		'error' => '',
 	);
 }
@@ -2877,7 +2877,7 @@ static function adminOrganizationPlans()
 		echo '<form method="post" action="' . esc_url( wp_nonce_url(admin_url('admin.php?page=vw-support-organization-plans&action=add-org-plan'), 'add_org_plan') ) . '">';
 		echo '<table class="form-table">';
 		echo '<tr><th><label for="name">Name:</label></th><td><input size="32" type="text" name="name" value=""></td></tr>';
-		echo '<tr><th><label for="properties">Properties:</label></th><td><textarea cols="100" rows="2" name="properties">{"accounts":1}</textarea><p class="description">' . esc_html__( 'Enter valid JSON only.', 'live-support-tickets' ) . '</p></td></tr>';
+		\VWS_Property_Editor::render( 'organization', '{"accounts":1}', $options );
 		echo '</table>';
 		echo '<p><input type="submit" value="Create" class="button-primary"></p>';
 		echo '</form>';
@@ -2900,9 +2900,13 @@ static function adminOrganizationPlans()
 		} else {
 			$stmt = $mysqli->prepare("INSERT INTO organizationPlans (name, properties) VALUES (?, ?)");
 			$stmt->bind_param("ss", $name, $properties);
-			$stmt->execute();
+			$saved = $stmt->execute();
 			$stmt->close();
-			echo '<p>Organization Plan created.</p>';
+			if ( $saved ) {
+				echo '<p>Organization Plan created.</p>';
+			} else {
+				echo '<div class="notice notice-error"><p>' . esc_html__( 'The changes could not be saved.', 'live-support-tickets' ) . '</p></div>';
+			}
 		}
 	}
 
@@ -2917,7 +2921,7 @@ static function adminOrganizationPlans()
 			echo '<form method="post" action="' . esc_url( wp_nonce_url(admin_url('admin.php?page=vw-support-organization-plans&action=update-org-plan&id=' . $id), 'update_org_plan') ) . '">';
 			echo '<table class="form-table">';
 			echo '<tr><th><label for="name">Name:</label></th><td><input size="32" type="text" name="name" value="' . esc_attr(stripslashes($plan['name'])) . '"></td></tr>';
-				echo '<tr><th><label for="properties">Properties:</label></th><td><textarea cols="100" rows="2" name="properties">' . esc_textarea(stripslashes($plan['properties'])) . '</textarea><p class="description">' . esc_html__( 'Enter valid JSON only.', 'live-support-tickets' ) . '</p></td></tr>';
+				\VWS_Property_Editor::render( 'organization', $plan['properties'], $options );
 			echo '</table>';
 			echo '<p><input type="submit" value="Save" class="button-primary"></p>';
 			echo '</form>';
@@ -2941,9 +2945,13 @@ static function adminOrganizationPlans()
 		} else {
 			$stmt = $mysqli->prepare("UPDATE organizationPlans SET name = ?, properties = ? WHERE id = ?");
 			$stmt->bind_param("ssi", $name, $properties, $id);
-			$stmt->execute();
+			$saved = $stmt->execute();
 			$stmt->close();
-			echo '<p>Organization Plan updated.</p>';
+			if ( $saved ) {
+				echo '<p>Organization Plan updated.</p>';
+			} else {
+				echo '<div class="notice notice-error"><p>' . esc_html__( 'The changes could not be saved.', 'live-support-tickets' ) . '</p></div>';
+			}
 		}
 	}
 
@@ -3051,7 +3059,7 @@ static function adminPlans()
 		echo '<form method="post" action="' . esc_url( wp_nonce_url(admin_url('admin.php?page=vw-support-plans&action=add-plan'), 'add_plan') ) . '">';
 		echo '<table class="form-table">';
 		echo '<tr><th><label for="name">Name:</label></th><td><input size="32" type="text" name="name" value=""></td></tr>';
-		echo '<tr><th><label for="properties">Properties:</label></th><td><textarea cols="100" rows="2" name="properties">{}</textarea><p class="description">' . esc_html__( 'Enter valid JSON only.', 'live-support-tickets' ) . '</p></td></tr>';
+		\VWS_Property_Editor::render( 'plan', '{}', $options );
 		echo '</table>';
 		echo '<p><input type="submit" value="Create" class="button-primary"></p>';
 		echo '</form>';
@@ -3080,9 +3088,13 @@ static function adminPlans()
 
 		$stmt = $mysqli->prepare("INSERT INTO plans (name, properties) VALUES (?, ?)");
 		$stmt->bind_param("ss", $name, $properties);
-		$stmt->execute();
+		$saved = $stmt->execute();
 		$stmt->close();
-		echo '<p>Plan created.</p>';
+		if ( $saved ) {
+			echo '<p>Plan created.</p>';
+		} else {
+			echo '<div class="notice notice-error"><p>' . esc_html__( 'The changes could not be saved.', 'live-support-tickets' ) . '</p></div>';
+		}
 	}
 
 	// Output the edit form if a plan is being edited
@@ -3097,7 +3109,7 @@ static function adminPlans()
 		echo '<form method="post" action="' . esc_url( wp_nonce_url(admin_url('admin.php?page=vw-support-plans&action=update-plan&id=' . $id), 'update_plan') ) . '">';
 		echo '<table class="form-table">';
 		echo '<tr><th><label for="name">Name:</label></th><td><input size="32" type="text" name="name" value="' . esc_attr(stripslashes($plan['name'])) . '"></td></tr>';
-		echo '<tr><th><label for="properties">Properties:</label></th><td><textarea cols="100" rows="2" name="properties">' . esc_textarea(stripslashes($plan['properties'])) . '</textarea><p class="description">' . esc_html__( 'Enter valid JSON only.', 'live-support-tickets' ) . '</p></td></tr>';
+		\VWS_Property_Editor::render( 'plan', $plan['properties'], $options );
 		echo '</table>';
 		echo '<p><input type="submit" value="Save" class="button-primary"></p>';
 		echo '</form>';
@@ -3122,9 +3134,13 @@ static function adminPlans()
 
 			$stmt = $mysqli->prepare("UPDATE plans SET name = ?, properties = ? WHERE id = ?");
 			$stmt->bind_param("ssi", $name, $properties, $id);
-			$stmt->execute();
+			$saved = $stmt->execute();
 			$stmt->close();
-			echo '<p>Plan updated.</p>';
+			if ( $saved ) {
+				echo '<p>Plan updated.</p>';
+			} else {
+				echo '<div class="notice notice-error"><p>' . esc_html__( 'The changes could not be saved.', 'live-support-tickets' ) . '</p></div>';
+			}
 		}
 	}
 
@@ -3285,7 +3301,7 @@ static function adminAccounts()
 			echo '</select></td></tr>';
 
 			echo '<tr><th><label for="contactId">Contact ID:</label></th><td><input size="5" type="text" id="contactId" name="contactId" value="' . intval($contact_id) . '"><p><label for="vws-contact-search">' . esc_html__( 'Search contacts by name or email', 'live-support-tickets' ) . '</label><br><input type="search" id="vws-contact-search" autocomplete="off" maxlength="100"></p><div id="vws-contact-results" aria-live="polite"></div></td></tr>';
-			echo '<tr><th><label for="properties">Properties:</label></th><td><textarea cols="100" rows="2" name="properties"></textarea></td></tr>';
+			\VWS_Property_Editor::render( 'account', '', $options );
 			echo '<tr><th><label for="meta">Meta:</label></th><td><textarea cols="100" rows="4" name="meta"></textarea></td></tr>';
 			echo '</table>';
 			echo '<p><input type="submit" value="Create" class="button-primary"></p>';
@@ -3313,7 +3329,11 @@ if (isset($_GET['action']) && $_GET['action'] == 'add-account') {
 	$token = sanitize_text_field( wp_unslash( $_POST['token'] ?? '' ) );
 	$planId = intval( $_POST['planId'] ?? 0 );
 	$contactId = intval( $_POST['contactId'] ?? 0 );
-	$properties = sanitize_textarea_field( wp_unslash( $_POST['properties'] ?? '' ) );
+	if ( ! isset( $_POST['properties'] ) || ! is_string( $_POST['properties'] ) ) {
+		echo '<div class="notice notice-error"><p>' . esc_html__( 'Properties must be submitted as text.', 'live-support-tickets' ) . '</p></div>';
+		return;
+	}
+	$properties = wp_unslash( $_POST['properties'] );
 	$meta = sanitize_textarea_field( wp_unslash( $_POST['meta'] ?? '' ) );
 	$created = time();
 
@@ -3329,9 +3349,13 @@ if (isset($_GET['action']) && $_GET['action'] == 'add-account') {
 
 	$stmt = $mysqli->prepare("INSERT INTO accounts (name, token, planId, contactId, organizationId, properties, meta, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
 	$stmt->bind_param("ssiiissi", $name, $token, $planId, $contactId, $organizationId, $properties, $meta, $created);
-	$stmt->execute();
+	$saved = $stmt->execute();
 	$stmt->close();
-	echo '<p>Account created.</p>';
+	if ( $saved ) {
+		echo '<p>Account created.</p>';
+	} else {
+		echo '<div class="notice notice-error"><p>' . esc_html__( 'The changes could not be saved.', 'live-support-tickets' ) . '</p></div>';
+	}
 }
 
 		   // Output the edit form if an account is being edited
@@ -3378,7 +3402,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'add-account') {
 			}
 			echo '</td></tr>';
 
-			echo '<tr><th><label for="properties">Properties:</label></th><td><textarea cols="100" rows="2" name="properties">' . esc_textarea(stripslashes($account['properties'])) . '</textarea></td></tr>';
+			\VWS_Property_Editor::render( 'account', $account['properties'], $options );
 			echo '<tr><th><label for="meta">Meta:</label></th><td><textarea cols="100" rows="4" name="meta">' . esc_textarea(stripslashes($account['meta'])) . '</textarea></td></tr>';
 			$account_props = self::adminDecodeArrayData( $account['properties'] ?? '' );
 			$account_meta = self::adminDecodeArrayData( $account['meta'] ?? '' );
@@ -3400,7 +3424,11 @@ if (isset($_GET['action']) && $_GET['action'] == 'add-account') {
 			$token = sanitize_text_field( wp_unslash( $_POST['token'] ?? '' ) );
 			$planId = intval($_POST['planId'] ?? 0);
 			$organizationId = intval($_POST['organizationId'] ?? 0);
-			$properties = sanitize_textarea_field( wp_unslash( $_POST['properties'] ?? '' ) );
+			if ( ! isset( $_POST['properties'] ) || ! is_string( $_POST['properties'] ) ) {
+				echo '<div class="notice notice-error"><p>' . esc_html__( 'Properties must be submitted as text.', 'live-support-tickets' ) . '</p></div>';
+				return;
+			}
+			$properties = wp_unslash( $_POST['properties'] );
 			$meta = sanitize_textarea_field( wp_unslash( $_POST['meta'] ?? '' ) );
 
 			// Only update contactId if the checkbox was explicitly checked
@@ -3408,15 +3436,20 @@ if (isset($_GET['action']) && $_GET['action'] == 'add-account') {
 				$contactId = intval($_POST['contactId'] ?? 0);
 				$stmt = $mysqli->prepare("UPDATE accounts SET name = ?, token = ?, planId = ?, contactId = ?, organizationId = ?, properties = ?, meta = ? WHERE id = ?");
 				$stmt->bind_param("ssiiissi", $name, $token, $planId, $contactId, $organizationId, $properties, $meta, $id);
-				echo '<p>Account updated (including Contact ID change).</p>';
+				$updated_message = 'Account updated (including Contact ID change).';
 			} else {
 				// Update without changing contactId
 				$stmt = $mysqli->prepare("UPDATE accounts SET name = ?, token = ?, planId = ?, organizationId = ?, properties = ?, meta = ? WHERE id = ?");
 				$stmt->bind_param("ssiissi", $name, $token, $planId, $organizationId, $properties, $meta, $id);
-				echo '<p>Account updated (Contact ID preserved).</p>';
+				$updated_message = 'Account updated (Contact ID preserved).';
 			}
-			$stmt->execute();
+			$saved = $stmt->execute();
 			$stmt->close();
+			if ( $saved ) {
+				echo '<p>' . esc_html( $updated_message ) . '</p>';
+			} else {
+				echo '<div class="notice notice-error"><p>' . esc_html__( 'The changes could not be saved.', 'live-support-tickets' ) . '</p></div>';
+			}
 		}
 
 		if (isset($_GET['action']) && ($_GET['action'] == 'suspend-account' || $_GET['action'] == 'unsuspend-account') && isset($_GET['id'])) {
@@ -6124,6 +6157,9 @@ static function adminDocumentation()
 			'accountsAPIkey' => '', //apikey for accounts API
 
 			'apiSSL'	=> 1, //enforce SSL for API calls
+			'accountPropertyFields' => \VWS_Property_Editor::defaults()['account'],
+			'planPropertyFields' => \VWS_Property_Editor::defaults()['plan'],
+			'organizationPlanPropertyFields' => \VWS_Property_Editor::defaults()['organization'],
 			'accountsLimit' => 3, //max accounts per user (0: unlimited)
 			'defaultOrganizationPlanId' => 1, //default organization plan id for new organizations
 			'accounts_host'           => 'localhost',
@@ -7517,6 +7553,17 @@ static function adminOptions()
 
 				<h4>Database Name</h4>
 				<input type="text" name="accounts_db" id="accounts_db" value="<?php echo esc_attr( $options['accounts_db'] ?? '' ); ?>" size="30" />
+
+				<div id="vws-property-settings">
+				<h3><?php esc_html_e( 'Structured property fields', 'live-support-tickets' ); ?></h3>
+				<p><?php esc_html_e( 'One property per line: key|type. Types: text, number, boolean, json. Leaving a field empty removes it only when edited. Download access keys are added automatically from the Downloads catalog.', 'live-support-tickets' ); ?></p>
+				<label for="accountPropertyFields"><strong><?php esc_html_e( 'Account properties', 'live-support-tickets' ); ?></strong></label><br>
+				<textarea id="accountPropertyFields" name="accountPropertyFields" rows="8" cols="70"><?php echo esc_textarea( $options['accountPropertyFields'] ); ?></textarea><br>
+				<label for="planPropertyFields"><strong><?php esc_html_e( 'Account plan properties', 'live-support-tickets' ); ?></strong></label><br>
+				<textarea id="planPropertyFields" name="planPropertyFields" rows="8" cols="70"><?php echo esc_textarea( $options['planPropertyFields'] ); ?></textarea><br>
+				<label for="organizationPlanPropertyFields"><strong><?php esc_html_e( 'Organization plan properties', 'live-support-tickets' ); ?></strong></label><br>
+				<textarea id="organizationPlanPropertyFields" name="organizationPlanPropertyFields" rows="4" cols="70"><?php echo esc_textarea( $options['organizationPlanPropertyFields'] ); ?></textarea>
+				</div>
 
 				<h4>Accounts Limit</h4>
 				<input type="text" name="accountsLimit" id="accountsLimit" value="<?php echo esc_attr( $options['accountsLimit'] ); ?>" size="5" />

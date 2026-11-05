@@ -52,6 +52,7 @@ Revamp your customer service with this powerful tool that combines contact forms
 * Can messages, add to later messages for quick replies
 * Integrates with [MicroPayments Plugin](https://wordpress.org/plugins/paid-membership/ "MicroPayments – Paid Author Subscriptions, Digital Assets, Downloads, Membership") for paid support (per conversation, message)
 * Account creation: search CRM contacts by name or email and generate a token using the selected contact ID.
+* Structured properties editor for accounts, account plans and organization plans, with configurable fields and download access keys from the catalog.
 * Registration forms:  register accounts in an external MySQL database, in example for [VideoWhisper WebRTC server](https://github.com/videowhisper/videowhisper-webrtc "VideoWhisper WebRTC Server")
 * Multilanguage conversations with DeepL integration for translating messages on request
 * Support Wiki pages with Markdown rendering for headings, lists, tables, images, code blocks, quotes, dividers, links, Fomantic UI-compatible classes when Fomantic is available, and a lightweight stylesheet loaded only on pages that render Support Wiki/Markdown content
@@ -114,6 +115,10 @@ Fomantic UI 2.9.4 (MIT), https://github.com/fomantic/Fomantic-UI , and Chart.js 
 This plugin is released under a GPL license.
 
 == Changelog ==
+
+= 1.12.14 =
+* Edit common account and plan properties with configurable structured fields or the manual JSON editor. Organization plans include access keys from the Downloads catalog.
+* Preserve unedited JSON values and report failed account and plan saves.
 
 = 1.12.13 =
 * Search for a CRM contact when creating an account and generate a new account token from its name and contact ID.
