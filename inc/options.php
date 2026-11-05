@@ -3196,6 +3196,41 @@ static function adminPlans()
 	$mysqli->close();
 }
 
+	/** Administrator-only lookup for the account creation form. */
+	public static function ajax_account_contact_search() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array(), 403 );
+		}
+		check_ajax_referer( 'vws_account_create_tools', 'nonce' );
+		$term = isset( $_POST['term'] ) && is_string( $_POST['term'] ) ? sanitize_text_field( wp_unslash( $_POST['term'] ) ) : '';
+		if ( strlen( $term ) < 2 || strlen( $term ) > 100 ) {
+			wp_send_json_error( array(), 400 );
+		}
+		global $wpdb;
+		$table = $wpdb->prefix . 'vws_contacts';
+		$like  = '%' . $wpdb->esc_like( $term ) . '%';
+		$rows  = $wpdb->get_results( $wpdb->prepare( 'SELECT id, name, contact FROM %i WHERE name LIKE %s OR contact LIKE %s ORDER BY name, id LIMIT 20', $table, $like, $like ), ARRAY_A );
+		if ( null === $rows ) {
+			wp_send_json_error( array(), 500 );
+		}
+		wp_send_json_success( $rows );
+	}
+
+	/** Generate a new token only on an explicit administrator request. */
+	public static function ajax_account_token() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array(), 403 );
+		}
+		check_ajax_referer( 'vws_account_create_tools', 'nonce' );
+		$name = isset( $_POST['name'] ) && is_string( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '';
+		$id   = isset( $_POST['contact_id'] ) && is_string( $_POST['contact_id'] ) ? sanitize_text_field( wp_unslash( $_POST['contact_id'] ) ) : '';
+		$name = preg_replace( '/[^a-zA-Z0-9_.-]/', '', $name );
+		if ( '' === $name || strlen( $name ) > 100 || ! preg_match( '/^[1-9][0-9]{0,9}$/D', $id ) ) {
+			wp_send_json_error( array(), 400 );
+		}
+		wp_send_json_success( array( 'token' => 'vws-' . $name . '-' . $id . '-' . bin2hex( random_bytes( 16 ) ) ) );
+	}
+
 static function adminAccounts()
 {
 	if ( ! current_user_can( 'manage_options' ) ) {
@@ -3221,7 +3256,7 @@ static function adminAccounts()
 		
 		if ($mysqli->connect_error) 
 		{
-			echo '<BR><font color="red">Database connection failed: ' . esc_html($accountsDB->connect_error) . '</font>';
+			echo '<BR><font color="red">Database connection failed: ' . esc_html($mysqli->connect_error) . '</font>';
 			return;
 		}
 
@@ -3230,14 +3265,14 @@ static function adminAccounts()
 			echo '<h2>Create Account</h2>';
 			echo '<form method="post" action="' . esc_url( wp_nonce_url(admin_url('admin.php?page=vw-support-accounts&action=add-account'), 'add_account') ) . '">';
 			echo '<table class="form-table">';
-			echo '<tr><th><label for="name">Name:</label></th><td><input size="32" type="text" name="name" value=""></td></tr>';
+			echo '<tr><th><label for="name">Name:</label></th><td><input size="32" type="text" id="name" name="name" value=""></td></tr>';
 
 			//get contact id based on user id as uid, from vws_contacts table
 			$contacts_table = $wpdb->prefix . 'vws_contacts';
 			$contact_id = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $contacts_table WHERE uid = %d", get_current_user_id() ) );
 			$token = 'vws-domain-' . $contact_id . '-'. self::pinGenerate();
 
-			echo '<tr><th><label for="token">Token:</label></th><td><input size="64" type="text" name="token" value="' . esc_html($token) . '"></td></tr>';
+			echo '<tr><th><label for="token">Token:</label></th><td><input size="64" type="text" id="token" name="token" value="' . esc_attr( $token ) . '" autocomplete="off"> <button type="button" class="button" id="vws-token-update">' . esc_html__( 'Update', 'live-support-tickets' ) . '</button><p class="description">' . esc_html__( 'Generate a new token using the account name and contact ID. The token name uses letters, numbers, dots, hyphens and underscores.', 'live-support-tickets' ) . '</p><span id="vws-token-status" role="status"></span></td></tr>';
 
 			// Fetch plans from the plans table
 			$plans = $mysqli->query("SELECT * FROM plans ORDER BY name ASC");
@@ -3249,12 +3284,23 @@ static function adminAccounts()
 			}
 			echo '</select></td></tr>';
 
-			echo '<tr><th><label for="contactId">Contact ID:</label></th><td><input size="5" type="text" name="contactId" value="' . intval($contact_id) . '"></td></tr>';
+			echo '<tr><th><label for="contactId">Contact ID:</label></th><td><input size="5" type="text" id="contactId" name="contactId" value="' . intval($contact_id) . '"><p><label for="vws-contact-search">' . esc_html__( 'Search contacts by name or email', 'live-support-tickets' ) . '</label><br><input type="search" id="vws-contact-search" autocomplete="off" maxlength="100"></p><div id="vws-contact-results" aria-live="polite"></div></td></tr>';
 			echo '<tr><th><label for="properties">Properties:</label></th><td><textarea cols="100" rows="2" name="properties"></textarea></td></tr>';
 			echo '<tr><th><label for="meta">Meta:</label></th><td><textarea cols="100" rows="4" name="meta"></textarea></td></tr>';
 			echo '</table>';
 			echo '<p><input type="submit" value="Create" class="button-primary"></p>';
 			echo '</form>';
+			wp_enqueue_script( 'vws-account-create', plugins_url( 'static/js/account-create.js', dirname( __DIR__ ) . '/live-support-tickets.php' ), array(), VWLS_VERSION, true );
+			wp_localize_script( 'vws-account-create', 'vwsAccountCreate', array(
+				'url' => admin_url( 'admin-ajax.php' ),
+				'nonce' => wp_create_nonce( 'vws_account_create_tools' ),
+				'shortTerm' => __( 'Enter at least two characters.', 'live-support-tickets' ),
+				'noResults' => __( 'No contacts found.', 'live-support-tickets' ),
+				'failure' => __( 'The request failed. Please try again.', 'live-support-tickets' ),
+				'tokenInput' => __( 'Enter an account name and a valid contact ID first.', 'live-support-tickets' ),
+				'tokenUpdated' => __( 'Token updated. Save the account to use it.', 'live-support-tickets' ),
+				'tokenStale' => __( 'The name or contact ID changed. Update the token again if it should match.', 'live-support-tickets' ),
+			) );
 		}
 
 		// Handle account creation

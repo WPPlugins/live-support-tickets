@@ -1049,26 +1049,19 @@ static function videowhisper_support_account_stats( $atts )
 
 	$options = self::getOptions();
 
-	// Get current user contact or use provided contact_id
-	if (!$atts['contact_id']) {
-		if (!current_user_can('manage_options')) {
+	// A shortcode attribute is not proof that the viewer owns a contact.
+	if (!current_user_can('manage_options')) {
 			$current_user = wp_get_current_user();
 			if (!$current_user || !$current_user->ID) return 'Not permitted!';
 
-			$email = $current_user->user_email;
 			$table_contacts = $wpdb->prefix . 'vws_contacts';
-			$sqlS = $wpdb->prepare("SELECT * FROM `$table_contacts` WHERE contact = %s AND type = 'email' LIMIT 1", $email);
+			$sqlS = $wpdb->prepare("SELECT * FROM `$table_contacts` WHERE uid = %d LIMIT 1", $current_user->ID);
 			$contact = $wpdb->get_row( $sqlS );
 			$atts['contact_id'] = $contact ? intval($contact->id) : 0;
 			if (!$atts['contact_id']) {
 				return '<p>' . __( 'Contact not found for current user.', 'live-support-tickets' ) . '</p>';
 			}
 			$contactId = $atts['contact_id'];
-		} else {
-			$atts['contact_id'] = 0; // admin can see stats for all contacts
-		}
-	} else {
-		$contactId = $atts['contact_id'];
 	}
 
 	if (!$options['accounts_db'] || !$options['accounts_host']) {
@@ -1078,7 +1071,7 @@ static function videowhisper_support_account_stats( $atts )
 	$accountsDB = new \mysqli($options['accounts_host'], $options['accounts_user'], $options['accounts_pass'], $options['accounts_db'], $options['accounts_port']);
 
 	if ($accountsDB->connect_error) {
-		return '<BR><font color="red">Database connection failed: ' . esc_html($accountsDB->connect_error) . '</font>';
+		return '<p>' . esc_html__( 'Account statistics are temporarily unavailable. Please contact support.', 'live-support-tickets' ) . '</p>';
 	}
 
 	// Check if 'accounts' and 'stats' tables exist
@@ -1300,8 +1293,9 @@ static function videowhisper_support_account_stats( $atts )
 		if (!$result) {
 			$htmlCode .= '<div class="ui negative message">';
 			$htmlCode .= '<div class="header">' . __('MySQL Query Error', 'live-support-tickets') . '</div>';
-			$htmlCode .= '<p>' . __('Error executing main query:', 'live-support-tickets') . ' ' . esc_html($mysqli->error) . '</p>';
-			$htmlCode .= '<details><summary>' . __('Query Details', 'live-support-tickets') . '</summary><pre>' . esc_html($sql) . '</pre></details>';
+			if ( current_user_can( 'manage_options' ) ) {
+				$htmlCode .= '<p>' . esc_html( $mysqli->error ) . '</p>';
+			}
 			$htmlCode .= '</div>';
 			$mysqli->close();
 			return $htmlCode;
@@ -1311,8 +1305,9 @@ static function videowhisper_support_account_stats( $atts )
 		if (!$count_result) {
 			$htmlCode .= '<div class="ui negative message">';
 			$htmlCode .= '<div class="header">' . __('MySQL Count Query Error', 'live-support-tickets') . '</div>';
-			$htmlCode .= '<p>' . __('Error executing count query:', 'live-support-tickets') . ' ' . esc_html($mysqli->error) . '</p>';
-			$htmlCode .= '<details><summary>' . __('Query Details', 'live-support-tickets') . '</summary><pre>' . esc_html($count_sql) . '</pre></details>';
+			if ( current_user_can( 'manage_options' ) ) {
+				$htmlCode .= '<p>' . esc_html( $mysqli->error ) . '</p>';
+			}
 			$htmlCode .= '</div>';
 			$mysqli->close();
 			return $htmlCode;
