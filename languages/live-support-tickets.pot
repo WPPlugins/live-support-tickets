@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Contact Forms, Live Support, CRM, Video Messages 1.12.14\n"
+"Project-Id-Version: Contact Forms, Live Support, CRM, Video Messages 1.16.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/live-support-tickets\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-05T11:07:16+00:00\n"
+"POT-Creation-Date: 2026-11-16T21:54:09+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: live-support-tickets\n"
@@ -154,68 +154,2750 @@ msgstr ""
 msgid "Attachment not found."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:84
-msgid "A value greater than zero grants access to the matching download."
+#: inc/billing/class-vws-billing-admin.php:49
+#: inc/billing/class-vws-billing-refresh.php:149
+#: inc/billing/class-vws-billing.php:60
+#: inc/class-vws-conversation-status.php:22
+#: inc/class-vws-conversation-status.php:91
+#: inc/options.php:942
+#: inc/options.php:961
+#: inc/options.php:1662
+#: inc/options.php:1851
+#: inc/options.php:1964
+#: inc/options.php:2072
+#: inc/options.php:2465
+#: inc/options.php:2486
+#: inc/options.php:2841
+#: inc/options.php:3030
+#: inc/options.php:3259
+#: inc/options.php:3698
+#: inc/options.php:4262
+#: inc/options.php:5144
+#: inc/options.php:6079
+#: inc/options.php:6644
+msgid "Administrator access required."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:86
-#: inc/options.php:6551
-#: inc/options.php:8181
-msgid "Text"
+#: inc/billing/class-vws-billing-admin.php:63
+msgid "The operation could not be completed. Review connection health and the job receipt before retrying."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:87
-msgid "Number"
+#: inc/billing/class-vws-billing-admin.php:75
+#: inc/billing/class-vws-billing-admin.php:486
+msgid "Billing & Delivery"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:88
-msgid "True or false"
+#: inc/billing/class-vws-billing-admin.php:173
+#: inc/billing/class-vws-billing-admin.php:1164
+msgid "None / unchanged"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:198
+msgid "Billing action completed. Review the recorded result below."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:215
+msgid "Admin environment saved. Customer-facing billing is unchanged."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:221
+msgid "Recent billing refresh interval saved."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:226
+msgid "Read-only recent order and payment refresh queued."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:243
+msgid "Stripe account verified and connection saved. Recent orders and payments refresh automatically when stale. Use a full read-only sync for catalog and historical records. Webhook delivery still needs verification."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:257
+msgid "Read-only sync started. Review progress below; no CRM access changes were made."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:267
+msgid "No sync is running. Start or restart the full read-only sync."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:273
+msgid "One read-only sync page processed. Review the updated progress below."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:279
+msgid "Pending billing work checked. Review sync progress and webhook processing states below."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:307
+msgid "Review the complete impact before applying."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:386
+msgid "Choose an account owned by the selected contact."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:426
+msgid "Use plain text and only the listed template variables."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:439
+msgid "Unknown billing operation."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:471
+msgid "New orders"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:472
+msgid "Transactions"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:473
+msgid "Product mappings"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:474
+msgid "Payment issues"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:475
+msgid "Unverified accounts"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:476
+msgid "Delivery & actions"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:477
+msgid "Templates"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:478
+#: inc/billing/class-vws-billing-admin.php:658
+msgid "Sync & security"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:479
+msgid "Customer billing"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:480
+msgid "Stripe connection"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:489
+#: inc/billing/class-vws-billing-admin.php:602
+#: inc/billing/class-vws-billing-customer.php:154
+msgid "Sandbox"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:490
+#: inc/billing/class-vws-billing-admin.php:603
+msgid "Test Mode"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:491
+#: inc/billing/class-vws-billing-admin.php:604
+#: inc/billing/class-vws-billing-customer.php:153
+msgid "Live"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:500
+msgid "Environment buttons save your admin preference for the Billing menu. Customer-facing billing has its own environment setting. cPanel changes remain manual."
+msgstr ""
+
+#. translators: %s: selected billing environment.
+#: inc/billing/class-vws-billing-admin.php:503
+#, php-format
+msgid "Admin environment: %s"
+msgstr ""
+
+#. translators: %s: verified Stripe account ID.
+#: inc/billing/class-vws-billing-admin.php:506
+#, php-format
+msgid "Connected Stripe account: %s"
+msgstr ""
+
+#. translators: %s: verified Stripe account ID.
+#: inc/billing/class-vws-billing-admin.php:506
+msgid "CRM changes disabled — read-only review."
+msgstr ""
+
+#. translators: %s: verified Stripe account ID.
+#: inc/billing/class-vws-billing-admin.php:506
+msgid "CRM changes enabled — reviewed actions can change service access."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:531
+msgid "This environment is not connected. Each environment has separate credentials and records; a connection in another environment remains available."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:531
+msgid "Set up this environment"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:585
+msgid "Configure Stripe"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:607
+msgid "Recommended for a new demo or integration test. In the Stripe Dashboard account picker, choose Switch to sandbox, then create or open a dedicated general sandbox. Keep that sandbox selected when opening API keys and Webhooks."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:608
+msgid "For an existing Stripe Test Mode integration. In the Stripe Dashboard, select the VideoWhisper account and open its Test Mode environment. Use that environment’s API keys and Webhooks, rather than a separate general sandbox."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:609
+msgid "For reviewing real VideoWhisper billing. In the Stripe Dashboard account picker, select the intended live business account and leave Sandbox and Test Mode. Confirm the business name before creating its live key and webhook."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:612
+msgid "Connect one VideoWhisper Stripe account"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:612
+msgid "Connect with a restricted read-only API key and a separate webhook signing secret. Connection and synchronization read Stripe data; they do not create charges or change subscriptions."
+msgstr ""
+
+#. translators: 1: selected billing environment, 2: Stripe account ID.
+#: inc/billing/class-vws-billing-admin.php:616
+#, php-format
+msgid "Connected in %1$s: %2$s"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:619
+msgid "1. Select the Stripe environment"
+msgstr ""
+
+#. translators: %s: selected billing environment.
+#: inc/billing/class-vws-billing-admin.php:621
+#, php-format
+msgid "Setting up: %s"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:622
+msgid "Open Stripe Dashboard"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:623
+msgid "Sandbox, Test Mode or Live?"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:627
+msgid "Sandbox and Test Mode both use rk_test_ keys, but have separate credentials, webhooks, mappings and records here. A key prefix cannot identify which test environment it belongs to. Changing the admin environment does not change the customer-facing Billing environment or apply a CRM change."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:628
+msgid "Stripe: create or open a sandbox"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:631
+msgid "2. Create the restricted API key"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:631
+msgid "With the correct Stripe environment still selected, open API keys and choose Create restricted key. Start with no permissions and give it a recognizable name, such as VideoWhisper CRM read-only."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:631
+msgid "Grant Read access for the resources below, leave other resources at None, and do not grant Write or connected-account access."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:631
+msgid "Create the key, complete Stripe verification if requested, and copy its full value into the API key field below. Stripe may reveal it only once; retain it in your secret manager."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:632
+msgid "Open Stripe API keys"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:634
+msgid "Stripe: restricted-key instructions"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:635
+msgid "Required read permissions"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:635
+msgid "Account identity, Customers, Products, Prices, Subscriptions, Invoices and Invoice Payments, PaymentIntents, Charges and Disputes. Stripe may group related resources in the permission editor. No Stripe write permissions are used."
+msgstr ""
+
+#. translators: %s: required restricted API key prefix.
+#: inc/billing/class-vws-billing-admin.php:637
+#, php-format
+msgid "This environment requires a key beginning with %s."
+msgstr ""
+
+#. translators: %s: required restricted API key prefix.
+#: inc/billing/class-vws-billing-admin.php:637
+msgid "Publishable pk_ keys and unrestricted sk_ secret keys are not accepted."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:639
+msgid "3. Create the webhook and retrieve its signing secret"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:639
+msgid "In the same Stripe environment, open Workbench > Webhooks and choose Create an event destination. Select Your account, the Snapshot payload format and API version 2025-06-30.basil."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:639
+msgid "Select the events listed below, continue, and choose Webhook endpoint. Enter this environment’s endpoint URL, then save the destination."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:639
+msgid "Open the saved endpoint, find Signing secret and choose Reveal secret. Copy the whsec_ value into the webhook signing secret field below. This is different from the API key."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:639
+msgid "Endpoint URL for the selected environment"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:639
+msgid "Stripe webhook endpoint URL"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:640
+msgid "Events to select in Stripe"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:641
+msgid "Open Stripe Webhooks"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:643
+msgid "Stripe: webhook setup instructions"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:644
+msgid "Create a dedicated CRM endpoint. Keep WooCommerce and other integrations’ endpoints intact. Use the secret from this saved Dashboard endpoint, not a Stripe CLI listener or another environment."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:646
+msgid "4. Verify and save"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:646
+msgid "Paste both values here on the site, rather than in chat or a support conversation. Blank fields keep existing credentials; the first connection requires both values. Leave CRM changes disabled for read-only testing."
+msgstr ""
+
+#. translators: %s: required restricted API key prefix.
+#: inc/billing/class-vws-billing-admin.php:650
+#, php-format
+msgid "Restricted API key (%s) — blank keeps current"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:652
+msgid "Webhook signing secret (whsec_) — from Webhooks, not API keys"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:653
+msgid "The publishable key and secret key pair shown on Stripe’s API keys page are not the two values requested here. Enter one restricted API key and one webhook signing secret."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:655
+msgid "Advanced CRM write permission (not needed for billing review)"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:655
+msgid "Permit reviewed CRM changes in this mode, including fixture changes in sandbox/test. All changes use this site’s configured accounts database."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:657
+msgid "Verify and save connection"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:658
+msgid "Saving verifies account access and pins the returned account ID to this environment. It does not verify webhook delivery or every read permission. After saving, start a full read-only sync on Transactions and check Sync & security. Send a test delivery from the saved Stripe endpoint and check its delivery result."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:658
+msgid "Transactions and synchronization"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:658
+msgid "Test data and missing permissions"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:658
+msgid "Create sample customers, subscriptions and payments in Stripe’s Sandbox or Test Mode, then synchronize here. This CRM does not create test purchases. If a read is denied, inspect the failed GET request in Stripe Workbench request logs and add only the missing Read permission to this CRM key."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:659
+msgid "Stripe: testing and test payment methods"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:663
+msgid "Why manual connection, and how are credentials stored?"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:663
+msgid "A hosted installation flow requires a registered Stripe App or Connect integration. New standard Connect platforms cannot request read-only OAuth access. This release uses a dedicated restricted key for one business account; a registered Stripe App is an option for future guided installation."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:664
+msgid "Stripe Apps: restricted-key installation"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:666
+msgid "Stripe Connect: OAuth requirements"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:667
+msgid "Stored credentials are encrypted with a site-specific key derived from WordPress authentication salts. Database backups can contain the ciphertext; a server compromise can still expose credentials. Prefer the VWS_STRIPE_CREDENTIALS host configuration and protect backups. PHP Sodium is required."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:687
+msgid "Switch from Sandbox or Test Mode to Live"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:687
+msgid "Finish read-only test synchronization and review webhook delivery. In Stripe, switch to the real business account’s Live environment. In this CRM, open Live > Stripe connection."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:687
+msgid "Create a separate rk_live_ restricted key with the same read permissions. Create a new live Snapshot webhook using the Live endpoint displayed here and its own whsec_ signing secret. Test keys and signing secrets cannot be reused."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:687
+msgid "Save the Live connection with CRM changes disabled. Confirm the connected account ID against Stripe, synchronize and review real transactions. Product and Price IDs are environment-specific; review live product-to-plan mappings and buyer links separately. Test mappings, grants and records are not copied."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:687
+msgid "When ready to show customers real billing, choose Live under Customer billing. Configure the live public customer portal login URL and the intended plan-page links there. The admin environment buttons alone do not switch the customer view."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:687
+msgid "Set up Live connection"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:687
+msgid "Configure customer-facing billing"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:688
+msgid "Stripe: switch to live keys"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:714
+msgid "Contact unavailable"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:726
+#: inc/billing/class-vws-billing-admin.php:1474
+msgid "Invoices"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:729
+msgid "Payments"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:730
+#: inc/billing/class-vws-billing-admin.php:1473
+#: inc/billing/class-vws-billing-customer.php:464
+msgid "Subscriptions"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:731
+#: inc/billing/class-vws-billing-review.php:372
+msgid "Active Subscriptions"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:734
+msgid "Buyer links"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:735
+msgid "Account actions"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:741
+msgid "Billing review sections"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:806
+msgid "Confirm an existing buyer association"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:806
+msgid "This links a Stripe customer to a CRM contact for payment review. It grants no access, changes no WordPress user and does not verify email ownership. Existing links to another contact require native reconciliation."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:810
+msgid "Stripe Customer ID"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:812
+#: inc/billing/class-vws-billing-admin.php:1221
+msgid "Reviewed CRM contact ID"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:814
+msgid "Identity evidence / reason (no credentials)"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:816
+msgid "I verified this buyer association independently."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:818
+msgid "Confirm buyer link"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:858
+msgid "The invoice and payment are re-fetched before provisioning. An email match is a suggestion; review the exact contact and account. Nonstandard settlements, refunds, disputes, prorations, quantities and renewal orders require manual handling."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:884
+msgid "This line has no supported Stripe price. Handle it manually."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:895
+msgid "Map this product first"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:904
+msgid "View existing delivery job"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:918
+msgid "Suggested contact"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:920
+msgid "Other reviewed contact ID (optional)"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:922
+msgid "Existing account to upgrade (ownership checked)"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:924
+msgid "New account name / website domain"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:926
+msgid "Delivery note / reason"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:928
+msgid "I reviewed buyer identity and the selected contact/account association."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:930
+msgid "Preview provisioning"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:934
+msgid "Create an unconfirmed contact if needed"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:934
+msgid "This creates no WordPress user and sends no email. Confirmation and customer access remain in the native CRM flow."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:938
+msgid "Buyer email"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:940
+msgid "Contact name"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:942
+msgid "Create unconfirmed CRM contact"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:961
+msgid "Price to Plans"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:962
+msgid "Mappings"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:963
+#: inc/billing/class-vws-billing-admin.php:1472
+msgid "Prices"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:970
+msgid "Product mapping sections"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:987
+msgid "Price to CRM plans"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:987
+msgid "Mappings are specific to this Stripe account and mode. They do not change existing access. Organization-plan changes can affect every member, account allowance and download access in that organization."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:995
+msgid "Stripe Price ID"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:999
+#: inc/billing/class-vws-billing-admin.php:1111
+msgid "Account plan"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1001
+#: inc/billing/class-vws-billing-admin.php:1111
+msgid "Organization plan"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1003
+#: inc/billing/class-vws-billing-admin.php:1111
+msgid "Delivery template"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1006
+msgid "Live Streaming Site"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1007
+msgid "Video Streaming Site"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1008
+msgid "Promptaur Pro"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1014
+msgid "Includes cPanel/hosting: keep a separate manual setup and suspension checklist."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1016
+msgid "Save mapping"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1027
+msgid "Selected Stripe price"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1029
+msgid "Price details unavailable. Synchronize Stripe prices and products, then reload this editor."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1053
+#: inc/billing/class-vws-billing-review.php:234
+msgid "One-time payment"
+msgstr ""
+
+#. translators: 1: CRM plan name or unavailable label, 2: CRM plan ID.
+#: inc/billing/class-vws-billing-admin.php:1055
+#: inc/billing/class-vws-billing-admin.php:1153
+#: inc/billing/class-vws-billing-review.php:431
+#: inc/billing/class-vws-billing-review.php:542
+msgid "Name unavailable"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1056
+msgid "Per-unit amount"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1057
+msgid "Billing interval"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1094
+msgid "Imported Stripe prices"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1094
+msgid "Current mappings"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1104
+msgid "Search price ID, product, nickname or currency"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1104
+msgid "Search price ID, product, CRM plan name or delivery template"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1105
+#: inc/billing/class-vws-billing-review.php:382
+msgid "Search"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1106
+msgid "Map a price to plans"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1106
+#: inc/billing/class-vws-billing-review.php:382
+msgid "Synchronize customer and item details"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1107
+msgid "Stripe price / product"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1109
+#: inc/billing/class-vws-billing-admin.php:1111
+msgid "Per-unit amount / billing interval"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1109
+msgid "Price status"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1142
+#: inc/billing/class-vws-billing-customer.php:384
+#: inc/options.php:871
+msgid "Active"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1142
+msgid "Inactive"
+msgstr ""
+
+#. translators: 1: CRM plan name or unavailable label, 2: CRM plan ID.
+#: inc/billing/class-vws-billing-admin.php:1153
+#, php-format
+msgid "%1$s (#%2$d)"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1170
+msgid "Manual cPanel/hosting checklist"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1177
+msgid "No matching catalog records."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1179
+msgid "Billing catalog pages"
+msgstr ""
+
+#. translators: 1: total records, 2: current page, 3: total pages.
+#: inc/billing/class-vws-billing-admin.php:1181
+#: inc/billing/class-vws-billing-review.php:504
+#, php-format
+msgid "%1$d record. Page %2$d of %3$d."
+msgid_plural "%1$d records. Page %2$d of %3$d."
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/billing/class-vws-billing-admin.php:1183
+#: inc/billing/class-vws-billing-review.php:506
+#: inc/class-vws-conversation-drafts.php:30
+#: inc/class-vws-conversation-drafts.php:596
+msgid "Previous page"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1184
+#: inc/billing/class-vws-billing-review.php:507
+#: inc/class-vws-conversation-drafts.php:27
+#: inc/class-vws-conversation-drafts.php:597
+msgid "Next page"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1215
+msgid "Manual account action"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1219
+msgid "Suspend this CRM account"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1219
+msgid "Change account plan"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1223
+#: inc/billing/class-vws-billing-admin.php:1415
+msgid "Associated account"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1225
+msgid "Target account plan"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1227
+msgid "Reason (required)"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1229
+msgid "I reviewed current payment evidence, manual grants and account ownership."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1229
+msgid "Track a separate manual cPanel/hosting action."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1231
+msgid "Preview manual action"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1261
+msgid "Job not found."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1273
+msgid "Contact and account:"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1273
+msgid "Account plan change:"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1273
+msgid "Organization plan change (zero preserves the current plan):"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1273
+msgid "Reason:"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1275
+msgid "Affected organization accounts:"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1278
+msgid "Plan and organization access impact"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1281
+msgid "Affected organization contacts:"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1285
+msgid "Current payment evidence and other grants"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1290
+msgid "Delivery conversation preview"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1295
+msgid "Manual hosting checklist: review the cPanel username and affected websites in your hosting system. Perform and record setup/suspension there separately. No WHM request is sent by this integration."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1300
+msgid "Hosting action has not been recorded."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1305
+msgid "Completed hosting action / reference (no credentials)"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1307
+msgid "Record manual hosting action"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1317
+msgid "I reviewed all changes, overlapping purchases/manual grants and organization-wide effects. Apply exactly this preview."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1319
+msgid "Apply reviewed CRM changes"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1327
+msgid "Finish confirmed CRM receipt"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1331
+msgid "Interrupted or uncertain outcome. Do not repeat provisioning. Reconcile the account/organization job marker and billing receipt with a native administrator first."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1336
+msgid "Review delivery draft"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1339
+msgid "Delivery draft conversation:"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1339
+msgid "Open Conversations to review and send"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1347
+msgid "Create delivery conversation draft"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1373
+msgid "Plans requiring payment review"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1381
+msgid "Save paid-plan selection"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1383
+msgid "Only selected paid plans are shown for review. Missing linkage is not proof of nonpayment. This report covers at most 1,000 accounts and grants. No account is suspended automatically."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1383
+msgid "Sync state:"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1383
+msgid "Never synced"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1402
+msgid "No linked evidence — review required"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1409
+msgid "Record manual or non-Stripe evidence"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1413
+msgid "Contact ID"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1417
+msgid "Evidence reference / reason (no credentials)"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1419
+msgid "Review/expiry Unix timestamp; 0 for no expiry"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1421
+msgid "Record manual evidence"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1433
+msgid "Delivery templates"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1433
+msgid "Plain text only. Variables: {customer_name}, {account_name}, {plan_name}, {organization_plan}. Never include credentials or private access URLs. Blank uses the default template. Delivery is saved as a representative draft; sending remains in the native CRM flow."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1445
+msgid "Save delivery templates"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1456
+msgid "Recent order and payment refresh"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1456
+msgid "Opening Billing or saving a connection refreshes stale recent invoices and payments. The default is 90 minutes. Background progress continues without changing service access or Stripe billing."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1458
+msgid "Refresh after this many minutes"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1458
+msgid "Use 5–10080 minutes, or zero to disable automatic refresh. This setting applies to all connected environments; each environment has its own refresh state."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1459
+msgid "Save refresh interval"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1461
+msgid "Refresh recent orders and payments now"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1462
+msgid "Recent refresh and full synchronization"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1462
+msgid "Recent refresh reads invoices and payments created since the previous successful check, with a one-day overlap. Without a previous sync it reads the last 30 days. Webhooks keep older record changes current; use full synchronization for historical records, customers, products, prices and invoice-payment links. Each request processes at most 100 records; interrupted jobs retain progress and failures do not advance the successful watermark."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1475
+msgid "Payments / charges"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1476
+msgid "Customers"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1477
+msgid "Products"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1478
+msgid "Invoice payment links"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1479
+msgid "Customer and item search index"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1482
+msgid "Not started"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1483
+msgid "In progress"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1484
+#: inc/billing/class-vws-billing-admin.php:1505
+msgid "Complete"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1485
+msgid "Failed — review and restart"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1491
+msgid "Read-only synchronization health"
+msgstr ""
+
+#. translators: 1: completed sync stages, 2: total sync stages.
+#: inc/billing/class-vws-billing-admin.php:1494
+#, php-format
+msgid "Stages completed: %1$d of %2$d"
+msgstr ""
+
+#. translators: 1: completed sync stages, 2: total sync stages.
+#: inc/billing/class-vws-billing-admin.php:1494
+msgid "Synchronization stages completed"
+msgstr ""
+
+#. translators: 1: start date, 2: last progress date.
+#: inc/billing/class-vws-billing-admin.php:1496
+#, php-format
+msgid "Started: %1$s. Last progress: %2$s."
+msgstr ""
+
+#. translators: %s: completion date.
+#: inc/billing/class-vws-billing-admin.php:1499
+#, php-format
+msgid "Completed: %s"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1502
+msgid "Resource"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1502
+msgid "Objects read in this sync"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1502
+msgid "Progress"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1505
+msgid "Next page to read"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1505
+#: inc/billing/class-vws-billing-customer.php:398
+msgid "Failed"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1505
+msgid "Not read yet"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1509
+msgid "Zero means Stripe returned no objects for that resource in this environment. It is a valid result. Unread stages do not establish whether objects exist. Counts describe this synchronization, not revenue or proof that every CRM account has paid."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1511
+msgid "Automatic WP-Cron triggering is disabled. A server cron must run scheduled WordPress events. Continue manually below if no server scheduler is configured."
+msgstr ""
+
+#. translators: %s: due date of the background worker.
+#: inc/billing/class-vws-billing-admin.php:1517
+#, php-format
+msgid "The background worker is overdue since %s. Use Process next sync page to continue now, or arrange a server cron."
+msgstr ""
+
+#. translators: %s: next scheduled worker date.
+#: inc/billing/class-vws-billing-admin.php:1520
+#, php-format
+msgid "Next scheduled worker: %s. Scheduled time does not guarantee execution."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1522
+msgid "No background worker is scheduled. Continue manually or restart the sync."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1525
+msgid "Process next sync page"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1528
+msgid "Restart full read-only sync"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1528
+msgid "Start full read-only sync"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1530
+msgid "Process pending billing updates now"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1531
+msgid "Sync reads one page at a time. Refresh this page to see background progress. Webhooks refresh billing records and never provision or suspend accounts."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1531
+msgid "Refresh status"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1531
+msgid "Review synchronized transactions"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1531
+msgid "Webhook delivery verification"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1534
+msgid "Generate a test invoice event in Stripe"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1534
+msgid "In the same Stripe Test Mode account or sandbox, open Developers > Workbench > Shell and run the command below. It creates a test customer, invoice and payment, which should generate invoice.paid for your saved endpoint. Keep CRM changes disabled."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1535
+msgid "Stripe: trigger test events"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1539
+msgid "Not verified — no signed webhook received in this environment."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1541
+msgid "Signed deliveries received. Review processing states below; signature acceptance and successful processing are separate checks."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1541
+msgid "Event type"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1541
+msgid "Processing state"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1541
+msgid "Last update"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1544
+#: inc/billing/class-vws-billing-customer.php:399
+#: inc/server.php:3343
+#: inc/server.php:4125
+msgid "Pending"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1545
+msgid "Processed"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1546
+msgid "Failed — review required"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1548
+msgid "Review required"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1552
+msgid "In Stripe, open the saved webhook for this environment and send a supported test event, then check its delivery result and this screen. A 2xx delivery confirms signature acceptance; processing can still fail when a sample event references an object that cannot be retrieved."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1552
+msgid "Live setup checklist"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1552
+msgid "Check account identity, a complete read-only sync, signed webhook delivery and processing. Create separate Live credentials and endpoint, keep CRM changes disabled, then review live records and mappings. Customer billing switches environments only in its own settings."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1552
+msgid "Configure Live connection"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1552
+msgid "Technical diagnostics and audit history"
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1558
+msgid "Billing pages require native administrator capability and form nonces. Records and encrypted secrets are scoped per site/account/environment. Protect backups and administrator accounts. Removing the plugin retains billing records."
+msgstr ""
+
+#: inc/billing/class-vws-billing-admin.php:1568
+#: inc/billing/class-vws-billing-review.php:490
+#: inc/options.php:419
+#: inc/server.php:5347
+msgid "Unknown"
+msgstr ""
+
+#: inc/billing/class-vws-billing-agent-api.php:21
+msgid "Connect the selected billing environment first."
+msgstr ""
+
+#: inc/billing/class-vws-billing-agent-api.php:109
+msgid "Choose account or organization plans."
+msgstr ""
+
+#: inc/billing/class-vws-billing-agent-api.php:184
+msgid "Delivery template message is required."
+msgstr ""
+
+#: inc/billing/class-vws-billing-agent-api.php:191
+msgid "Use a supported delivery template and its documented variables, without HTML."
+msgstr ""
+
+#: inc/billing/class-vws-billing-agent-api.php:198
+#: inc/billing/class-vws-billing-agent-api.php:203
+#: inc/billing/class-vws-billing-agent-api.php:206
+msgid "Delivery templates changed. Reload them before saving."
+msgstr ""
+
+#: inc/billing/class-vws-billing-agent-api.php:221
+msgid "Review a synchronized paid order before preparing delivery."
+msgstr ""
+
+#: inc/billing/class-vws-billing-agent-api.php:224
+msgid "Map the purchased price to CRM plans before preparing delivery."
+msgstr ""
+
+#: inc/billing/class-vws-billing-agent-api.php:234
+msgid "The selected price is not a complete line of this order."
+msgstr ""
+
+#: inc/billing/class-vws-billing-agent-api.php:241
+msgid "Choose the CRM contact matching the order email."
+msgstr ""
+
+#: inc/billing/class-vws-billing-agent-api.php:248
+msgid "Choose an account belonging to the order contact."
+msgstr ""
+
+#: inc/billing/class-vws-billing-agent-api.php:251
+msgid "The current account does not yet have the mapped plan. Review provisioning before drafting fulfilled delivery."
+msgstr ""
+
+#: inc/billing/class-vws-billing-agent-api.php:253
+msgid "The current organization does not yet have the mapped plan. Review provisioning before drafting fulfilled delivery."
+msgstr ""
+
+#: inc/billing/class-vws-billing-agent-api.php:260
+msgid "This service is suspended. Review its delivery status before drafting fulfilled delivery."
+msgstr ""
+
+#: inc/billing/class-vws-billing-agent-api.php:271
+#: inc/billing/class-vws-billing-agent-api.php:272
+#: inc/billing/class-vws-billing.php:988
+#: inc/billing/class-vws-billing.php:989
+msgid "Unchanged"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:55
+msgid "Sign in to view your billing information."
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:60
+msgid "Billing requires one confirmed email contact linked to your WordPress user. Contact support to review your contact record."
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:75
+#: inc/billing/class-vws-billing-customer.php:80
+msgid "Enter a valid public HTTPS URL."
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:83
+msgid "Use the public Stripe customer portal login link, not a private customer session URL."
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:105
+msgid "Plan links are too long."
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:113
+msgid "Use up to 20 plan links, one per line: Title | HTTPS URL."
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:147
+msgid "Customer billing on My Accounts"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:147
+msgid "A confirmed CRM contact linked to the signed-in WordPress user is required. Only the environment selected here appears to customers. CRM changes can remain disabled."
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:151
+msgid "Show Billing when the selected connection is configured"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:151
+msgid "Customer-facing environment"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:155
+#: inc/options.php:8086
+#: inc/options.php:8118
+msgid "Test"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:159
+msgid "Public Stripe portal login URL for this environment"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:159
+msgid "Activate the public login link in Stripe customer portal settings. Stripe verifies the customer email and controls plan changes, cancellation and invoices. A portal-session API key or private session link is not required."
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:160
+msgid "Plan pages: Title | HTTPS URL, one per line"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:161
+msgid "Up to 20 public plan pages can be listed, such as turnkey sites and Promptaur AI. These links do not change CRM access."
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:162
+msgid "Save customer billing display"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:178
+#: inc/billing/class-vws-billing-customer.php:240
+msgid "Your billing history needs a larger review. Use the billing portal or contact support."
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:193
+msgid "Customer billing is not available."
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:201
+#: inc/billing/class-vws-billing-customer.php:212
+msgid "Billing is temporarily unavailable. Use the billing portal or try again later."
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:253
+#: inc/billing/class-vws-billing-customer.php:286
+#: inc/billing/class-vws-billing-customer.php:356
+msgid "Billing association needs a support review."
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:283
+msgid "Billing response could not be read."
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:385
+msgid "Trial"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:386
+msgid "Payment overdue"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:387
+msgid "Unpaid"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:388
+msgid "Canceled"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:389
+msgid "Payment incomplete"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:390
+msgid "Initial payment expired"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:391
+#: inc/lifecycle/class-vws-lifecycle-customer.php:124
+msgid "Paused"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:392
+msgid "Paid"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:393
+msgid "Payment due"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:394
+msgid "Draft"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:395
+msgid "Voided"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:396
+msgid "Uncollectible"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:397
+msgid "Charged"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:400
+msgid "Refunded or partially refunded"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:401
+msgid "Disputed"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:403
+msgid "Status unavailable"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:415
+#: inc/billing/class-vws-billing-customer.php:419
+msgid "Amount unavailable"
+msgstr ""
+
+#. translators: 1: amount in the provider's minor units, 2: currency code.
+#: inc/billing/class-vws-billing-customer.php:428
+#, php-format
+msgid "%1$d minor units (%2$s)"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:440
+#: inc/billing/class-vws-billing-customer.php:526
+msgid "Billing"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:442
+msgid "This is a test billing environment. Live subscriptions are not shown here."
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:449
+msgid "Manage subscriptions and invoices"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:451
+msgid "Plans and services"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:463
+msgid "This read-only summary may be cached for up to five minutes. Subscription changes and invoices are managed on the billing site."
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:466
+msgid "No subscriptions were found for your confirmed contact email in this environment."
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:467
+msgid "Subscription status"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:467
+msgid "Latest invoice"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:467
+msgid "Dates"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:469
+msgid "Subscription"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:471
+msgid "Cancellation scheduled"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:472
+msgid "Not available in this summary"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:474
+msgid "Last paid"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:475
+msgid "Due"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:476
+msgid "Next attempt"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:477
+msgid "Current period ends"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:478
+msgid "Cancellation date"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:487
+msgid "Recent payments"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:491
+msgid "No recent payments are available in this summary."
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:494
+msgid "Additional billing history is available in the customer portal."
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:496
+msgid "Billing is temporarily unavailable. Use the billing portal or contact support."
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:522
+#: inc/options.php:158
+#: inc/options.php:1395
+#: inc/options.php:1631
+msgid "Accounts"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:523
+#: inc/shortcodes.php:2396
+msgid "Organization"
+msgstr ""
+
+#: inc/billing/class-vws-billing-customer.php:530
+msgid "Account sections"
+msgstr ""
+
+#: inc/billing/class-vws-billing-refresh.php:29
+msgid "Choose zero to disable automatic refresh, or between 5 and 10080 minutes."
+msgstr ""
+
+#: inc/billing/class-vws-billing-refresh.php:162
+#: inc/billing/class-vws-billing-refresh.php:171
+msgid "Recent billing refresh is busy or unavailable. Review Sync & security."
+msgstr ""
+
+#: inc/billing/class-vws-billing-refresh.php:178
+msgid "Refreshing recent orders and payments…"
+msgstr ""
+
+#: inc/billing/class-vws-billing-refresh.php:179
+msgid "Recent orders and payments refreshed."
+msgstr ""
+
+#: inc/billing/class-vws-billing-refresh.php:180
+msgid "Recent billing refresh failed. Review Sync & security and retry."
+msgstr ""
+
+#. translators: %s: date of the last successful recent billing check.
+#: inc/billing/class-vws-billing-refresh.php:185
+#, php-format
+msgid "Recent billing checked: %s"
+msgstr ""
+
+#: inc/billing/class-vws-billing-refresh.php:199
+msgid "Recent billing refresh is continuing in the background. Reload to see progress."
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:143
+msgid "Unsupported billing list."
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:254
+msgid "Interval unavailable"
+msgstr ""
+
+#. translators: %d: number of days between billings.
+#: inc/billing/class-vws-billing-review.php:259
+#, php-format
+msgid "Every %1$d day"
+msgid_plural "Every %1$d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of weeks between billings.
+#: inc/billing/class-vws-billing-review.php:263
+#, php-format
+msgid "Every %1$d week"
+msgid_plural "Every %1$d weeks"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of months between billings.
+#: inc/billing/class-vws-billing-review.php:267
+#, php-format
+msgid "Every %1$d month"
+msgid_plural "Every %1$d months"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of years between billings.
+#: inc/billing/class-vws-billing-review.php:271
+#, php-format
+msgid "Every %1$d year"
+msgid_plural "Every %1$d years"
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/billing/class-vws-billing-review.php:275
+msgid "Amount unavailable; synchronize or review in Stripe."
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:280
+msgid "Variable pricing; review in Stripe."
+msgstr ""
+
+#. translators: 1: base recurring amount including quantity, 2: quantity of units.
+#: inc/billing/class-vws-billing-review.php:286
+#, php-format
+msgid "%1$s for %2$d unit"
+msgid_plural "%1$s for %2$d units"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: recurring price for one unit; subscription quantity is unavailable.
+#: inc/billing/class-vws-billing-review.php:290
+#, php-format
+msgid "%1$s per unit; quantity unavailable."
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:293
+#: inc/billing/class-vws-billing-review.php:472
+msgid "Payment schedule unavailable; synchronize or review in Stripe."
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:297
+msgid "Payment collection paused."
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:299
+msgid "No renewal payment scheduled; cancellation is scheduled."
+msgstr ""
+
+#. translators: %s: estimated next invoice date in UTC, not a payment commitment.
+#: inc/billing/class-vws-billing-review.php:306
+#, php-format
+msgid "Invoice expected: %1$s; payment date varies."
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:368
+msgid "Invoices and orders"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:369
+msgid "Recent payments, refunds and disputes"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:370
+msgid "Subscriptions and cancellations"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:382
+msgid "Search name, email, item or Stripe ID"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:382
+msgid "Active subscriptions, latest paid invoice first, 10 per page. Subscriptions without a dated paid invoice appear last. Email matches are suggestions and grant no access."
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:382
+msgid "Newest first, 10 records per page. Names and items use synchronized Stripe data; email matches are suggestions and grant no access."
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:383
+msgid "Record / date"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:383
+msgid "Customer / CRM contact"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:383
+msgid "Product / plan"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:383
+msgid "Purchased items"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:383
+msgid "Amount / billing interval"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:383
+msgid "Next payment (estimated)"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:383
+msgid "Status / payment"
+msgstr ""
+
+#. translators: %s: timestamp of the latest dated paid invoice associated with this subscription.
+#: inc/billing/class-vws-billing-review.php:391
+#, php-format
+msgid "Latest paid invoice: %s"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:393
+msgid "No dated paid invoice found."
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:396
+msgid "Date unavailable"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:407
+msgid "Not mapped to a CRM plan"
+msgstr ""
+
+#. translators: 1: account plan name, 2: plan ID.
+#: inc/billing/class-vws-billing-review.php:426
+#, php-format
+msgid "Account plan: %1$s (#%2$d)"
+msgstr ""
+
+#. translators: 1: organization plan name, 2: plan ID.
+#: inc/billing/class-vws-billing-review.php:429
+#, php-format
+msgid "Organization plan: %1$s (#%2$d)"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:438
+msgid "Item details unavailable; synchronize or review in Stripe."
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:441
+msgid "Item details are incomplete. Open the order or Stripe record to review all items."
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:448
+msgid "Review order and payment"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:461
+msgid "Amount and interval unavailable."
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:477
+msgid "Cancellation scheduled; review paid-through dates before acting."
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:477
+msgid "No period-end cancellation scheduled."
+msgstr ""
+
+#. translators: %s: subscription item period-end date.
+#: inc/billing/class-vws-billing-review.php:481
+#, php-format
+msgid "Current period ends: %s"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:487
+msgid "Refunded amount:"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:487
+msgid "Disputed:"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:487
+msgid "Yes"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:487
+msgid "No"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:490
+msgid "Days late:"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:496
+msgid "No matching billing records."
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:500
+msgid "About subscription amounts and dates"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:500
+msgid "Amounts show base recurring rates before discounts, tax, credits, proration or usage. Dates estimate renewal from synchronized subscription periods in UTC; they do not guarantee a charge. Review Stripe for the final invoice and schedule changes. Account counts include all CRM accounts belonging to the displayed contact."
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:502
+msgid "Billing record pages"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:542
+msgid "Email unavailable"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:548
+msgid "Confirmed buyer association"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:548
+msgid "Possible email matches; review required"
+msgstr ""
+
+#. translators: 1: CRM contact name, 2: CRM contact ID.
+#: inc/billing/class-vws-billing-review.php:551
+#, php-format
+msgid "%1$s (contact #%2$d)"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:565
+msgid "CRM account count unavailable."
+msgstr ""
+
+#. translators: %d: total CRM accounts belonging to this contact.
+#: inc/billing/class-vws-billing-review.php:569
+#, php-format
+msgid "%1$d CRM account"
+msgid_plural "%1$d CRM accounts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/billing/class-vws-billing-review.php:572
+msgid "Review buyer association"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:575
+msgid "Contact details"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:575
+msgid "CRM accounts"
+msgstr ""
+
+#: inc/billing/class-vws-billing-review.php:578
+msgid "No CRM contact matched."
+msgstr ""
+
+#: inc/billing/class-vws-billing-store.php:27
+msgid "Invalid billing table."
+msgstr ""
+
+#: inc/billing/class-vws-billing-store.php:150
+msgid "Unsupported billing catalog."
+msgstr ""
+
+#: inc/billing/class-vws-billing-store.php:180
+#: inc/billing/class-vws-billing-store.php:187
+#: inc/billing/class-vws-billing-store.php:247
+msgid "Billing storage is unavailable."
+msgstr ""
+
+#: inc/billing/class-vws-billing-store.php:222
+msgid "Billing record too large."
+msgstr ""
+
+#: inc/billing/class-vws-billing-store.php:239
+msgid "The billing record changed. Reload and review again."
+msgstr ""
+
+#: inc/billing/class-vws-billing-store.php:269
+msgid "Billing is busy. Try again."
+msgstr ""
+
+#: inc/billing/class-vws-billing-stripe.php:30
+msgid "Invalid billing mode."
+msgstr ""
+
+#: inc/billing/class-vws-billing-stripe.php:53
+msgid "Invalid Stripe identifier."
+msgstr ""
+
+#: inc/billing/class-vws-billing-stripe.php:109
+msgid "Configure Stripe credentials for this site and mode."
+msgstr ""
+
+#: inc/billing/class-vws-billing-stripe.php:118
+msgid "Stripe credentials could not be decrypted. Reconnect this mode."
+msgstr ""
+
+#: inc/billing/class-vws-billing-stripe.php:125
+msgid "Invalid stored credentials."
+msgstr ""
+
+#: inc/billing/class-vws-billing-stripe.php:147
+msgid "PHP Sodium is required for credential storage."
+msgstr ""
+
+#: inc/billing/class-vws-billing-stripe.php:160
+msgid "API key and webhook signing secret must be text values."
+msgstr ""
+
+#: inc/billing/class-vws-billing-stripe.php:187
+msgid "The API key field contains a publishable key (pk_). Create a restricted read-only key under Stripe API keys and enter its rk_ value instead."
+msgstr ""
+
+#: inc/billing/class-vws-billing-stripe.php:191
+msgid "Unrestricted secret keys (sk_) are not accepted. Create a restricted read-only key under Stripe API keys and enter its rk_ value in the API key field."
+msgstr ""
+
+#. translators: %s: required restricted API key prefix, such as rk_test_.
+#: inc/billing/class-vws-billing-stripe.php:196
+#, php-format
+msgid "Enter the full restricted API key beginning with %s for the selected environment. Blank keeps a previously saved key; the first connection requires a key."
+msgstr ""
+
+#: inc/billing/class-vws-billing-stripe.php:200
+msgid "Enter the webhook signing secret beginning with whsec_. In Stripe Workbench > Webhooks, open this environment’s saved CRM endpoint and reveal its Signing secret. The sk_ secret from API keys is not a webhook signing secret."
+msgstr ""
+
+#: inc/billing/class-vws-billing-stripe.php:211
+msgid "This mode is bound to another Stripe account. Use a separate site for a different account."
+msgstr ""
+
+#: inc/billing/class-vws-billing-stripe.php:262
+msgid "Connect Stripe first."
+msgstr ""
+
+#: inc/billing/class-vws-billing-stripe.php:282
+msgid "Unsupported Stripe resource."
+msgstr ""
+
+#: inc/billing/class-vws-billing-stripe.php:307
+msgid "Stripe is unavailable. No account changes were made."
+msgstr ""
+
+#: inc/billing/class-vws-billing-stripe.php:314
+msgid "Stripe rejected the request. Check restricted-key permissions and connection health."
+msgstr ""
+
+#: inc/billing/class-vws-billing-stripe.php:321
+msgid "Stripe returned an invalid response."
+msgstr ""
+
+#: inc/billing/class-vws-billing-stripe.php:344
+#: inc/billing/class-vws-billing-stripe.php:351
+msgid "Stripe mode mismatch."
+msgstr ""
+
+#: inc/billing/class-vws-billing-stripe.php:378
+msgid "Stripe list is incomplete."
+msgstr ""
+
+#: inc/billing/class-vws-billing-stripe.php:397
+msgid "Stripe list exceeds this review limit. Review it in Stripe."
+msgstr ""
+
+#: inc/billing/class-vws-billing-stripe.php:433
+msgid "This invoice requires manual payment evidence review."
+msgstr ""
+
+#: inc/billing/class-vws-billing-stripe.php:457
+msgid "Payment is pending, refunded, disputed or mismatched. Review it in Stripe."
+msgstr ""
+
+#: inc/billing/class-vws-billing-stripe.php:466
+msgid "Verified Stripe payments do not cover this invoice."
+msgstr ""
+
+#: inc/billing/class-vws-billing-stripe.php:542
+msgid "Unsupported billing snapshot."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:77
+msgid "Invalid billing input."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:97
+msgid "Invalid numeric identifier."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:125
+#: inc/billing/class-vws-billing.php:144
+#: inc/billing/class-vws-billing.php:163
+#: inc/billing/class-vws-billing.php:170
+msgid "Invalid webhook."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:217
+msgid "Webhook could not be accepted."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:393
+msgid "Invalid Stripe list."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:407
+msgid "Incomplete Stripe page."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:456
+msgid "Configure the CRM accounts database first."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:479
+msgid "The CRM accounts database is unavailable."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:499
+#: inc/billing/class-vws-billing.php:511
+msgid "CRM database operation failed."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:562
+msgid "Too many plans for a mapping page."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:599
+msgid "Too many CRM plan names match. Use a more specific search."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:619
+msgid "Too many contacts for an account count."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:695
+msgid "Invalid delivery template."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:708
+msgid "Account plan not found."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:713
+msgid "Organization plan not found."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:723
+msgid "Choose an account or organization plan."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:754
+msgid "Hello {customer_name}, your live streaming service for {account_name} is ready for setup. Account plan: {plan_name}. Organization plan: {organization_plan}. Sign in to your Support CRM account to review connection information. Hosting and cPanel setup, if included, will be confirmed separately."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:755
+msgid "Hello {customer_name}, your video streaming service for {account_name} has been provisioned. Account plan: {plan_name}. Organization plan: {organization_plan}. Sign in to your Support CRM account for access. Site installation and content migration, if included, will be confirmed separately."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:756
+msgid "Hello {customer_name}, your Promptaur service for {account_name} has been provisioned. Account plan: {plan_name}. Organization plan: {organization_plan}. Sign in to your Support CRM account to review your available downloads and setup instructions."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:761
+msgid "Delivery template not found."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:809
+msgid "Enable reviewed CRM changes for this mode first."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:818
+msgid "Invalid billing action."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:825
+msgid "Choose a contact and review the buyer association."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:837
+msgid "Account does not belong to the selected contact."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:844
+msgid "Account organization does not match the contact."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:851
+msgid "Organization not found."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:886
+msgid "This line needs manual review: only initial or one-time single-unit purchases are provisioned here."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:891
+msgid "This initial purchase period has expired. Review its renewal evidence."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:900
+msgid "The subscription is not active for this buyer."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:908
+msgid "Map this product and price before provisioning."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:915
+msgid "This order line has already been provisioned or reserved. Review its job."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:922
+msgid "This Stripe customer is linked to another contact. Resolve the link first."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:938
+msgid "Choose the associated CRM account."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:959
+msgid "The mapped plan no longer exists."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:966
+msgid "Use a simple account name or domain."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:971
+msgid "That account name already exists. Select the correct owned account."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:978
+#: inc/billing/class-vws-billing.php:997
+msgid "Organization is too large for this review."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1043
+#: inc/billing/class-vws-billing.php:1605
+msgid "A reason is required."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1070
+msgid "Subscription items require manual review."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1081
+msgid "The current subscription no longer contains this purchased price."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1122
+#: inc/billing/class-vws-billing.php:1141
+msgid "Payment evidence is unavailable."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1194
+msgid "Existing JSON needs native review."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1213
+msgid "Duplicate or malformed JSON properties require review."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1290
+msgid "This action was used or needs recovery review."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1295
+msgid "This preview expired or the connection changed. Review again."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1299
+msgid "The contact changed. Review again."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1316
+msgid "The order or mapping changed. Review again."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1323
+msgid "The subscription changed. Review again."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1330
+msgid "The buyer link changed. Review again."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1335
+msgid "Payment evidence or other grants changed. Review again."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1340
+msgid "Organization members changed. Review again."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1348
+msgid "Transactional InnoDB accounts and organizations tables are required."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1351
+msgid "CRM transaction could not start."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1361
+msgid "The account, organization or plans changed. Review again."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1365
+msgid "Account name is no longer available."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1416
+msgid "Account properties or metadata need native administrator review."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1420
+msgid "This account is already suspended. Its existing reason is retained."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1440
+msgid "CRM commit could not be confirmed."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1456
+msgid "The action needs review. Check its job receipt before retrying; no customer data was deleted."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1489
+msgid "Contact organization needs reconciliation."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1497
+msgid "Customer link needs native reconciliation."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1561
+msgid "Only a confirmed CRM receipt can be finished. Other partial actions require native review."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1567
+msgid "Reviewed CRM changes are disabled for this mode."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1571
+msgid "The original administrator must reconcile this receipt."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1579
+msgid "The target changed; native reconciliation is required."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1583
+msgid "The CRM result changed after its receipt. Native reconciliation is required."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1630
+msgid "Review the exact buyer and contact identity first."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1650
+msgid "Customer is already linked to another contact. Native reconciliation is required."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1695
+msgid "Choose a completed job with a manual hosting checklist."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1729
+msgid "Use a valid email without an existing CRM contact."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1750
+msgid "Contact could not be created."
+msgstr ""
+
+#: inc/billing/class-vws-billing.php:1773
+msgid "Complete provisioning first."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:13
+#: inc/lifecycle/class-vws-lifecycle-admin.php:9
+msgid "Administrator access is required."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:14
+msgid "Back to support"
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:15
+#: inc/class-vws-conversation-drafts.php:55
+#: inc/class-vws-conversation-drafts.php:554
+msgid "Conversation Drafts"
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:16
+msgid "Could not complete the draft operation."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:17
+#: inc/class-vws-conversation-drafts.php:581
+msgid "Department ID (optional)"
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:18
+msgid "Discard unsaved draft edits?"
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:19
+#: inc/class-vws-conversation-drafts.php:554
+msgid "Draft list"
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:20
+#: inc/class-vws-conversation-drafts.php:585
+msgid "Draft message"
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:21
+msgid "Draft published. Review the notification receipt below."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:22
+msgid "Draft reply"
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:23
+msgid "Draft saved. No notification was sent."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:24
+#: inc/class-vws-conversation-drafts.php:580
+msgid "Existing conversation ID (optional)"
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:25
+#: inc/class-vws-conversation-drafts.php:591
+msgid "Message"
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:26
+#: inc/class-vws-conversation-drafts.php:554
+msgid "New draft"
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:28
+msgid "No drafts found."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:29
+msgid "Notification receipt"
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:31
+#: inc/class-vws-conversation-drafts.php:554
+msgid "Private staff drafts send no message or notification until you explicitly send them. Pending conversations retain their current status while a draft is edited."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:32
+#: inc/class-vws-conversation-drafts.php:591
+msgid "Recipient"
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:33
+#: inc/class-vws-conversation-drafts.php:577
+msgid "Recipient contact ID"
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:34
+#: inc/class-vws-conversation-drafts.php:578
+msgid "Recipient email (when no contact ID)"
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:35
+#: inc/class-vws-conversation-drafts.php:579
+msgid "Recipient name"
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:36
+msgid "Reload saved draft"
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:37
+#: inc/class-vws-conversation-drafts.php:587
+msgid "Save changes before sending. Send uses the saved revision shown when this page opened."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:38
+#: inc/class-vws-conversation-drafts.php:585
+msgid "Save draft"
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:39
+#: inc/class-vws-conversation-drafts.php:587
+msgid "Send saved draft"
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:40
+msgid "Send this saved draft and notify the conversation recipients?"
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:41
+msgid "Sent receipts"
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:42
+#: inc/class-vws-conversation-drafts.php:565
+msgid "This draft was sent. Its receipt is retained; sending it again does not create another message or notification."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:43
+msgid "Your session changed. Reopen the draft with your current administrator session."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:98
+#: inc/class-vws-conversation-drafts.php:527
+msgid "Administrator access is required for staff conversation drafts."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:102
+msgid "Invalid or oversized draft text."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:110
+#: inc/class-vws-conversation-drafts.php:112
+msgid "Invalid draft identifier or revision."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:124
+#: inc/class-vws-conversation-drafts.php:354
+msgid "CRM recipient not found."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:128
+msgid "Choose a CRM recipient or a valid email address."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:131
+msgid "More than one CRM contact has this email. Choose the exact contact ID."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:148
+msgid "Could not save the draft recipient."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:155
+msgid "Choose an existing CRM department."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:164
+msgid "Choose an open conversation containing this recipient."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:171
+msgid "Conversation draft not found."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:197
+msgid "Invalid draft state."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:221
+msgid "Unsupported draft request namespace."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:226
+msgid "Draft creation is busy. Retry the same request key."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:229
+msgid "Could not start draft creation."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:233
+msgid "Draft creation outcome is uncertain. Retry the same request key."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:245
+#: inc/class-vws-conversation-drafts.php:296
+msgid "Draft message is required."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:248
+msgid "Provide a unique draft request key."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:255
+msgid "The draft request key was already used for different content."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:286
+msgid "Conversation draft could not be saved."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:298
+msgid "The draft changed or was already sent. Reload before editing."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:301
+msgid "The draft changed. Reload before editing."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:328
+msgid "Could not identify the sending administrator."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:337
+msgid "Draft sending requires transactional CRM tables. Ask the site administrator to review database storage."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:344
+msgid "Could not start draft publication."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:351
+msgid "The draft changed. Reload and review before sending."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:357
+msgid "Choose a different recipient for this staff message."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:381
+msgid "Could not create the conversation."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:396
+msgid "Could not save conversation membership."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:411
+msgid "Could not send the draft message."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:421
+msgid "Could not update the conversation."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:423
+msgid "The draft changed before sending."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:425
+msgid "Publication outcome is uncertain. Review the draft receipt before trying again."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:494
+msgid "Use a signed-in administrator session to manage staff drafts."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:523
+#: inc/class-vws-conversation-drafts.php:547
+msgid "Draft operation failed. Review the current saved draft before retrying."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:535
+msgid "Unknown draft operation."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:538
+msgid "Save your changes before sending this draft."
+msgstr ""
+
+#: inc/class-vws-conversation-status.php:25
+msgid "Use the conversation repair form."
+msgstr ""
+
+#. translators: %d: number of conversations activated.
+#: inc/class-vws-conversation-status.php:33
+#, php-format
+msgid "%d conversation activated."
+msgid_plural "%d conversations activated."
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/class-vws-conversation-status.php:68
+msgid "Invalid contact ID."
+msgstr ""
+
+#: inc/class-vws-conversation-status.php:94
+msgid "Select between one and 25 conversations to activate."
+msgstr ""
+
+#: inc/class-vws-conversation-status.php:98
+msgid "Invalid conversation selection."
+msgstr ""
+
+#: inc/class-vws-conversation-status.php:113
+msgid "Conversation activation failed. Please retry."
+msgstr ""
+
+#: inc/class-vws-organization-contacts.php:34
+msgid "Organization contacts"
+msgstr ""
+
+#: inc/class-vws-organization-contacts.php:34
+#: inc/shortcodes.php:2411
+#: inc/shortcodes.php:4063
+msgid "Name"
+msgstr ""
+
+#: inc/class-vws-organization-contacts.php:34
+#: inc/lead-forms.php:138
+#: inc/options.php:75
+#: inc/server.php:4107
+#: inc/shortcodes.php:2410
+#: live-support-tickets.php:505
+msgid "Contact"
+msgstr ""
+
+#: inc/class-vws-organization-contacts.php:34
+#: inc/class-vws-service-notifications.php:410
+#: inc/server.php:4131
+msgid "Status"
+msgstr ""
+
+#: inc/class-vws-organization-contacts.php:38
+msgid "You"
+msgstr ""
+
+#: inc/class-vws-organization-contacts.php:40
+msgid "Confirmed"
+msgstr ""
+
+#: inc/class-vws-organization-contacts.php:40
+msgid "Unconfirmed"
+msgstr ""
+
+#. translators: 1: current directory page, 2: total pages, 3: total contacts.
+#: inc/class-vws-organization-contacts.php:44
+#, php-format
+msgid "Page %1$d of %2$d · %3$d contact"
+msgid_plural "Page %1$d of %2$d · %3$d contacts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/class-vws-organization-contacts.php:46
+#: inc/lifecycle/class-vws-lifecycle-admin.php:165
+#: inc/lifecycle/class-vws-lifecycle-customer.php:88
+#: inc/shortcodes.php:1429
+msgid "Previous"
+msgstr ""
+
+#: inc/class-vws-organization-contacts.php:47
+#: inc/lifecycle/class-vws-lifecycle-admin.php:167
+#: inc/lifecycle/class-vws-lifecycle-customer.php:90
+#: inc/shortcodes.php:1442
+msgid "Next"
 msgstr ""
 
 #: inc/class-vws-property-editor.php:89
-msgid "JSON value"
+msgid "A value greater than zero grants access to the matching download."
 msgstr ""
 
 #: inc/class-vws-property-editor.php:91
-msgid "Structured editing requires a JSON object with unique property names. Correct the manual JSON first."
+#: inc/options.php:6582
+#: inc/options.php:8212
+msgid "Text"
 msgstr ""
 
 #: inc/class-vws-property-editor.php:92
-msgid "Correct the highlighted property value before continuing."
+msgid "Number"
 msgstr ""
 
 #: inc/class-vws-property-editor.php:93
-#: inc/class-vws-property-editor.php:96
-msgid "Not set"
+msgid "True or false"
 msgstr ""
 
 #: inc/class-vws-property-editor.php:94
-msgid "True"
+msgid "JSON value"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:95
-msgid "False"
+#: inc/class-vws-property-editor.php:96
+msgid "Structured editing requires a JSON object with unique property names. Correct the manual JSON first."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:97
+msgid "Correct the highlighted property value before continuing."
 msgstr ""
 
 #: inc/class-vws-property-editor.php:98
-#: inc/options.php:477
-msgid "Properties"
-msgstr ""
-
 #: inc/class-vws-property-editor.php:101
-msgid "Edit common properties"
+msgid "Not set"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:102
-msgid "Only changed fields are applied. Clear a field to remove it. Other properties are preserved."
+#: inc/class-vws-property-editor.php:99
+msgid "True"
+msgstr ""
+
+#: inc/class-vws-property-editor.php:100
+msgid "False"
 msgstr ""
 
 #: inc/class-vws-property-editor.php:103
+#: inc/options.php:479
+msgid "Properties"
+msgstr ""
+
+#: inc/class-vws-property-editor.php:106
+msgid "Edit common properties"
+msgstr ""
+
+#: inc/class-vws-property-editor.php:107
+msgid "Only changed fields are applied. Clear a field to remove it. Other properties are preserved."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:108
 msgid "Changes to review before saving"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:104
+#: inc/class-vws-property-editor.php:109
 msgid "Configure property fields"
+msgstr ""
+
+#: inc/class-vws-service-notifications.php:34
+msgid "Streaming server"
+msgstr ""
+
+#: inc/class-vws-service-notifications.php:339
+msgid "Server sync: configure account and plan change notifications"
+msgstr ""
+
+#: inc/class-vws-service-notifications.php:345
+#: inc/class-vws-service-notifications.php:392
+msgid "Server sync"
+msgstr ""
+
+#: inc/class-vws-service-notifications.php:350
+#: inc/class-vws-service-notifications.php:379
+msgid "Native administrator POST is required."
+msgstr ""
+
+#: inc/class-vws-service-notifications.php:392
+msgid "Notify connected services after an account or plan changes. Each service retrieves its own current configuration; customer tokens and plan values are not included in change notices. Nothing is polled for inactive accounts."
+msgstr ""
+
+#: inc/class-vws-service-notifications.php:396
+msgid "No connected service was detected. Configure an Accounts API or register this CRM site through Site Manager to add a relay connection."
+msgstr ""
+
+#: inc/class-vws-service-notifications.php:398
+msgid "Connection settings"
+msgstr ""
+
+#: inc/class-vws-service-notifications.php:399
+msgid "Service property rules"
+msgstr ""
+
+#: inc/class-vws-service-notifications.php:399
+msgid "Notify this service when either the previous or current plan contains a matching property name. A final * matches a prefix. Both services may match a mixed plan. These rules select notifications only; they never change customer entitlements."
+msgstr ""
+
+#: inc/class-vws-service-notifications.php:401
+msgid "Save server sync"
+msgstr ""
+
+#: inc/class-vws-service-notifications.php:402
+msgid "Delivery status"
+msgstr ""
+
+#. translators: %d: queued change notices.
+#: inc/class-vws-service-notifications.php:404
+#, php-format
+msgid "%d notice is queued."
+msgid_plural "%d notices are queued."
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/class-vws-service-notifications.php:407
+msgid "Send pending notices"
+msgstr ""
+
+#: inc/class-vws-service-notifications.php:409
+msgid "WordPress cron sends at most two notices per short slice, coalesces repeated changes, and retries failures up to three times. Configure hosting cron for predictable delivery. Streaming currently supports a full account reload; relay notices target the changed account or plan. The existing streaming-registration reload remains available when queued streaming notices are off. Accepted means the server accepted the notice, not that its refresh has completed."
+msgstr ""
+
+#: inc/class-vws-service-notifications.php:410
+msgid "Service"
+msgstr ""
+
+#: inc/class-vws-service-notifications.php:410
+msgid "Change"
+msgstr ""
+
+#: inc/class-vws-service-notifications.php:410
+msgid "Time (UTC)"
 msgstr ""
 
 #: inc/download-catalog.php:28
@@ -224,8 +2906,8 @@ msgstr ""
 
 #: inc/download-catalog.php:32
 #: inc/download-catalog.php:74
-#: inc/server.php:1050
-#: inc/server.php:1054
+#: inc/server.php:1067
+#: inc/server.php:1071
 msgid "Download not found."
 msgstr ""
 
@@ -278,17 +2960,9 @@ msgstr ""
 msgid "Lead Forms"
 msgstr ""
 
-#: inc/lead-forms.php:138
-#: inc/options.php:73
-#: inc/server.php:4074
-#: inc/shortcodes.php:2406
-#: live-support-tickets.php:487
-msgid "Contact"
-msgstr ""
-
 #: inc/lead-forms.php:142
 #: inc/lead-forms.php:395
-#: inc/options.php:5519
+#: inc/options.php:5550
 msgid "Department"
 msgstr ""
 
@@ -358,859 +3032,1727 @@ msgstr ""
 msgid "Enabled by default"
 msgstr ""
 
-#: inc/options.php:14
-#: inc/options.php:196
-#: inc/options.php:383
-#: inc/options.php:386
+#: inc/lifecycle/class-vws-lifecycle-admin.php:6
+#: inc/lifecycle/class-vws-lifecycle-admin.php:41
+msgid "Trial lifecycle"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:36
+msgid "Accounts / preview"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:37
+msgid "Policy setup"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:38
+msgid "Renewal form"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:39
+msgid "Notifications"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:41
+msgid "New trial enrollment is enabled."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:41
+msgid "Restrictions are disabled. Existing accounts are retained."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:55
+msgid "Prepare additive lifecycle storage before configuring trials. Preparation does not activate restrictions or enroll accounts."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:55
+msgid "Prepare storage (restrictions stay off)"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:68
+msgid "Prepare or recheck storage"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:80
+msgid "Trial plan properties opt in explicitly. Defaults: 60 days, two 30-day renewals, inactivity after 30 days and a warning five days before the next deadline. Existing accounts remain unenrolled until individually reviewed."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:81
+msgid "Free account plan"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:81
+msgid "Select a plan"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:86
+msgid "Active free projects per contact"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:87
+msgid "Legacy campaign inactivity days"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:88
+msgid "Legacy campaign maximum pauses per UTC day"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:91
+msgid "Enable trial enrollment for new registrations"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:91
+msgid "Also enable the separately reviewed legacy dormant campaign"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:91
+msgid "I approve this rollout and have installed and tested the compatible streaming server and connection clients. I reviewed domains, paid plans, notifications and the rollback procedure."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:91
+msgid "Save reviewed policy settings"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:91
+msgid "Plan property reference"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:91
+msgid "Set these properties on the selected account plan or an organization incentive plan. Values are snapshots at enrollment; later plan edits do not silently rewrite existing trials. Organization incentives require a separate reviewed trial-to-base plan mapping."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:110
+#: inc/lifecycle/class-vws-lifecycle-customer.php:135
+msgid "Trial renewal request"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:111
+#: inc/lifecycle/class-vws-lifecycle-customer.php:135
+msgid "Tell us what you are building and what would help you launch. Your submission opens a support conversation."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:116
+msgid "Form title (blank uses default)"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:117
+msgid "Form introduction (blank uses default)"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:127
+msgid "Reason choices: stable key|label, one per line (blank uses defaults)"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:127
+msgid "Support department ID"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:127
+msgid "Save renewal form"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:132
+msgid "The last lifecycle worker found records that need review. Other valid records can still be processed. Review the affected accounts and delivery receipts before retrying a failed or ambiguous notification."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:136
+msgid "Allowed placeholders: {name}, {account}, {deadline}, {account_url}, {upgrade_url}, {support_url}. No credentials are included. Sending starts only after policy activation; failed or ambiguous handoffs require review."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:139
+msgid "Save notification templates"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:139
+msgid "Recent delivery receipts"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:139
+#: inc/shortcodes.php:1345
+msgid "Account"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:139
+msgid "Notification"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:139
+msgid "State"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:148
+msgid "Preview only. Missing activity or inferred domains need review. Do not apply a new deadline to old accounts in bulk. Domain claims and renewal history are retained after upgrades or pauses."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:148
+msgid "Search accounts"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:148
+msgid "Account / contact"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:148
+msgid "Domain"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:148
+msgid "Activity / trial status"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:161
+msgid "Unverified / missing"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:161
+msgid "No verified activity timestamp"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+msgid "Reviewed account exception"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+msgid "Account ID"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+msgid "Operation"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+msgid "Attest verified domain ownership"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+msgid "Enroll this reviewed account in its trial plan"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+msgid "Clear the owner pause only"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+msgid "Extend an enrolled trial"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+msgid "Verified domain"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+msgid "Optional reviewed legacy last-use date (YYYY-MM-DD)"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+msgid "For domain attestation only: must match the stored last-use date. Its end of day in the account database timezone becomes migration evidence; missing history is never assumed dormant."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+msgid "Extension days"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+msgid "Ownership evidence / exception reason"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+msgid "Apply selected reviewed exception"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:173
+msgid "Organization properties can set vws_free_accounts from 0 to 100, overriding the global and organization-plan allowance for each contact in that organization."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:175
+msgid "Reviewed organization incentive"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:175
+msgid "Only a verified connected site is eligible. This operation changes the selected organization from the reviewed base plan to an explicitly opted-in trial plan; expiry uses that base plan again. It never installs a Pro plugin or suspends streaming accounts."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:177
+msgid "Organization ID"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:178
+msgid "Owner contact ID"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:179
+msgid "Trial organization plan ID"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:180
+msgid "Base organization plan ID"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:181
+msgid "Trial days"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:185
+msgid "I approve this specific incentive grant and its base-plan fallback."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:185
+msgid "Grant reviewed organization trial"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:203
+msgid "Use up to 20 unique reason keys and nonempty labels."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:230
+msgid "Review and approve the concrete rollout before enabling restrictions or the legacy campaign."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:242
+msgid "Explicitly opt the selected free plan into trials before activation."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:254
+msgid "Review the contact, verified site and incentive approval before granting an organization trial."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:262
+msgid "Record meaningful ownership evidence or an exception reason."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:305
+msgid "Changing an enrolled domain requires a separate ownership migration review."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:312
+msgid "The reviewed last-use date must match the stored historical date and be in the past."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:326
+#: inc/lifecycle/class-vws-lifecycle-admin.php:328
+msgid "Choose a supported trial operation."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:340
+msgid "Invalid or oversized trial setting."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:345
+msgid "Trial setting is outside its permitted range."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-connection.php:50
+msgid "This site connection expired or is invalid. Request a fresh email login code."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-connection.php:54
+msgid "This contact connection needs review."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-connection.php:111
+#: inc/lifecycle/class-vws-lifecycle.php:160
+msgid "Update the website connection client and retry domain verification."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-connection.php:114
+#: inc/lifecycle/class-vws-lifecycle.php:166
+msgid "Wait a minute before requesting another site verification."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-connection.php:128
+msgid "The connected site could not be verified."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-connection.php:134
+msgid "Ask the CRM administrator to prepare optional connection storage."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-connection.php:143
+msgid "This site connection needs an ownership review."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:9
+msgid "Sign in to manage your trials."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:15
+msgid "Link one confirmed CRM contact to your WordPress user before managing trials."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:33
+msgid "I need help with development"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:34
+msgid "I need more time for development or testing"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:35
+msgid "I do not have a budget yet"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:36
+msgid "The paid plan is too expensive"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:37
+msgid "Other reason"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:57
+msgid "Project access and trials"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:59
+msgid "Your request was saved. Review the current account status below. Service caches can take up to five minutes to apply a change."
+msgstr ""
+
+#. translators: 1: active free projects, 2: maximum active free projects.
+#: inc/lifecycle/class-vws-lifecycle-customer.php:65
+#, php-format
+msgid "You are using %1$d of %2$d active free project slot."
+msgid_plural "You are using %1$d of %2$d active free project slots."
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:67
+msgid "To add a project, open the VideoWhisper connection screen on that website, sign in with this contact email, and choose Create account. Domain verification is required before a new trial can be used."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:70
+msgid "A renewal was recorded but its support conversation still needs completion. This action does not extend the trial again."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:70
+msgid "Complete renewal conversation"
+msgstr ""
+
+#. translators: %s: the localized trial deadline.
+#: inc/lifecycle/class-vws-lifecycle-customer.php:78
+#, php-format
+msgid "Next deadline: %s"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:80
+#: inc/lifecycle/class-vws-lifecycle-customer.php:150
+msgid "Upgrade"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:80
+msgid "Renew trial"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:80
+msgid "Details / contact support"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:82
+msgid "Pausing releases a free project slot. It does not cancel a subscription or a hosting service."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:82
+msgid "Pause this project"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:84
+msgid "Resume trial"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:112
+msgid "Organization trial ended; base plan applies"
+msgstr ""
+
+#. translators: %s: the localized organization trial expiry date.
+#: inc/lifecycle/class-vws-lifecycle-customer.php:114
+#, php-format
+msgid "Organization trial end date: %s"
+msgstr ""
+
+#. translators: %s: the localized organization trial expiry date.
+#: inc/lifecycle/class-vws-lifecycle-customer.php:114
+msgid "Contact support to review an organization incentive extension or a paid plan. Your streaming account plans remain independent."
+msgstr ""
+
+#. translators: %s: the localized organization trial expiry date.
+#: inc/lifecycle/class-vws-lifecycle-customer.php:114
+#: inc/lifecycle/class-vws-lifecycle-customer.php:150
+msgid "Contact support"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:122
+msgid "Active trial"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:123
+msgid "Trial deadline approaching"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:125
+msgid "Domain verification required"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:126
+msgid "Plan changed; previous trial no longer applies"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:127
+msgid "Existing account; no trial restriction"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:128
+msgid "Status needs administrator review"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:137
+msgid "Save this account in the website plugin and use Verify domain in its connection screen. For other projects, contact support for DNS verification or an ownership review."
+msgstr ""
+
+#. translators: %d: number of days added by a renewal.
+#: inc/lifecycle/class-vws-lifecycle-customer.php:141
+#, php-format
+msgid "This renewal adds %d day."
+msgid_plural "This renewal adds %d days."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of automatic renewals still available.
+#: inc/lifecycle/class-vws-lifecycle-customer.php:143
+#, php-format
+msgid "You have %d automatic renewal remaining."
+msgid_plural "You have %d automatic renewals remaining."
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:144
+msgid "Why do you need more time?"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:147
+msgid "Project details and message (optional)"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:147
+msgid "Submit and renew trial"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:149
+msgid "Automatic renewal is not currently available. Upgrade or contact us about development help, student or nonprofit use, client demos, or a longer project."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:150
+msgid "Back to accounts"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:166
+msgid "Review the renewal reason and message before submitting."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:172
+msgid "Invalid renewal receipt."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:176
+msgid "Renewal receipt access denied."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:210
+msgid "Your renewal is recorded, but its conversation needs administrator database preparation. Retry this same submission after support resolves it."
+msgstr ""
+
+#. translators: 1: account ID, 2: renewal reason, 3: customer message.
+#: inc/lifecycle/class-vws-lifecycle-customer.php:245
+#, php-format
+msgid "Trial renewal for account #%1$d. Reason: %2$s. Message: %3$s"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-customer.php:277
+msgid "Your renewal is recorded. Retry this same submission to complete its support conversation without granting another extension."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-notifications.php:18
+msgid "Your trial project needs attention"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-notifications.php:19
+msgid ""
+"Hello {name},\n"
+"\n"
+"Your free trial project {account} will pause on {deadline} because of its trial or inactivity policy. Upgrade for continued service, or review the available limited trial renewals in My Accounts.\n"
+"\n"
+"{account_url}\n"
+"Upgrade: {upgrade_url}\n"
+"Need help or a longer development exception? Contact us: {support_url}"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-notifications.php:20
+msgid "Your trial project is paused"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-notifications.php:21
+msgid ""
+"Hello {name},\n"
+"\n"
+"Your free project {account} is paused under its trial or inactivity policy. Your account history is retained. Upgrade to a paid plan, use a limited automatic renewal if eligible, or contact us about your project. Pausing does not cancel a separate paid subscription or cPanel hosting service.\n"
+"\n"
+"{account_url}\n"
+"Upgrade: {upgrade_url}\n"
+"Support: {support_url}"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-policy.php:35
+msgid "Trial plan properties must be a JSON object."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-policy.php:44
+msgid "Trial toggles must be true or false."
+msgstr ""
+
+#. translators: %s: a fixed trial-policy property key.
+#: inc/lifecycle/class-vws-lifecycle-policy.php:66
+#, php-format
+msgid "Invalid trial policy value for %s."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-policy.php:76
+msgid "Trial policy snapshot needs review."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-policy.php:92
+msgid "Trial policy snapshot is incomplete."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-policy.php:140
+msgid "Enter a public website domain or HTTPS site URL without credentials, a query or a custom port."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-policy.php:244
+msgid "This account is not eligible for an automatic trial renewal. Contact support or review upgrade options."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-policy.php:247
+msgid "Resolve the independent suspension or plan change before renewing this trial."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-policy.php:251
+msgid "Choose a renewal period between one and 3650 days."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-portal.php:30
+#: inc/lifecycle/class-vws-lifecycle-portal.php:153
+#: inc/lifecycle/class-vws-lifecycle-portal.php:186
+msgid "Trial email access needs administrator database preparation."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-portal.php:37
+msgid "Request a new email code in this browser before confirming trial access."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-portal.php:70
+msgid "Your trial-management session expired. Request a new email code."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-portal.php:73
+msgid "Your contact changed. Request a fresh email code."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-portal.php:83
+msgid "This trial form expired. Reload it before continuing."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-portal.php:88
+msgid "End trial-only session"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-portal.php:96
+msgid "Manage a trial by email"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-portal.php:96
+msgid "Request a short-lived code to manage trial renewals and pauses. This grants no WordPress login, billing access or account credentials."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-portal.php:98
+msgid "Email me a trial access code"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-portal.php:99
+msgid "Open trial management"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-portal.php:101
+msgid "CRM contact email"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-portal.php:103
+msgid "Email code"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-portal.php:134
+#: inc/lifecycle/class-vws-lifecycle-portal.php:227
+msgid "If eligible, a code has already been requested. Wait before requesting another one."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-portal.php:180
+msgid "The trial access code is invalid or expired."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-portal.php:212
+msgid "Enter your contact email."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-portal.php:218
+msgid "Trial access is not enabled."
+msgstr ""
+
+#. translators: %s: eight-digit code for the trial-only portal.
+#: inc/lifecycle/class-vws-lifecycle-portal.php:238
+msgid "Your trial management code"
+msgstr ""
+
+#. translators: %s: eight-digit code for the trial-only portal.
+#: inc/lifecycle/class-vws-lifecycle-portal.php:238
+#, php-format
+msgid "Your trial-only access code is %s. It expires in 10 minutes. This code does not sign you into WordPress or billing. If you did not request it, ignore this email."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-portal.php:246
+msgid "The contact needs an administrator review."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-portal.php:272
+msgid "Unsupported trial access action."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:46
+msgid "The account database is unavailable. No lifecycle changes were made."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:80
+msgid "This account or domain changed. Reload and retry."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:80
+msgid "The lifecycle database operation could not be completed."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:108
+msgid "The lifecycle operation was rolled back. Reload before retrying."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:128
+msgid "This lifecycle operation is busy. Please retry."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:176
+msgid "The accounts table requires a reviewed InnoDB migration before trial preparation. Existing data was retained."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:188
+msgid "The lifecycle operation requires InnoDB tables. Ask an administrator to review database preparation; existing data was retained."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:222
+msgid "Lifecycle configuration needs administrator review."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:237
+msgid "Invalid lifecycle object."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:251
+msgid "This trial record needs administrator review."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:264
+#: inc/server.php:551
+msgid "Account access denied."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:269
+msgid "Account properties need administrator review."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:314
+msgid "This trial changed. Reload before continuing."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:324
+msgid "Trial enrollment is disabled or the domain is invalid."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:333
+msgid "This account already has trial history or its plan changed. Review it before enrollment."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:351
+msgid "This domain already has account history. Use the existing account or ask support to review ownership."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:382
+msgid "The trial or domain changed. Reload before verification."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:416
+msgid "Invalid lifecycle request. Reload the form."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:433
+#: inc/lifecycle/class-vws-lifecycle-store.php:620
+msgid "This request identifier was already used for another change."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:441
+msgid "Trial actions are not enabled."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:449
+msgid "This action cannot change an independent suspension or a paid plan."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:455
+msgid "Pause another free project or upgrade before renewing this account."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:480
+msgid "Trial registration is not active."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:490
+msgid "This domain needs an ownership review. Contact support or use the existing account."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:494
+msgid "This domain needs an administrator ownership review."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:499
+msgid "An existing account may use this domain. Contact support to review it."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:504
+msgid "Review and index legacy account domains before accepting more trial registrations."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:510
+msgid "A legacy account may use this domain. Contact support to verify and reuse its history."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:515
+msgid "Your active free-project limit is reached. Pause an unused free project, upgrade it, or contact support."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:534
+msgid "Lifecycle settings changed. Reload and review before saving."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:559
+msgid "Organization trial mapping is not ready."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:567
+msgid "An organization incentive cannot replace an existing plan or restart trial history."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:571
+msgid "The organization incentive plan must explicitly opt into trials."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:628
+msgid "New account pauses are not enabled."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:631
+#: inc/lifecycle/class-vws-lifecycle-store.php:677
+msgid "Account ownership history needs administrator review."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:639
+msgid "A free project slot is required to resume this account."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle.php:17
+msgid "Every 15 minutes"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle.php:46
+#: inc/lifecycle/class-vws-lifecycle.php:62
+#: inc/lifecycle/class-vws-lifecycle.php:76
+msgid "Account authentication required."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle.php:68
+msgid "A confirmed, active contact is required."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle.php:86
+msgid "Trial storage requires administrator database preparation. No login code was accepted."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle.php:163
+msgid "This site does not match the trial domain."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle.php:183
+msgid "Site verification failed. Save this account in the website plugin first, then retry. DNS or administrator verification is available for other projects."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle.php:200
+msgid "Site verification requires a public HTTPS destination and the cURL transport."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle.php:212
+msgid "The website DNS could not be verified."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle.php:215
+msgid "Site verification cannot access private or reserved network destinations."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle.php:226
+msgid "The site-verification transport could not be secured."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle.php:268
+msgid "The free trial plan needs administrator configuration."
+msgstr ""
+
+#. translators: %s: account name.
+#: inc/lifecycle/class-vws-lifecycle.php:281
+#, php-format
+msgid "Account %s is ready for domain verification. Save its connection in your website plugin or contact support for an ownership review."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle.php:296
+msgid "The organization free-project allowance needs administrator review."
+msgstr ""
+
+#: inc/options.php:16
+#: inc/options.php:198
+#: inc/options.php:385
+#: inc/options.php:388
 msgid "Settings"
 msgstr ""
 
-#: inc/options.php:64
+#: inc/options.php:66
 msgid "Add Plugins"
 msgstr ""
 
-#: inc/options.php:99
-#: inc/options.php:1368
-#: inc/options.php:1580
+#: inc/options.php:101
+#: inc/options.php:1370
+#: inc/options.php:1582
 msgid "Conversations"
 msgstr ""
 
-#: inc/options.php:108
-#: inc/options.php:4201
+#: inc/options.php:110
+#: inc/options.php:4214
 msgid "Contacts"
 msgstr ""
 
-#: inc/options.php:117
-#: inc/options.php:1827
+#: inc/options.php:119
+#: inc/options.php:1829
 msgid "New Conversation"
 msgstr ""
 
-#: inc/options.php:126
-#: inc/options.php:6490
+#: inc/options.php:128
+#: inc/options.php:6521
 msgid "Invite"
 msgstr ""
 
-#: inc/options.php:135
-#: inc/options.php:6497
+#: inc/options.php:137
+#: inc/options.php:6528
 msgid "Form Invite"
 msgstr ""
 
-#: inc/options.php:144
+#: inc/options.php:146
 msgid "Setup Pages"
 msgstr ""
 
-#: inc/options.php:156
-#: inc/options.php:1393
-#: inc/options.php:1629
-msgid "Accounts"
-msgstr ""
-
-#: inc/options.php:165
-#: inc/options.php:311
-#: inc/options.php:5818
-#: inc/shortcodes.php:4042
+#: inc/options.php:167
+#: inc/options.php:313
+#: inc/options.php:5849
+#: inc/shortcodes.php:4052
 msgid "Downloads"
 msgstr ""
 
-#: inc/options.php:174
+#: inc/options.php:176
 msgid "Account Plans"
 msgstr ""
 
-#: inc/options.php:186
+#: inc/options.php:188
 msgid "Account Status"
 msgstr ""
 
-#: inc/options.php:206
+#: inc/options.php:208
 msgid "Documentation"
 msgstr ""
 
-#: inc/options.php:215
-#: inc/options.php:389
-#: inc/options.php:392
+#: inc/options.php:217
+#: inc/options.php:391
+#: inc/options.php:394
 #: inc/wiki.php:2472
 msgid "Wiki"
 msgstr ""
 
-#: inc/options.php:274
-#: inc/options.php:5816
-#: inc/shortcodes.php:4425
+#: inc/options.php:276
+#: inc/options.php:5847
+#: inc/shortcodes.php:4435
 #: template-support.php:59
 msgid "Support"
 msgstr ""
 
-#: inc/options.php:285
-#: inc/options.php:5817
-#: inc/shortcodes.php:4219
+#: inc/options.php:287
+#: inc/options.php:5848
+#: inc/shortcodes.php:4229
 msgid "My Conversations"
 msgstr ""
 
-#: inc/options.php:298
-#: inc/options.php:5827
+#: inc/options.php:300
+#: inc/options.php:5858
 msgid "My Accounts"
 msgstr ""
 
-#: inc/options.php:395
-#: inc/options.php:398
+#: inc/options.php:397
+#: inc/options.php:400
 #: inc/wiki.php:22
 #: inc/wiki.php:24
 #: inc/wiki.php:25
 msgid "Edit Wiki"
 msgstr ""
 
-#: inc/options.php:417
-#: inc/server.php:5308
-msgid "Unknown"
-msgstr ""
-
-#: inc/options.php:481
+#: inc/options.php:483
 msgid "JSON fields must be strings."
 msgstr ""
 
 #. translators: 1: field label, 2: JSON error message
-#: inc/options.php:497
+#: inc/options.php:499
 #, php-format
 msgid "%1$s must be valid JSON. %2$s"
 msgstr ""
 
 #. translators: %s: field label
-#: inc/options.php:509
+#: inc/options.php:511
 #, php-format
 msgid "%s must decode to a JSON object or array."
 msgstr ""
 
-#: inc/options.php:533
-#: inc/options.php:4028
-#: inc/options.php:5236
+#: inc/options.php:535
+#: inc/options.php:4041
+#: inc/options.php:5249
 msgid "You do not have permission to access this page."
 msgstr ""
 
 #. translators: %d: number of restricted files in the uploads directory.
-#: inc/options.php:551
+#: inc/options.php:553
 #, php-format
 msgid "%d access-restricted download is stored in the public uploads directory. Replace it with a privately stored upload and arrange removal of the old public copy."
 msgid_plural "%d access-restricted downloads are stored in the public uploads directory. Replace them with privately stored uploads and arrange removal of the old public copies."
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/options.php:560
+#: inc/options.php:562
 msgid "Invalid nonce for delete action."
 msgstr ""
 
-#: inc/options.php:567
+#: inc/options.php:569
 msgid "Download entry deleted."
 msgstr ""
 
-#: inc/options.php:575
+#: inc/options.php:577
 msgid "Invalid nonce for save action."
 msgstr ""
 
-#: inc/options.php:595
+#: inc/options.php:597
 msgid "Name is required."
 msgstr ""
 
-#: inc/options.php:602
+#: inc/options.php:604
 msgid "You do not have permission to upload files."
 msgstr ""
 
-#: inc/options.php:614
+#: inc/options.php:616
 msgid "Configure a writable download storage directory outside the public document root before uploading."
 msgstr ""
 
-#: inc/options.php:639
+#: inc/options.php:641
 msgid "Upload failed: "
 msgstr ""
 
-#: inc/options.php:690
+#: inc/options.php:692
 msgid "Please upload a file for this download."
 msgstr ""
 
-#: inc/options.php:695
+#: inc/options.php:697
 msgid "Download entry saved."
 msgstr ""
 
-#: inc/options.php:727
-#: inc/options.php:818
+#: inc/options.php:729
+#: inc/options.php:820
 msgid "Back to Create Download"
 msgstr ""
 
-#: inc/options.php:735
+#: inc/options.php:737
 msgid "Edit Download"
 msgstr ""
 
-#: inc/options.php:735
+#: inc/options.php:737
 msgid "Add Download"
 msgstr ""
 
-#: inc/options.php:816
+#: inc/options.php:818
 msgid "Update Download"
 msgstr ""
 
-#: inc/options.php:816
+#: inc/options.php:818
 msgid "Create Download"
 msgstr ""
 
-#: inc/options.php:867
+#: inc/options.php:869
 msgid "Disabled"
 msgstr ""
 
-#: inc/options.php:869
-msgid "Active"
-msgstr ""
-
-#: inc/options.php:873
+#: inc/options.php:875
 msgid "public"
 msgstr ""
 
-#: inc/options.php:887
-#: inc/shortcodes.php:4073
+#: inc/options.php:889
+#: inc/shortcodes.php:4083
 msgid "WP Repository"
 msgstr ""
 
-#: inc/options.php:890
-#: inc/shortcodes.php:4076
+#: inc/options.php:892
+#: inc/shortcodes.php:4086
 msgid "Home Page"
 msgstr ""
 
-#: inc/options.php:900
+#: inc/options.php:902
 msgid "Delivered through protected URL only"
 msgstr ""
 
-#: inc/options.php:910
+#: inc/options.php:912
 msgid "File Size:"
 msgstr ""
 
-#: inc/options.php:911
+#: inc/options.php:913
 msgid "File Date:"
 msgstr ""
 
-#: inc/options.php:913
+#: inc/options.php:915
 msgid "Uploader:"
 msgstr ""
 
-#: inc/options.php:940
-#: inc/options.php:959
-#: inc/options.php:1660
-#: inc/options.php:1849
-#: inc/options.php:1962
-#: inc/options.php:2070
-#: inc/options.php:2463
-#: inc/options.php:2484
-#: inc/options.php:2839
-#: inc/options.php:3028
-#: inc/options.php:3253
-#: inc/options.php:3685
-#: inc/options.php:4249
-#: inc/options.php:5131
-#: inc/options.php:6048
-#: inc/options.php:6613
-msgid "Administrator access required."
-msgstr ""
-
-#: inc/options.php:987
+#: inc/options.php:989
 msgid "1 Week"
 msgstr ""
 
-#: inc/options.php:989
+#: inc/options.php:991
 msgid "1 Month"
 msgstr ""
 
-#: inc/options.php:990
+#: inc/options.php:992
 msgid "2 Months"
 msgstr ""
 
-#: inc/options.php:991
+#: inc/options.php:993
 msgid "3 Months"
 msgstr ""
 
-#: inc/options.php:992
+#: inc/options.php:994
 msgid "6 Months"
 msgstr ""
 
-#: inc/options.php:994
+#: inc/options.php:996
 msgid "1 Year"
 msgstr ""
 
-#: inc/options.php:995
+#: inc/options.php:997
 msgid "2 Years"
 msgstr ""
 
-#: inc/options.php:996
+#: inc/options.php:998
 msgid "4 Years"
 msgstr ""
 
-#: inc/options.php:1323
+#: inc/options.php:1325
 #: inc/shortcodes.php:1153
 msgid "Hourly"
 msgstr ""
 
-#: inc/options.php:1324
+#: inc/options.php:1326
 #: inc/shortcodes.php:1154
 msgid "Daily"
 msgstr ""
 
-#: inc/options.php:1325
+#: inc/options.php:1327
 #: inc/shortcodes.php:1155
 msgid "Weekly"
 msgstr ""
 
-#: inc/options.php:1329
+#: inc/options.php:1331
 msgid "WTD (starting Monday) - hourly"
 msgstr ""
 
-#: inc/options.php:1330
+#: inc/options.php:1332
 msgid "1 Week - hourly"
 msgstr ""
 
-#: inc/options.php:1331
+#: inc/options.php:1333
 msgid "MTD"
 msgstr ""
 
-#: inc/options.php:1332
+#: inc/options.php:1334
 msgid "1 Month - daily"
 msgstr ""
 
-#: inc/options.php:1333
+#: inc/options.php:1335
 msgid "2 Months - daily"
 msgstr ""
 
-#: inc/options.php:1334
+#: inc/options.php:1336
 msgid "3 Months - daily"
 msgstr ""
 
-#: inc/options.php:1335
+#: inc/options.php:1337
 msgid "6 Months - weekly"
 msgstr ""
 
-#: inc/options.php:1336
+#: inc/options.php:1338
 msgid "YTD"
 msgstr ""
 
-#: inc/options.php:1337
+#: inc/options.php:1339
 msgid "1 Year - weekly"
 msgstr ""
 
-#: inc/options.php:1338
+#: inc/options.php:1340
 msgid "2 Years - weekly"
 msgstr ""
 
-#: inc/options.php:1339
+#: inc/options.php:1341
 msgid "4 Years - weekly"
 msgstr ""
 
-#: inc/options.php:1346
-#: inc/options.php:1542
+#: inc/options.php:1348
+#: inc/options.php:1544
 msgid "Registrations"
 msgstr ""
 
 #. translators: %s: total registration count
-#: inc/options.php:1352
+#: inc/options.php:1354
 #, php-format
 msgid "%s total registrations"
 msgstr ""
 
-#: inc/options.php:1357
-#: inc/options.php:1548
+#: inc/options.php:1359
+#: inc/options.php:1550
 msgid "Confirmations"
 msgstr ""
 
 #. translators: %s: total confirmation count
-#: inc/options.php:1363
+#: inc/options.php:1365
 #, php-format
 msgid "%s total confirmations"
 msgstr ""
 
 #. translators: %s: total conversation count
-#: inc/options.php:1374
+#: inc/options.php:1376
 #, php-format
 msgid "%s total conversations"
 msgstr ""
 
-#: inc/options.php:1379
-#: inc/options.php:1604
-#: inc/options.php:5524
+#: inc/options.php:1381
+#: inc/options.php:1606
+#: inc/options.php:5555
 msgid "Messages"
 msgstr ""
 
 #. translators: %s: total message count
-#: inc/options.php:1385
+#: inc/options.php:1387
 #, php-format
 msgid "%s total messages"
 msgstr ""
 
 #. translators: %s: total account count
-#: inc/options.php:1399
+#: inc/options.php:1401
 #, php-format
 msgid "%s total remote accounts"
 msgstr ""
 
-#: inc/options.php:1408
+#: inc/options.php:1410
 msgid "Support Stats"
 msgstr ""
 
-#: inc/options.php:1431
+#: inc/options.php:1433
 msgid "Compare with previous period"
 msgstr ""
 
-#: inc/options.php:1434
+#: inc/options.php:1436
 msgid "Apply"
 msgstr ""
 
-#: inc/options.php:1448
+#: inc/options.php:1450
 msgid "Export CSV"
 msgstr ""
 
-#: inc/options.php:1473
+#: inc/options.php:1475
 msgid "Contact Registrations & Confirmations"
 msgstr ""
 
-#: inc/options.php:1479
+#: inc/options.php:1481
 msgid "New Conversations"
 msgstr ""
 
-#: inc/options.php:1485
+#: inc/options.php:1487
 msgid "New Messages"
 msgstr ""
 
-#: inc/options.php:1491
+#: inc/options.php:1493
 msgid "New Accounts"
 msgstr ""
 
-#: inc/options.php:1558
+#: inc/options.php:1560
 msgid "Registrations (Previous)"
 msgstr ""
 
-#: inc/options.php:1566
+#: inc/options.php:1568
 msgid "Confirmations (Previous)"
 msgstr ""
 
-#: inc/options.php:1590
+#: inc/options.php:1592
 msgid "Conversations (Previous)"
 msgstr ""
 
-#: inc/options.php:1614
+#: inc/options.php:1616
 msgid "Messages (Previous)"
 msgstr ""
 
-#: inc/options.php:1639
+#: inc/options.php:1641
 msgid "Accounts (Previous)"
 msgstr ""
 
-#: inc/options.php:2168
+#: inc/options.php:2170
 msgid "Unsupported CSV format."
 msgstr ""
 
-#: inc/options.php:2439
-#: inc/options.php:2824
-#: inc/options.php:3667
-#: inc/options.php:3854
-#: inc/options.php:5116
-#: inc/options.php:5654
+#: inc/options.php:2441
+#: inc/options.php:2826
+#: inc/options.php:3680
+#: inc/options.php:3867
+#: inc/options.php:5129
+#: inc/options.php:5685
 msgid "&laquo;"
 msgstr ""
 
-#: inc/options.php:2440
-#: inc/options.php:2825
-#: inc/options.php:3668
-#: inc/options.php:3855
-#: inc/options.php:5117
-#: inc/options.php:5655
+#: inc/options.php:2442
+#: inc/options.php:2827
+#: inc/options.php:3681
+#: inc/options.php:3868
+#: inc/options.php:5130
+#: inc/options.php:5686
 msgid "&raquo;"
 msgstr ""
 
-#: inc/options.php:2731
+#: inc/options.php:2733
 msgid "All Organization Plans"
 msgstr ""
 
-#: inc/options.php:2732
+#: inc/options.php:2734
 msgid "No Plan"
 msgstr ""
 
-#: inc/options.php:2908
-#: inc/options.php:2953
-#: inc/options.php:3096
-#: inc/options.php:3142
-#: inc/options.php:3357
-#: inc/options.php:3451
+#: inc/options.php:2910
+#: inc/options.php:2955
+#: inc/options.php:3099
+#: inc/options.php:3147
+#: inc/options.php:3364
+#: inc/options.php:3461
 msgid "The changes could not be saved."
 msgstr ""
 
-#: inc/options.php:2942
-#: inc/options.php:3130
+#: inc/options.php:2944
+#: inc/options.php:3133
 msgid "Plan name is required."
 msgstr ""
 
-#: inc/options.php:3291
+#: inc/options.php:3297
 msgid "Update"
 msgstr ""
 
-#: inc/options.php:3291
+#: inc/options.php:3297
 msgid "Generate a new token using the account name and contact ID. The token name uses letters, numbers, dots, hyphens and underscores."
 msgstr ""
 
-#: inc/options.php:3303
+#: inc/options.php:3309
 msgid "Search contacts by name or email"
 msgstr ""
 
-#: inc/options.php:3313
+#: inc/options.php:3319
 msgid "Enter at least two characters."
 msgstr ""
 
-#: inc/options.php:3314
+#: inc/options.php:3320
 msgid "No contacts found."
 msgstr ""
 
-#: inc/options.php:3315
+#: inc/options.php:3321
 msgid "The request failed. Please try again."
 msgstr ""
 
-#: inc/options.php:3316
+#: inc/options.php:3322
 msgid "Enter an account name and a valid contact ID first."
 msgstr ""
 
-#: inc/options.php:3317
+#: inc/options.php:3323
 msgid "Token updated. Save the account to use it."
 msgstr ""
 
-#: inc/options.php:3318
+#: inc/options.php:3324
 msgid "The name or contact ID changed. Update the token again if it should match."
 msgstr ""
 
-#: inc/options.php:3333
-#: inc/options.php:3428
+#: inc/options.php:3339
+#: inc/options.php:3436
 msgid "Properties must be submitted as text."
 msgstr ""
 
-#: inc/options.php:3504
+#: inc/options.php:3377
+msgid "Review billing and subscriptions"
+msgstr ""
+
+#: inc/options.php:3517
 msgid "Account, token, contact name or email"
 msgstr ""
 
-#: inc/options.php:3528
+#: inc/options.php:3541
 msgid "Contact search could not be completed. Please retry."
 msgstr ""
 
-#: inc/options.php:3537
+#: inc/options.php:3550
 msgid "Account list could not be retrieved. Check the configured account database and retry."
 msgstr ""
 
-#: inc/options.php:3603
+#: inc/options.php:3616
 msgid "Edit contact"
 msgstr ""
 
 #. translators: %s: total.
-#: inc/options.php:3662
+#: inc/options.php:3675
 #, php-format
 msgid "%s item"
 msgid_plural "%s items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/options.php:3884
+#: inc/options.php:3897
 msgid "No valid contacts were selected."
 msgstr ""
 
-#: inc/options.php:3904
+#: inc/options.php:3917
 msgid "The selected contacts no longer exist."
 msgstr ""
 
-#: inc/options.php:4021
+#: inc/options.php:4034
 msgid "Unknown database error."
 msgstr ""
 
-#: inc/options.php:4063
+#: inc/options.php:4076
 msgid "Contact Analyst"
 msgstr ""
 
-#: inc/options.php:4064
+#: inc/options.php:4077
 msgid "Analyze common CRM contact metadata for contacts confirmed during the selected timeframe."
 msgstr ""
 
-#: inc/options.php:4072
+#: inc/options.php:4085
 msgid "Confirmation timeframe"
 msgstr ""
 
 #. translators: %d: number of days
-#: inc/options.php:4081
+#: inc/options.php:4094
 #, php-format
 msgid "Last %d days"
 msgstr ""
 
-#: inc/options.php:4092
+#: inc/options.php:4105
 msgid "Comparison"
 msgstr ""
 
-#: inc/options.php:4097
+#: inc/options.php:4110
 msgid "Compare with Previous Period"
 msgstr ""
 
-#: inc/options.php:4102
+#: inc/options.php:4115
 msgid "Metadata dimensions"
 msgstr ""
 
-#: inc/options.php:4113
+#: inc/options.php:4126
 msgid "Form fields"
 msgstr ""
 
-#: inc/options.php:4116
+#: inc/options.php:4129
 msgid "No form field metadata was found in this timeframe."
 msgstr ""
 
-#: inc/options.php:4132
+#: inc/options.php:4145
 msgid "Generate Analysis"
 msgstr ""
 
-#: inc/options.php:4136
+#: inc/options.php:4149
 msgid "Analysis Report"
 msgstr ""
 
-#: inc/options.php:4138
+#: inc/options.php:4151
 msgid "Confirmed contacts:"
 msgstr ""
 
-#: inc/options.php:4150
+#: inc/options.php:4163
 msgid "Period:"
 msgstr ""
 
-#: inc/options.php:4152
-#: inc/options.php:4158
+#: inc/options.php:4165
+#: inc/options.php:4171
 msgid "to"
 msgstr ""
 
-#: inc/options.php:4156
+#: inc/options.php:4169
 msgid "Previous period:"
 msgstr ""
 
-#: inc/options.php:4163
+#: inc/options.php:4176
 msgid "Tracked visitors:"
 msgstr ""
 
-#: inc/options.php:4175
+#: inc/options.php:4188
 msgid "Average time to action:"
 msgstr ""
 
-#: inc/options.php:4180
+#: inc/options.php:4193
 msgid "minutes"
 msgstr ""
 
-#: inc/options.php:4184
+#: inc/options.php:4197
 msgid "Only filled values are listed. Percentages use confirmed contacts as the denominator. Multi-value fields can contribute to more than one occurrence."
 msgstr ""
 
-#: inc/options.php:4187
+#: inc/options.php:4200
 msgid "Select at least one metadata dimension to generate occurrence counts."
 msgstr ""
 
-#: inc/options.php:4195
+#: inc/options.php:4208
 msgid "Value"
 msgstr ""
 
-#: inc/options.php:4200
+#: inc/options.php:4213
 msgid "Contacts (current / previous)"
 msgstr ""
 
-#: inc/options.php:4209
+#: inc/options.php:4222
 msgid "Percent (current / previous)"
 msgstr ""
 
-#: inc/options.php:4210
+#: inc/options.php:4223
 msgid "Percent"
 msgstr ""
 
-#: inc/options.php:4274
+#: inc/options.php:4287
 msgid "Contact not found."
 msgstr ""
 
-#: inc/options.php:4276
+#: inc/options.php:4289
 msgid "Only email contacts can be replaced with this action."
 msgstr ""
 
-#: inc/options.php:4278
+#: inc/options.php:4291
 msgid "Enter a valid replacement email address."
 msgstr ""
 
-#: inc/options.php:4280
+#: inc/options.php:4293
 msgid "The replacement email must be different from the current email."
 msgstr ""
 
 #. translators: %d: contact ID
-#: inc/options.php:4298
+#: inc/options.php:4311
 #, php-format
 msgid "That email already belongs to contact #%d. Merge contacts manually before replacing it."
 msgstr ""
 
-#: inc/options.php:4334
+#: inc/options.php:4347
 msgid "The contact could not be updated."
 msgstr ""
 
 #. translators: %s: notify error.
-#: inc/options.php:4358
+#: inc/options.php:4371
 #, php-format
 msgid "Email contact replaced and confirmation reset, but the notification could not be sent: %s"
 msgstr ""
 
 #. translators: %s: notify error.
-#: inc/options.php:4359
+#: inc/options.php:4372
 msgid "Email contact replaced. A new confirmation email was sent."
 msgstr ""
 
-#: inc/options.php:4420
+#: inc/options.php:4433
 msgid "Use the replacement action below to change an email contact. It will reset confirmation and send a new access email."
 msgstr ""
 
-#: inc/options.php:4436
+#: inc/options.php:4449
 msgid "Replace Email & Resend Confirmation"
 msgstr ""
 
-#: inc/options.php:4438
+#: inc/options.php:4451
 msgid "Replace Email Contact"
 msgstr ""
 
-#: inc/options.php:4439
+#: inc/options.php:4452
 msgid "This invalidates the current confirmation link, resets confirmation, and immediately sends a new confirmation email to the replacement address."
 msgstr ""
 
-#: inc/options.php:4443
+#: inc/options.php:4456
 msgid "New email address"
 msgstr ""
 
-#: inc/options.php:4444
+#: inc/options.php:4457
 msgid "Replace Email & Send Confirmation"
 msgstr ""
 
-#: inc/options.php:4444
-#: inc/shortcodes.php:2402
+#: inc/options.php:4457
+#: inc/shortcodes.php:2406
 msgid "Cancel"
 msgstr ""
 
-#: inc/options.php:4613
+#: inc/options.php:4626
 msgid "This also deletes messages authored by this contact, owned canned responses/properties/tags, and conversations that have no other valid contacts."
 msgstr ""
 
 #. translators: 1: contact ID, 2: deleted tickets, 3: deleted messages
-#: inc/options.php:4637
+#: inc/options.php:4650
 #, php-format
 msgid "Contact #%1$d was deleted with %2$d contact-only conversation(s) and %3$d authored/dependent message(s)."
 msgstr ""
 
 #. translators: %s: database error
-#: inc/options.php:4649
-#: inc/options.php:4786
+#: inc/options.php:4662
+#: inc/options.php:4799
 #, php-format
 msgid "Contact deletion failed: %s"
 msgstr ""
 
-#: inc/options.php:4701
+#: inc/options.php:4714
 msgid "Reminder could not be sent."
 msgstr ""
 
-#: inc/options.php:4701
+#: inc/options.php:4714
 msgid "Reminder email was sent."
 msgstr ""
 
-#: inc/options.php:4706
+#: inc/options.php:4719
 msgid "Notification Message:"
 msgstr ""
 
-#: inc/options.php:4709
+#: inc/options.php:4722
 msgid "Contact meta"
 msgstr ""
 
-#: inc/options.php:4713
+#: inc/options.php:4726
 msgid "Contact not found to notify."
 msgstr ""
 
 #. translators: %d: to delete.
-#: inc/options.php:4729
+#: inc/options.php:4742
 #, php-format
 msgid "Confirm deletion of %d contact(s):"
 msgstr ""
 
-#: inc/options.php:4749
+#: inc/options.php:4762
 msgid "Deletion also removes messages authored by these contacts, owned canned responses/properties/tags, and conversations that have no other valid contacts."
 msgstr ""
 
 #. translators: %d: contact ids.
-#: inc/options.php:4758
+#: inc/options.php:4771
 #, php-format
 msgid "Yes, Delete %d Contact(s)"
 msgstr ""
 
 #. translators: 1: deleted contacts, 2: deleted tickets, 3: deleted messages
-#: inc/options.php:4774
+#: inc/options.php:4787
 #, php-format
 msgid "%1$d contact(s) deleted with %2$d contact-only conversation(s) and %3$d authored/dependent message(s)."
 msgstr ""
 
 #. translators: %d: reminded.
-#: inc/options.php:4836
+#: inc/options.php:4849
 #, php-format
 msgid "%d reminder email(s) sent."
 msgstr ""
 
-#: inc/options.php:4839
+#: inc/options.php:4852
 msgid "Some reminders could not be sent:"
 msgstr ""
 
-#: inc/options.php:4987
+#: inc/options.php:5000
 msgid "Select All"
 msgstr ""
 
-#: inc/options.php:5079
+#: inc/options.php:5092
 msgid "Replace email and resend confirmation"
 msgstr ""
 
-#: inc/options.php:5079
-#: inc/server.php:5370
+#: inc/options.php:5092
+#: inc/server.php:5409
 msgid "Created by"
 msgstr ""
 
-#: inc/options.php:5097
+#: inc/options.php:5110
 msgid "Remind Selected"
 msgstr ""
 
-#: inc/options.php:5102
-#: inc/options.php:5507
+#: inc/options.php:5115
+#: inc/options.php:5538
 msgid "Delete Selected"
 msgstr ""
 
-#: inc/options.php:5248
-#: inc/server.php:4090
+#: inc/options.php:5261
+#: inc/server.php:4123
 msgid "All"
 msgstr ""
 
-#: inc/options.php:5249
+#: inc/options.php:5262
 msgid "With attachment files"
 msgstr ""
 
-#: inc/options.php:5250
+#: inc/options.php:5263
 msgid "No Participants"
 msgstr ""
 
-#: inc/options.php:5251
+#: inc/options.php:5264
 msgid "No Contacts"
 msgstr ""
 
-#: inc/options.php:5252
+#: inc/options.php:5265
 msgid "No Messages"
 msgstr ""
 
-#: inc/options.php:5269
+#: inc/options.php:5266
+msgid "Pending with confirmed contacts"
+msgstr ""
+
+#: inc/options.php:5289
 msgid "Choose one ticket administration action at a time."
 msgstr ""
 
-#: inc/options.php:5275
+#: inc/options.php:5295
 msgid "Select between one and ten tickets for public-copy cleanup."
 msgstr ""
 
 #. translators: 1: ticket ID, 2: error message.
-#: inc/options.php:5282
-#: inc/options.php:5303
+#: inc/options.php:5302
 #: inc/options.php:5323
+#: inc/options.php:5343
 #, php-format
 msgid "Ticket #%1$d: %2$s"
 msgstr ""
 
 #. translators: %d: file count.
-#: inc/options.php:5288
+#: inc/options.php:5308
 #, php-format
 msgid "%d verified public copy removed."
 msgid_plural "%d verified public copies removed."
@@ -1218,16 +4760,16 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: file count.
-#: inc/options.php:5289
+#: inc/options.php:5309
 msgid "Some public copies require manual review and were retained."
 msgstr ""
 
-#: inc/options.php:5296
+#: inc/options.php:5316
 msgid "Select between one and ten tickets for attachment removal."
 msgstr ""
 
 #. translators: %d: file count.
-#: inc/options.php:5309
+#: inc/options.php:5329
 #, php-format
 msgid "%d private attachment file removed."
 msgid_plural "%d private attachment files removed."
@@ -1235,28 +4777,28 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: file count.
-#: inc/options.php:5310
+#: inc/options.php:5330
 msgid "Some files were retained because they are referenced elsewhere or could not be removed."
 msgstr ""
 
-#: inc/options.php:5317
+#: inc/options.php:5337
 msgid "Select between one and ten tickets for migration."
 msgstr ""
 
 #. translators: %d: attachment count.
-#: inc/options.php:5328
+#: inc/options.php:5348
 #, php-format
 msgid "%d attachment migrated with a private backup."
 msgid_plural "%d attachments migrated with private backups."
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/options.php:5344
+#: inc/options.php:5364
 msgid "Select at least one ticket to delete."
 msgstr ""
 
 #. translators: %d: number of deleted tickets
-#: inc/options.php:5373
+#: inc/options.php:5393
 #, php-format
 msgid "%d ticket and its dependent data were deleted."
 msgid_plural "%d tickets and their dependent data were deleted."
@@ -1264,130 +4806,142 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: database error
-#: inc/options.php:5381
+#: inc/options.php:5401
 #, php-format
 msgid "Ticket deletion failed: %s"
 msgstr ""
 
-#: inc/options.php:5395
+#: inc/options.php:5418
 msgid "The attachment scan was incomplete or exceeded 5,000 tickets. The attachment filter cannot show reliable results."
 msgstr ""
 
-#: inc/options.php:5453
+#: inc/options.php:5476
 msgid "Ticket Admin"
 msgstr ""
 
-#: inc/options.php:5454
+#: inc/options.php:5477
 msgid "Raw ticket diagnostics. Deleting a ticket also deletes its messages, participant links, and conversation/message tag assignments."
 msgstr ""
 
-#: inc/options.php:5465
+#: inc/options.php:5479
+msgid "Find pending conversations with confirmed contacts"
+msgstr ""
+
+#: inc/options.php:5481
+msgid "Select conversations to activate. Pending becomes New; Pending Answered becomes Answered. Only a confirmed nonrepresentative participant qualifies. Messages, access codes and notification history are preserved."
+msgstr ""
+
+#: inc/options.php:5492
 msgid "Issue filter"
 msgstr ""
 
-#: inc/options.php:5473
+#: inc/options.php:5500
 #: inc/shortcodes.php:1176
 msgid "Filter"
 msgstr ""
 
 #. translators: %s: ticket count
-#: inc/options.php:5479
+#: inc/options.php:5506
 #, php-format
 msgid "%s matching tickets"
 msgstr ""
 
-#: inc/options.php:5494
-msgid "Move supported attachments from the selected tickets into private storage? Existing direct file links will stop working."
-msgstr ""
-
-#: inc/options.php:5495
-msgid "Migrate Selected Attachments"
-msgstr ""
-
-#: inc/options.php:5498
-msgid "Remove private attachments from the selected tickets? Legacy files must first be migrated. Private migration backups are retained."
-msgstr ""
-
-#: inc/options.php:5499
-msgid "Remove Selected Attachments"
-msgstr ""
-
-#: inc/options.php:5502
-msgid "Remove verified public copies left by migration? Private backups will be retained."
-msgstr ""
-
-#: inc/options.php:5503
-msgid "Clean Up Migrated Public Copies"
-msgstr ""
-
-#: inc/options.php:5506
-msgid "Select at least one ticket."
-msgstr ""
-
-#: inc/options.php:5506
-msgid "Permanently delete the selected tickets and their dependent data?"
-msgstr ""
-
-#: inc/options.php:5515
-msgid "Select all tickets on this page"
-msgstr ""
-
-#: inc/options.php:5518
-msgid "ID"
-msgstr ""
-
-#: inc/options.php:5520
-#: inc/server.php:4099
-msgid "Created"
-msgstr ""
-
-#: inc/options.php:5521
-#: inc/server.php:4100
-msgid "Updated"
-msgstr ""
-
 #: inc/options.php:5522
-msgid "Meta"
-msgstr ""
-
-#: inc/options.php:5523
-msgid "Participants"
+msgid "Activate selected confirmed conversations"
 msgstr ""
 
 #: inc/options.php:5525
-msgid "Attachment files"
+msgid "Move supported attachments from the selected tickets into private storage? Existing direct file links will stop working."
+msgstr ""
+
+#: inc/options.php:5526
+msgid "Migrate Selected Attachments"
+msgstr ""
+
+#: inc/options.php:5529
+msgid "Remove private attachments from the selected tickets? Legacy files must first be migrated. Private migration backups are retained."
 msgstr ""
 
 #: inc/options.php:5530
+msgid "Remove Selected Attachments"
+msgstr ""
+
+#: inc/options.php:5533
+msgid "Remove verified public copies left by migration? Private backups will be retained."
+msgstr ""
+
+#: inc/options.php:5534
+msgid "Clean Up Migrated Public Copies"
+msgstr ""
+
+#: inc/options.php:5537
+msgid "Select at least one ticket."
+msgstr ""
+
+#: inc/options.php:5537
+msgid "Permanently delete the selected tickets and their dependent data?"
+msgstr ""
+
+#: inc/options.php:5546
+msgid "Select all tickets on this page"
+msgstr ""
+
+#: inc/options.php:5549
+msgid "ID"
+msgstr ""
+
+#: inc/options.php:5551
+#: inc/server.php:4132
+msgid "Created"
+msgstr ""
+
+#: inc/options.php:5552
+#: inc/server.php:4133
+msgid "Updated"
+msgstr ""
+
+#: inc/options.php:5553
+msgid "Meta"
+msgstr ""
+
+#: inc/options.php:5554
+msgid "Participants"
+msgstr ""
+
+#: inc/options.php:5556
+msgid "Attachment files"
+msgstr ""
+
+#: inc/options.php:5561
 msgid "No matching tickets found."
 msgstr ""
 
-#: inc/options.php:5570
+#: inc/options.php:5601
 msgid "View meta"
 msgstr ""
 
-#: inc/options.php:5576
+#: inc/options.php:5607
 msgid "No participants"
 msgstr ""
 
-#: inc/options.php:5583
+#: inc/options.php:5614
 msgid "Missing contact"
 msgstr ""
 
-#: inc/options.php:5588
+#: inc/options.php:5619
 msgid "Representative"
 msgstr ""
 
-#: inc/options.php:5588
+#: inc/options.php:5619
 msgid "Participant"
 msgstr ""
 
-#: inc/options.php:5596
+#: inc/options.php:5627
 msgid "No messages"
 msgstr ""
 
 #. translators: %s: message count
-#: inc/options.php:5604
+#: inc/options.php:5635
 #, php-format
 msgid "%s message"
 msgid_plural "%s messages"
@@ -1395,1041 +4949,1040 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: message.
-#: inc/options.php:5613
+#: inc/options.php:5644
 #, php-format
 msgid "Missing contact #%d"
 msgstr ""
 
-#: inc/options.php:5618
+#: inc/options.php:5649
 msgid "Message meta"
 msgstr ""
 
 #. translators: 1: number of files, 2: total file size.
-#: inc/options.php:5630
-#: inc/options.php:8684
+#: inc/options.php:5661
+#: inc/options.php:8715
 #, php-format
 msgid "%1$s file, %2$s total."
 msgid_plural "%1$s files, %2$s total."
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/options.php:5632
+#: inc/options.php:5663
 msgid "Count incomplete."
 msgstr ""
 
-#: inc/options.php:5682
+#: inc/options.php:5713
 msgid "Conversations without participant links"
 msgstr ""
 
-#: inc/options.php:5683
+#: inc/options.php:5714
 msgid "Tickets with no rows in the ticket-contact relation table. These cannot appear in the representative conversation list."
 msgstr ""
 
-#: inc/options.php:5690
+#: inc/options.php:5721
 msgid "Conversations without valid contacts"
 msgstr ""
 
-#: inc/options.php:5691
+#: inc/options.php:5722
 msgid "Tickets with no participant link to an existing contact. This includes conversations without participant links."
 msgstr ""
 
-#: inc/options.php:5701
+#: inc/options.php:5732
 msgid "Messages without conversations"
 msgstr ""
 
-#: inc/options.php:5702
+#: inc/options.php:5733
 msgid "Messages whose referenced ticket no longer exists."
 msgstr ""
 
-#: inc/options.php:5709
+#: inc/options.php:5740
 msgid "Messages without contacts"
 msgstr ""
 
-#: inc/options.php:5710
+#: inc/options.php:5741
 msgid "Messages whose author contact no longer exists."
 msgstr ""
 
-#: inc/options.php:5717
+#: inc/options.php:5748
 msgid "Messages from unlinked contacts"
 msgstr ""
 
-#: inc/options.php:5718
+#: inc/options.php:5749
 msgid "Messages whose author is not currently linked as a participant in that conversation."
 msgstr ""
 
-#: inc/options.php:5726
+#: inc/options.php:5757
 msgid "Participant links without conversations"
 msgstr ""
 
-#: inc/options.php:5727
+#: inc/options.php:5758
 msgid "Ticket-contact relation rows whose referenced ticket no longer exists."
 msgstr ""
 
-#: inc/options.php:5734
+#: inc/options.php:5765
 msgid "Participant links without contacts"
 msgstr ""
 
-#: inc/options.php:5735
+#: inc/options.php:5766
 msgid "Ticket-contact relation rows whose referenced contact no longer exists."
 msgstr ""
 
-#: inc/options.php:5742
+#: inc/options.php:5773
 msgid "Canned responses without contacts"
 msgstr ""
 
-#: inc/options.php:5743
+#: inc/options.php:5774
 msgid "Private canned responses whose owner contact no longer exists."
 msgstr ""
 
-#: inc/options.php:5751
+#: inc/options.php:5782
 msgid "Properties without contacts"
 msgstr ""
 
-#: inc/options.php:5752
+#: inc/options.php:5783
 msgid "Contact-owned property rows whose referenced contact no longer exists."
 msgstr ""
 
-#: inc/options.php:5760
+#: inc/options.php:5791
 msgid "Tag assignments without tags"
 msgstr ""
 
-#: inc/options.php:5761
+#: inc/options.php:5792
 msgid "Tag assignment rows whose tag definition no longer exists."
 msgstr ""
 
-#: inc/options.php:5768
+#: inc/options.php:5799
 msgid "Conversation tags without conversations"
 msgstr ""
 
-#: inc/options.php:5769
+#: inc/options.php:5800
 msgid "Conversation tag assignments whose referenced ticket no longer exists."
 msgstr ""
 
-#: inc/options.php:5777
+#: inc/options.php:5808
 msgid "Contact tags without contacts"
 msgstr ""
 
-#: inc/options.php:5778
+#: inc/options.php:5809
 msgid "Contact tag assignments whose referenced contact no longer exists."
 msgstr ""
 
-#: inc/options.php:5786
+#: inc/options.php:5817
 msgid "Message tags without messages"
 msgstr ""
 
-#: inc/options.php:5787
+#: inc/options.php:5818
 msgid "Message tag assignments whose referenced message no longer exists."
 msgstr ""
 
-#: inc/options.php:5819
-#: inc/shortcodes.php:4087
+#: inc/options.php:5850
+#: inc/shortcodes.php:4097
 msgid "Support Terms"
 msgstr ""
 
-#: inc/options.php:5820
-#: inc/shortcodes.php:4085
+#: inc/options.php:5851
+#: inc/shortcodes.php:4095
 msgid "Terms of Use"
 msgstr ""
 
-#: inc/options.php:5821
-#: inc/shortcodes.php:4086
+#: inc/options.php:5852
+#: inc/shortcodes.php:4096
 msgid "Privacy Policy"
 msgstr ""
 
-#: inc/options.php:5822
+#: inc/options.php:5853
 msgid "DASH Player"
 msgstr ""
 
-#: inc/options.php:5823
+#: inc/options.php:5854
 msgid "Restream Player"
 msgstr ""
 
-#: inc/options.php:5826
+#: inc/options.php:5857
 msgid "My Fees"
 msgstr ""
 
-#: inc/options.php:5829
-#: inc/options.php:6511
+#: inc/options.php:5860
+#: inc/options.php:6542
 msgid "Contact Login"
 msgstr ""
 
-#: inc/options.php:5848
+#: inc/options.php:5879
 msgid "Terms of Use Template"
 msgstr ""
 
-#: inc/options.php:5852
+#: inc/options.php:5883
 msgid "Privacy Policy Template"
 msgstr ""
 
-#: inc/options.php:5856
+#: inc/options.php:5887
 msgid "Support Terms Template"
 msgstr ""
 
-#: inc/options.php:6455
+#: inc/options.php:6486
 msgid "Contact Confirm"
 msgstr ""
 
-#: inc/options.php:6459
+#: inc/options.php:6490
 msgid "Use {code} for the confirmation code and {url} for the confirmation URL."
 msgstr ""
 
-#: inc/options.php:6462
+#: inc/options.php:6493
 msgid "Remote Confirm"
 msgstr ""
 
-#: inc/options.php:6466
-#: inc/options.php:6473
+#: inc/options.php:6497
+#: inc/options.php:6504
 msgid "Use {code}, {name}, and {url}."
 msgstr ""
 
-#: inc/options.php:6469
+#: inc/options.php:6500
 msgid "Remote Login"
 msgstr ""
 
-#: inc/options.php:6476
+#: inc/options.php:6507
 msgid "Conversation Update"
 msgstr ""
 
-#: inc/options.php:6480
+#: inc/options.php:6511
 msgid "Use {sender}, {department}, {preview}, and {url}."
 msgstr ""
 
-#: inc/options.php:6483
+#: inc/options.php:6514
 msgid "Conversation Add Contact"
 msgstr ""
 
-#: inc/options.php:6487
-#: inc/options.php:6494
-#: inc/options.php:6501
-#: inc/options.php:6515
+#: inc/options.php:6518
+#: inc/options.php:6525
+#: inc/options.php:6532
+#: inc/options.php:6546
 msgid "Use {name}, {contact}, and {url}."
 msgstr ""
 
-#: inc/options.php:6504
+#: inc/options.php:6535
 msgid "Account Creation"
 msgstr ""
 
-#: inc/options.php:6508
+#: inc/options.php:6539
 msgid "Use {name}, {contact}, and account values added by the sender."
 msgstr ""
 
-#: inc/options.php:6544
+#: inc/options.php:6575
 msgid "Subject"
 msgstr ""
 
-#: inc/options.php:6547
-#: inc/options.php:6556
-#: inc/options.php:6560
+#: inc/options.php:6578
+#: inc/options.php:6587
+#: inc/options.php:6591
 msgid "Default:"
 msgstr ""
 
-#: inc/options.php:6549
+#: inc/options.php:6580
 msgid "Body"
 msgstr ""
 
-#: inc/options.php:6552
-#: inc/options.php:8182
+#: inc/options.php:6583
+#: inc/options.php:8213
 msgid "HTML"
 msgstr ""
 
 #. translators: %d: rl deleted.
-#: inc/options.php:6639
+#: inc/options.php:6670
 #, php-format
 msgid "Rate limits cleared. %d counter(s) removed."
 msgstr ""
 
-#: inc/options.php:6671
+#: inc/options.php:6702
 msgid "Invalid terms template selection."
 msgstr ""
 
-#: inc/options.php:6677
+#: inc/options.php:6708
 msgid "Target page was not found or does not match current settings."
 msgstr ""
 
-#: inc/options.php:6679
+#: inc/options.php:6710
 msgid "Target page does not exist."
 msgstr ""
 
-#: inc/options.php:6681
+#: inc/options.php:6712
 msgid "You do not have permission to edit the selected page."
 msgstr ""
 
-#: inc/options.php:6692
+#: inc/options.php:6723
 msgid "Could not overwrite page content with the selected template."
 msgstr ""
 
 #. translators: %s: page title
-#: inc/options.php:6696
+#: inc/options.php:6727
 #, php-format
 msgid "Template applied successfully to page: %s"
 msgstr ""
 
-#: inc/options.php:6788
+#: inc/options.php:6819
 msgid "Postmark test email submitted."
 msgstr ""
 
-#: inc/options.php:6807
+#: inc/options.php:6838
 msgid "Brevo test email submitted."
 msgstr ""
 
 #. translators: %s: admin email.
-#: inc/options.php:6832
+#: inc/options.php:6863
 #, php-format
 msgid "notifyContact test email sent to admin contact %s."
 msgstr ""
 
 #. translators: %s: admin email.
-#: inc/options.php:6835
+#: inc/options.php:6866
 #, php-format
 msgid "No email contact was found for the current admin email: %s"
 msgstr ""
 
-#: inc/options.php:7217
+#: inc/options.php:7248
 msgid "No active rate limit counters."
 msgstr ""
 
-#: inc/options.php:7241
+#: inc/options.php:7272
 msgid "active counter(s). Counters expire automatically after 1 hour."
 msgstr ""
 
-#: inc/options.php:7252
+#: inc/options.php:7283
 msgid "Clear all rate limit counters? Previously rate-limited IPs will be able to submit again immediately."
 msgstr ""
 
-#: inc/options.php:7253
+#: inc/options.php:7284
 msgid "Clear All Rate Limits"
 msgstr ""
 
-#: inc/options.php:7424
+#: inc/options.php:7455
 msgid "Orphaned Data"
 msgstr ""
 
-#: inc/options.php:7426
+#: inc/options.php:7457
 msgid "Read-only integrity counters for local CRM tables. Some categories overlap and no data is modified by this report."
 msgstr ""
 
-#: inc/options.php:7430
+#: inc/options.php:7461
 msgid "Open Ticket Admin"
 msgstr ""
 
-#: inc/options.php:7436
+#: inc/options.php:7467
 msgid "Data issue"
 msgstr ""
 
-#: inc/options.php:7437
+#: inc/options.php:7468
 msgid "Count"
 msgstr ""
 
-#: inc/options.php:7438
-#: inc/shortcodes.php:4053
+#: inc/options.php:7469
+#: inc/shortcodes.php:4063
 msgid "Description"
 msgstr ""
 
-#: inc/options.php:7447
+#: inc/options.php:7478
 msgid "Error"
 msgstr ""
 
-#: inc/options.php:7465
+#: inc/options.php:7496
 msgid "Sum of counters:"
 msgstr ""
 
-#: inc/options.php:7467
+#: inc/options.php:7498
 msgid "(not a unique row count because categories can overlap)"
 msgstr ""
 
-#: inc/options.php:7558
+#: inc/options.php:7589
 msgid "Structured property fields"
 msgstr ""
 
-#: inc/options.php:7559
+#: inc/options.php:7590
 msgid "One property per line: key|type. Types: text, number, boolean, json. Leaving a field empty removes it only when edited. Download access keys are added automatically from the Downloads catalog."
 msgstr ""
 
-#: inc/options.php:7560
+#: inc/options.php:7591
 msgid "Account properties"
 msgstr ""
 
-#: inc/options.php:7562
+#: inc/options.php:7593
 msgid "Account plan properties"
 msgstr ""
 
-#: inc/options.php:7564
+#: inc/options.php:7595
 msgid "Organization plan properties"
 msgstr ""
 
-#: inc/options.php:7743
+#: inc/options.php:7774
 msgid "Rotate the wiki token? Existing shared markdown links that use the current token will stop working."
 msgstr ""
 
-#: inc/options.php:7743
+#: inc/options.php:7774
 msgid "Rotate Token"
 msgstr ""
 
-#: inc/options.php:7746
+#: inc/options.php:7777
 msgid "Markdown Index URL"
 msgstr ""
 
-#: inc/options.php:8028
+#: inc/options.php:8059
 msgid "PostMark API"
 msgstr ""
 
-#: inc/options.php:8030
+#: inc/options.php:8061
 msgid "Brevo API"
 msgstr ""
 
-#: inc/options.php:8032
+#: inc/options.php:8063
 msgid "WordPress wp_mail"
 msgstr ""
 
-#: inc/options.php:8035
+#: inc/options.php:8066
 msgid "Email notifications disabled"
 msgstr ""
 
-#: inc/options.php:8039
+#: inc/options.php:8070
 msgid "Enabled notification system(s):"
 msgstr ""
 
-#: inc/options.php:8041
+#: inc/options.php:8072
 msgid "To improve default WordPress email deliverability, use a"
 msgstr ""
 
-#: inc/options.php:8041
+#: inc/options.php:8072
 msgid "configured with a real email account."
 msgstr ""
 
-#: inc/options.php:8043
+#: inc/options.php:8074
 msgid "In contact subjects and message bodies you can use {name} as contact name, {contact} as contact email, {type} as contact type, and {item} as the notification item."
 msgstr ""
 
-#: inc/options.php:8046
-#: inc/options.php:8054
-#: inc/options.php:8086
+#: inc/options.php:8077
+#: inc/options.php:8085
+#: inc/options.php:8117
 msgid "Configuration"
 msgstr ""
 
-#: inc/options.php:8047
+#: inc/options.php:8078
 msgid "Email Test"
 msgstr ""
 
-#: inc/options.php:8048
+#: inc/options.php:8079
 msgid "PostMark"
 msgstr ""
 
-#: inc/options.php:8049
+#: inc/options.php:8080
 msgid "Brevo"
 msgstr ""
 
-#: inc/options.php:8055
-#: inc/options.php:8087
-msgid "Test"
-msgstr ""
-
-#: inc/options.php:8059
+#: inc/options.php:8090
 msgid "Select PostMark as the active notification mailer from Notifications > Configuration."
 msgstr ""
 
-#: inc/options.php:8081
+#: inc/options.php:8112
 msgid "Send PostMark Test"
 msgstr ""
 
-#: inc/options.php:8091
+#: inc/options.php:8122
 msgid "Select Brevo as the active notification mailer from Notifications > Configuration."
 msgstr ""
 
-#: inc/options.php:8095
+#: inc/options.php:8126
 msgid "Use a Brevo transactional email API key."
 msgstr ""
 
-#: inc/options.php:8099
+#: inc/options.php:8130
 msgid "Sender display name used in Brevo transactional emails."
 msgstr ""
 
-#: inc/options.php:8103
+#: inc/options.php:8134
 msgid "Must be a registered and verified Brevo sender."
 msgstr ""
 
-#: inc/options.php:8117
+#: inc/options.php:8148
 msgid "Send Brevo Test"
 msgstr ""
 
-#: inc/options.php:8125
+#: inc/options.php:8156
 msgid "Admin Contact"
 msgstr ""
 
-#: inc/options.php:8127
+#: inc/options.php:8158
 msgid "This sends through notifyContact to the email contact matching the current admin user email."
 msgstr ""
 
-#: inc/options.php:8137
+#: inc/options.php:8168
 msgid "Send notifyContact Test"
 msgstr ""
 
-#: inc/options.php:8301
+#: inc/options.php:8332
 msgid "View full template on Terms tab"
 msgstr ""
 
-#: inc/options.php:8396
-#: inc/options.php:8443
-#: inc/options.php:8448
+#: inc/options.php:8427
+#: inc/options.php:8474
+#: inc/options.php:8479
 msgid "Copy"
 msgstr ""
 
-#: inc/options.php:8398
+#: inc/options.php:8429
 #: inc/wiki.php:2517
 msgid "Edit Page"
 msgstr ""
 
-#: inc/options.php:8400
+#: inc/options.php:8431
 msgid "Edit Page (not available)"
 msgstr ""
 
-#: inc/options.php:8406
+#: inc/options.php:8437
 msgid "Apply this template to the mapped page? Existing page content will be overwritten."
 msgstr ""
 
-#: inc/options.php:8407
+#: inc/options.php:8438
 msgid "Apply to Page"
 msgstr ""
 
-#: inc/options.php:8409
+#: inc/options.php:8440
 msgid "Apply (page not configured)"
 msgstr ""
 
 #. translators: 1: page id, 2: page title
-#: inc/options.php:8418
+#: inc/options.php:8449
 #, php-format
 msgid "Mapped page: #%1$d %2$s"
 msgstr ""
 
-#: inc/options.php:8425
+#: inc/options.php:8456
 msgid "No page currently mapped for this template. Configure page mapping in the Pages tab first."
 msgstr ""
 
-#: inc/options.php:8442
-#: inc/options.php:8447
+#: inc/options.php:8473
+#: inc/options.php:8478
 #: inc/wiki.php:2601
 msgid "Copied"
 msgstr ""
 
-#: inc/options.php:8504
+#: inc/options.php:8535
 msgid "expired"
 msgstr ""
 
-#: inc/options.php:8668
+#: inc/options.php:8699
 msgid "Private attachment storage is ready."
 msgstr ""
 
-#: inc/options.php:8668
+#: inc/options.php:8699
 msgid "Private attachment storage is unavailable. Configure a writable local directory outside the web root before uploading."
 msgstr ""
 
-#: inc/options.php:8669
+#: inc/options.php:8700
 msgid "Allowed attachment types"
 msgstr ""
 
-#: inc/options.php:8671
+#: inc/options.php:8702
 msgid "Comma-separated file extensions. Only supported, non-executable types are accepted. The same limit applies to recordings."
 msgstr ""
 
-#: inc/options.php:8672
+#: inc/options.php:8703
 msgid "Maximum attachment size"
 msgstr ""
 
-#: inc/options.php:8674
+#: inc/options.php:8705
 msgid "Maximum size in bytes per file. Zero uses the server upload limit; the server limit also applies when a smaller value is configured."
 msgstr ""
 
-#: inc/options.php:8676
+#: inc/options.php:8707
 msgid "Attachment storage inventory"
 msgstr ""
 
-#: inc/options.php:8677
+#: inc/options.php:8708
 msgid "Count legacy ticket files and referenced private attachments, including recordings. Symbolic links and private backup files are not counted."
 msgstr ""
 
-#: inc/options.php:8679
+#: inc/options.php:8710
 msgid "Count attachment files"
 msgstr ""
 
-#: inc/options.php:8690
+#: inc/options.php:8721
 msgid "The count is incomplete because a file or directory could not be read, a referenced file was missing, or the scan limit was reached."
 msgstr ""
 
-#: inc/server.php:528
+#: inc/server.php:530
 msgid "Contact access is not valid."
 msgstr ""
 
-#: inc/server.php:533
+#: inc/server.php:535
 msgid "Contact is suspended."
 msgstr ""
 
-#: inc/server.php:538
-#: inc/server.php:617
+#: inc/server.php:540
+#: inc/server.php:620
 msgid "Organization access is suspended."
 msgstr ""
 
-#: inc/server.php:549
-msgid "Account access denied."
-msgstr ""
-
-#: inc/server.php:557
+#: inc/server.php:559
 msgid "Account token is required."
 msgstr ""
 
-#: inc/server.php:567
+#: inc/server.php:569
 msgid "Accounts database is not configured."
 msgstr ""
 
-#: inc/server.php:574
+#: inc/server.php:576
 msgid "Accounts database connection failed."
 msgstr ""
 
-#: inc/server.php:582
+#: inc/server.php:584
 msgid "Account query failed."
 msgstr ""
 
-#: inc/server.php:594
+#: inc/server.php:596
 #: inc/shortcodes.php:806
 msgid "Account not found."
 msgstr ""
 
-#: inc/server.php:599
+#: inc/server.php:600
+msgid "Account status is unavailable. Retry or contact support."
+msgstr ""
+
+#: inc/server.php:602
 msgid "Account access is suspended."
 msgstr ""
 
-#: inc/server.php:605
+#: inc/server.php:608
 msgid "Account contact is not valid."
 msgstr ""
 
-#: inc/server.php:611
+#: inc/server.php:614
 msgid "Contact access is suspended."
 msgstr ""
 
-#: inc/server.php:902
+#: inc/server.php:919
 msgid "Download Error"
 msgstr ""
 
-#: inc/server.php:917
+#: inc/server.php:934
 msgid "Downloads rate limit exceeded. Please try again later."
 msgstr ""
 
-#: inc/server.php:941
+#: inc/server.php:958
 msgid "Authentication required."
 msgstr ""
 
-#: inc/server.php:1045
+#: inc/server.php:1062
 msgid "Missing download_id."
 msgstr ""
 
-#: inc/server.php:1063
+#: inc/server.php:1080
 msgid "Invalid or expired download token."
 msgstr ""
 
-#: inc/server.php:1082
+#: inc/server.php:1099
 msgid "Authentication required for download access."
 msgstr ""
 
-#: inc/server.php:1092
+#: inc/server.php:1109
 msgid "This download is not available for your plan."
 msgstr ""
 
-#: inc/server.php:1097
+#: inc/server.php:1114
 msgid "Download file not found."
 msgstr ""
 
-#: inc/server.php:2386
+#: inc/server.php:2408
 msgid "Login PIN"
 msgstr ""
 
-#: inc/server.php:2898
+#: inc/server.php:2921
 msgid "Account Reminder"
 msgstr ""
 
-#: inc/server.php:3313
-#: inc/server.php:4091
-#: inc/shortcodes.php:4219
+#: inc/server.php:3338
+#: inc/server.php:4124
+#: inc/shortcodes.php:4229
 msgid "New"
 msgstr ""
 
-#: inc/server.php:3314
-#: inc/server.php:4093
+#: inc/server.php:3339
+#: inc/server.php:4126
 msgid "Answered"
 msgstr ""
 
-#: inc/server.php:3315
-#: inc/server.php:4095
+#: inc/server.php:3340
+#: inc/server.php:4128
 msgid "Closed"
 msgstr ""
 
-#: inc/server.php:3316
-#: inc/server.php:4096
+#: inc/server.php:3341
+#: inc/server.php:4129
 msgid "Public"
 msgstr ""
 
-#: inc/server.php:3317
-#: inc/server.php:4097
+#: inc/server.php:3342
+#: inc/server.php:4130
 msgid "Locked"
 msgstr ""
 
-#: inc/server.php:3318
-#: inc/server.php:4092
-msgid "Pending"
-msgstr ""
-
-#: inc/server.php:3319
-#: inc/server.php:4094
+#: inc/server.php:3344
+#: inc/server.php:4127
 msgid "Pending Answered"
 msgstr ""
 
-#: inc/server.php:3345
+#: inc/server.php:3370
 msgid "#NotFound"
 msgstr ""
 
-#: inc/server.php:3356
+#: inc/server.php:3381
 msgid "Never"
 msgstr ""
 
-#: inc/server.php:3708
+#: inc/server.php:3735
 msgid "Configure a valid Accounts API base URL in plugin settings."
 msgstr ""
 
-#: inc/server.php:3718
+#: inc/server.php:3745
 msgid "Accounts API request failed. Check the configured server URL and TLS settings."
 msgstr ""
 
 #. translators: %d: HTTP status code returned by the Accounts API.
-#: inc/server.php:3723
+#: inc/server.php:3750
 #, php-format
 msgid "Accounts API returned HTTP %d."
 msgstr ""
 
-#: inc/server.php:4070
+#: inc/server.php:3907
+msgid "The account could not be created. No account notification was sent. Please retry or contact support."
+msgstr ""
+
+#: inc/server.php:3955
+msgid "An existing account uses this domain. Ask support to review ownership before linking it."
+msgstr ""
+
+#: inc/server.php:4103
 msgid "Open Conversation"
 msgstr ""
 
-#: inc/server.php:4071
+#: inc/server.php:4104
 msgid "Add Contact"
 msgstr ""
 
-#: inc/server.php:4072
+#: inc/server.php:4105
 msgid "Remove Contact"
 msgstr ""
 
-#: inc/server.php:4073
+#: inc/server.php:4106
 msgid "Contact Name"
 msgstr ""
 
-#: inc/server.php:4075
+#: inc/server.php:4108
 msgid "Contact Type"
 msgstr ""
 
-#: inc/server.php:4076
+#: inc/server.php:4109
 #: inc/shortcodes.php:2185
 msgid "Email"
 msgstr ""
 
-#: inc/server.php:4077
+#: inc/server.php:4110
 msgid "Contact Role"
 msgstr ""
 
-#: inc/server.php:4078
+#: inc/server.php:4111
 msgid "Upload"
 msgstr ""
 
-#: inc/server.php:4079
+#: inc/server.php:4112
 msgid "Insert Recording"
 msgstr ""
 
-#: inc/server.php:4080
+#: inc/server.php:4113
 msgid "Unsupported email provider"
 msgstr ""
 
-#: inc/server.php:4081
+#: inc/server.php:4114
 msgid "Email address contains too many dots."
 msgstr ""
 
-#: inc/server.php:4082
+#: inc/server.php:4115
 msgid "Name contains a restricted word."
 msgstr ""
 
-#: inc/server.php:4085
+#: inc/server.php:4118
 msgid "Send"
 msgstr ""
 
-#: inc/server.php:4086
+#: inc/server.php:4119
 msgid "Send Message"
 msgstr ""
 
-#: inc/server.php:4087
+#: inc/server.php:4120
 msgid "Write your message here"
 msgstr ""
 
-#: inc/server.php:4088
+#: inc/server.php:4121
 msgid "Emoticons"
 msgstr ""
 
-#: inc/server.php:4089
+#: inc/server.php:4122
 msgid "Nevermind"
 msgstr ""
 
-#: inc/server.php:4098
-msgid "Status"
-msgstr ""
-
-#: inc/server.php:4224
+#: inc/server.php:4258
 msgid "My Language"
 msgstr ""
 
-#: inc/server.php:4225
+#: inc/server.php:4259
 msgid "Language you will be using in conversations and target for translations."
 msgstr ""
 
-#: inc/server.php:4303
+#: inc/server.php:4337
 msgid "Unsupported email provider."
 msgstr ""
 
 #. translators: %d: maximum allowed number of dots in email address
-#: inc/server.php:4310
+#: inc/server.php:4344
 #, php-format
 msgid "Email address contains too many dots. Maximum allowed: %d."
 msgstr ""
 
-#: inc/server.php:5125
+#: inc/server.php:4668
+#: inc/server.php:8280
+msgid "The contact could not be saved. Please try again later."
+msgstr ""
+
+#: inc/server.php:5164
 msgid "New support message"
 msgstr ""
 
-#: inc/server.php:5126
+#: inc/server.php:5165
 msgid "A new message was posted:"
 msgstr ""
 
-#: inc/server.php:5334
+#: inc/server.php:5373
 msgid "Other"
 msgstr ""
 
-#: inc/server.php:5340
+#: inc/server.php:5379
 msgid "(direct)"
 msgstr ""
 
-#: inc/server.php:5367
+#: inc/server.php:5406
 msgid "Remote created plugin"
 msgstr ""
 
-#: inc/server.php:5368
+#: inc/server.php:5407
 msgid "Created location"
 msgstr ""
 
-#: inc/server.php:5369
+#: inc/server.php:5408
 msgid "Connected plugins (remote tokens)"
 msgstr ""
 
-#: inc/server.php:5371
+#: inc/server.php:5410
 msgid "Lead form"
 msgstr ""
 
-#: inc/server.php:5372
+#: inc/server.php:5411
 msgid "Lead landing page"
 msgstr ""
 
-#: inc/server.php:5373
+#: inc/server.php:5412
 msgid "UTM source"
 msgstr ""
 
-#: inc/server.php:5376
+#: inc/server.php:5415
 msgid "Visitor device OS"
 msgstr ""
 
-#: inc/server.php:5377
+#: inc/server.php:5416
 msgid "Visitor from"
 msgstr ""
 
-#: inc/server.php:5378
+#: inc/server.php:5417
 msgid "Visitor landing page"
 msgstr ""
 
-#: inc/server.php:5890
+#: inc/server.php:5929
 msgid "No attachment was received."
 msgstr ""
 
-#: inc/server.php:5893
+#: inc/server.php:5932
 msgid "A recording must contain exactly one file."
 msgstr ""
 
-#: inc/server.php:5902
+#: inc/server.php:5941
 msgid "The attachment upload failed."
 msgstr ""
 
-#: inc/server.php:5906
+#: inc/server.php:5945
 msgid "This attachment type is not allowed."
 msgstr ""
 
-#: inc/server.php:5910
+#: inc/server.php:5949
 msgid "The attachment exceeds the configured size limit."
 msgstr ""
 
-#: inc/server.php:5930
+#: inc/server.php:5969
 msgid "The uploaded file could not be moved."
 msgstr ""
 
-#: inc/server.php:6308
+#: inc/server.php:6347
 msgid "Contact fields updated."
 msgstr ""
 
-#: inc/server.php:6874
+#: inc/server.php:6911
 msgid "Ticket access code required."
 msgstr ""
 
-#: inc/server.php:6962
+#: inc/server.php:6999
 msgid "Representative access denied."
 msgstr ""
 
-#: inc/server.php:6968
+#: inc/server.php:7005
 msgid "Choose either an attachment or a recording."
 msgstr ""
 
-#: inc/server.php:6971
+#: inc/server.php:7008
 msgid "Some attachments were not received. Please try again."
 msgstr ""
 
-#: inc/server.php:6974
+#: inc/server.php:7011
 msgid "Invalid recording type."
 msgstr ""
 
-#: inc/server.php:7034
+#: inc/server.php:7065
 msgid "Contact participated with messages in this conversation. Cannot remove."
 msgstr ""
 
-#: inc/server.php:7041
+#: inc/server.php:7072
 msgid "Contact was removed from conversation."
 msgstr ""
 
-#: inc/server.php:7056
+#: inc/server.php:7087
 msgid "Tag already exists."
 msgstr ""
 
-#: inc/server.php:7060
+#: inc/server.php:7091
 msgid "Conversation was tagged."
 msgstr ""
 
-#: inc/server.php:7062
+#: inc/server.php:7093
 msgid "Empty tag."
 msgstr ""
 
-#: inc/server.php:7073
+#: inc/server.php:7104
 msgid "Tag not found."
 msgstr ""
 
-#: inc/server.php:7077
+#: inc/server.php:7108
 msgid "Tag removed."
 msgstr ""
 
-#: inc/server.php:7086
+#: inc/server.php:7117
 msgid "Only admins can edit conversation departments."
 msgstr ""
 
-#: inc/server.php:7099
+#: inc/server.php:7130
 msgid "Selected department is not available for this conversation."
 msgstr ""
 
-#: inc/server.php:7118
+#: inc/server.php:7149
 msgid "Conversation department updated."
 msgstr ""
 
-#: inc/server.php:7143
+#: inc/server.php:7174
 msgid "Invalid email address."
 msgstr ""
 
-#: inc/server.php:7215
+#: inc/server.php:7246
 msgid "Contact was added to conversation."
 msgstr ""
 
-#: inc/server.php:7242
+#: inc/server.php:7273
 msgid "Only admins can edit messages."
 msgstr ""
 
-#: inc/server.php:7247
+#: inc/server.php:7278
 msgid "Message edit is empty."
 msgstr ""
 
-#: inc/server.php:7260
+#: inc/server.php:7291
 msgid "Message was not found."
 msgstr ""
 
-#: inc/server.php:7265
+#: inc/server.php:7296
 msgid "Only own messages can be edited."
 msgstr ""
 
 #. translators: 1: editor name, 2: editor contact id, 3: edit date/time
-#: inc/server.php:7286
+#: inc/server.php:7317
 #, php-format
 msgid "Last edited by %1$s (#%2$d) on %3$s."
 msgstr ""
 
-#: inc/server.php:7301
+#: inc/server.php:7332
 msgid "Message edit could not be saved."
 msgstr ""
 
-#: inc/server.php:7303
+#: inc/server.php:7334
 msgid "Message was edited."
 msgstr ""
 
-#: inc/server.php:7772
+#: inc/server.php:7800
 msgid "Cooldown: Please wait a bit before requesting another confirmation email."
 msgstr ""
 
-#: inc/server.php:7782
+#: inc/server.php:7810
 msgid "Contact is not available. Retry using the link from email notification or try registering with a different email provider!"
 msgstr ""
 
-#: inc/server.php:7783
-#: inc/server.php:7924
+#: inc/server.php:7811
+#: inc/server.php:7953
 msgid "This contact was already confirmed."
 msgstr ""
 
-#: inc/server.php:7799
+#: inc/server.php:7827
 msgid "Confirmation email resent. Please check your Inbox (and Spam/Updates folders)."
 msgstr ""
 
-#: inc/server.php:8023
+#: inc/server.php:8052
 msgid "Google reCAPTCHA is enabled but not fully configured."
 msgstr ""
 
-#: inc/server.php:8027
+#: inc/server.php:8056
 msgid "Google reCAPTCHA token is missing. Please retry with JavaScript enabled."
 msgstr ""
 
-#: inc/server.php:8043
+#: inc/server.php:8072
 msgid "Google reCAPTCHA verification request failed. Please retry."
 msgstr ""
 
-#: inc/server.php:8050
+#: inc/server.php:8079
 msgid "Google reCAPTCHA verification returned an invalid response."
 msgstr ""
 
-#: inc/server.php:8058
+#: inc/server.php:8087
 msgid "Google reCAPTCHA verification failed. Please retry."
 msgstr ""
 
-#: inc/server.php:8062
+#: inc/server.php:8091
 msgid "Google reCAPTCHA action mismatch. Please retry."
 msgstr ""
 
 #. translators: %s: score value returned by Google reCAPTCHA
-#: inc/server.php:8070
+#: inc/server.php:8099
 #, php-format
 msgid "Google reCAPTCHA v3 failed. Score: %s. Privacy shields or script blocking may prevent verification. Please retry with Google scripts allowed for this site."
 msgstr ""
 
-#: inc/server.php:8270
+#: inc/server.php:8299
 msgid "Please check your Inbox for confirmation email with link to proceed further. Check Spam folder if not found. Register with a different email if your current mail server does not receive notification for any reason."
 msgstr ""
 
 #: inc/shortcodes.php:393
 #: inc/shortcodes.php:762
 #: inc/shortcodes.php:2307
-#: inc/shortcodes.php:2432
-#: inc/shortcodes.php:3968
-#: inc/shortcodes.php:4115
-#: inc/shortcodes.php:4186
+#: inc/shortcodes.php:2442
+#: inc/shortcodes.php:3978
+#: inc/shortcodes.php:4125
+#: inc/shortcodes.php:4196
 msgid "Login to Access!"
 msgstr ""
 
@@ -2437,11 +5990,11 @@ msgstr ""
 #: inc/shortcodes.php:762
 #: inc/shortcodes.php:2267
 #: inc/shortcodes.php:2307
-#: inc/shortcodes.php:2432
-#: inc/shortcodes.php:3968
-#: inc/shortcodes.php:4115
-#: inc/shortcodes.php:4186
-#: inc/shortcodes.php:4463
+#: inc/shortcodes.php:2442
+#: inc/shortcodes.php:3978
+#: inc/shortcodes.php:4125
+#: inc/shortcodes.php:4196
+#: inc/shortcodes.php:4473
 msgid "Login"
 msgstr ""
 
@@ -2511,10 +6064,6 @@ msgstr ""
 msgid "Period"
 msgstr ""
 
-#: inc/shortcodes.php:1345
-msgid "Account"
-msgstr ""
-
 #: inc/shortcodes.php:1351
 msgid "Connects"
 msgstr ""
@@ -2549,14 +6098,6 @@ msgstr ""
 
 #: inc/shortcodes.php:1383
 msgid "Playback Duration (s)"
-msgstr ""
-
-#: inc/shortcodes.php:1429
-msgid "Previous"
-msgstr ""
-
-#: inc/shortcodes.php:1442
-msgid "Next"
 msgstr ""
 
 #: inc/shortcodes.php:1449
@@ -2750,137 +6291,128 @@ msgstr ""
 msgid "Database connection failed."
 msgstr ""
 
-#: inc/shortcodes.php:2337
+#: inc/shortcodes.php:2334
 msgid "No organization found for your contact."
 msgstr ""
 
-#: inc/shortcodes.php:2349
+#: inc/shortcodes.php:2346
 msgid "Organization name updated."
 msgstr ""
 
-#: inc/shortcodes.php:2392
-msgid "Organization"
-msgstr ""
-
-#: inc/shortcodes.php:2398
+#: inc/shortcodes.php:2402
 msgid "Organization Name"
 msgstr ""
 
-#: inc/shortcodes.php:2401
+#: inc/shortcodes.php:2405
 msgid "Save"
 msgstr ""
 
-#: inc/shortcodes.php:2407
-#: inc/shortcodes.php:4053
-msgid "Name"
-msgstr ""
-
-#: inc/shortcodes.php:2408
+#: inc/shortcodes.php:2412
 msgid "Edit"
 msgstr ""
 
-#: inc/shortcodes.php:2410
+#: inc/shortcodes.php:2414
 msgid "Plan"
 msgstr ""
 
-#: inc/shortcodes.php:2411
+#: inc/shortcodes.php:2415
 msgid "Plan Properties"
 msgstr ""
 
-#: inc/shortcodes.php:2753
-#: inc/shortcodes.php:3075
-#: inc/shortcodes.php:3265
-#: inc/shortcodes.php:3292
-#: inc/shortcodes.php:3803
+#: inc/shortcodes.php:2763
+#: inc/shortcodes.php:3085
+#: inc/shortcodes.php:3275
+#: inc/shortcodes.php:3302
+#: inc/shortcodes.php:3813
 msgid "Account settings could not be saved. Retry or ask the site administrator to check the account database."
 msgstr ""
 
-#: inc/shortcodes.php:3975
+#: inc/shortcodes.php:3985
 msgid "No downloads are available at this time."
 msgstr ""
 
-#: inc/shortcodes.php:3980
+#: inc/shortcodes.php:3990
 msgid "No support contact was found for your account."
 msgstr ""
 
-#: inc/shortcodes.php:4024
+#: inc/shortcodes.php:4034
 msgid "WP Plugin"
 msgstr ""
 
-#: inc/shortcodes.php:4025
+#: inc/shortcodes.php:4035
 msgid "WP Theme"
 msgstr ""
 
-#: inc/shortcodes.php:4026
+#: inc/shortcodes.php:4036
 msgid "Generic"
 msgstr ""
 
-#: inc/shortcodes.php:4044
+#: inc/shortcodes.php:4054
 msgid "Organization Plan:"
 msgstr ""
 
-#: inc/shortcodes.php:4046
+#: inc/shortcodes.php:4056
 msgid "Public downloads are available. Plan-based items require an organization plan property."
 msgstr ""
 
-#: inc/shortcodes.php:4050
+#: inc/shortcodes.php:4060
 msgid "No downloads are currently available for your organization plan."
 msgstr ""
 
-#: inc/shortcodes.php:4053
+#: inc/shortcodes.php:4063
 msgid "Version"
 msgstr ""
 
-#: inc/shortcodes.php:4053
+#: inc/shortcodes.php:4063
 msgid "Type"
 msgstr ""
 
-#: inc/shortcodes.php:4053
+#: inc/shortcodes.php:4063
 msgid "File Size"
 msgstr ""
 
-#: inc/shortcodes.php:4053
+#: inc/shortcodes.php:4063
 msgid "File Date"
 msgstr ""
 
-#: inc/shortcodes.php:4053
-#: inc/shortcodes.php:4071
+#: inc/shortcodes.php:4063
+#: inc/shortcodes.php:4081
 msgid "Download"
 msgstr ""
 
-#: inc/shortcodes.php:4090
+#: inc/shortcodes.php:4100
 msgid "Disclaimer"
 msgstr ""
 
-#: inc/shortcodes.php:4091
+#: inc/shortcodes.php:4101
 msgid "The site owner assumes full responsibility for using these downloads. Review code carefully and test on a non-production site before deployment."
 msgstr ""
 
-#: inc/shortcodes.php:4161
+#: inc/shortcodes.php:4171
 msgid "Conversation Price"
 msgstr ""
 
-#: inc/shortcodes.php:4166
+#: inc/shortcodes.php:4176
 msgid "Message Price"
 msgstr ""
 
-#: inc/shortcodes.php:4170
+#: inc/shortcodes.php:4180
 msgid "Set Prices"
 msgstr ""
 
-#: inc/shortcodes.php:4174
+#: inc/shortcodes.php:4184
 msgid "Set 0 to use defaults."
 msgstr ""
 
-#: inc/shortcodes.php:4209
+#: inc/shortcodes.php:4219
 msgid "Contact Support"
 msgstr ""
 
-#: inc/shortcodes.php:4424
+#: inc/shortcodes.php:4434
 msgid "Toggle Support Dialog"
 msgstr ""
 
-#: inc/shortcodes.php:4463
+#: inc/shortcodes.php:4473
 msgid "If you already have an account, login first."
 msgstr ""
 
@@ -3117,22 +6649,22 @@ msgstr ""
 msgid "Searching..."
 msgstr ""
 
-#: live-support-tickets.php:473
+#: live-support-tickets.php:491
 msgid "Report"
 msgstr ""
 
-#: live-support-tickets.php:658
+#: live-support-tickets.php:676
 msgid "Contact Creator"
 msgstr ""
 
-#: live-support-tickets.php:812
+#: live-support-tickets.php:830
 msgid "Standard WordPress login is disabled. Please use the frontend support login page."
 msgstr ""
 
-#: live-support-tickets.php:814
+#: live-support-tickets.php:832
 msgid "Password recovery is disabled for regular users. Please use the frontend support login options."
 msgstr ""
 
-#: live-support-tickets.php:859
+#: live-support-tickets.php:877
 msgid "Password recovery is disabled for regular users."
 msgstr ""

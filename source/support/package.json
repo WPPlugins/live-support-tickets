@@ -1,0 +1,52 @@
+{
+  "name": "videowhisper_support",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "@emoji-mart/data": "^1.0.2",
+    "@testing-library/jest-dom": "^5.16.4",
+    "@testing-library/react": "^13.1.1",
+    "@testing-library/user-event": "^13.5.0",
+    "axios": "^0.26.1",
+    "emoji-mart": "^5.1.0",
+    "fomantic-ui-css": "^2.9.4",
+    "linkify-react": "^4.1.0",
+    "linkifyjs": "^4.1.0",
+    "lodash": "^4.17.21",
+    "qs": "^6.10.3",
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "react-dropzone": "^14.2.3",
+    "react-markdown": "^8.0.5",
+    "react-scripts": "5.0.1",
+    "recordrtc": "^5.6.2",
+    "semantic-ui-react": "^2.1.2",
+    "smile2emoji": "^3.20.0",
+    "validator": "^13.7.0",
+    "web-vitals": "^2.1.4"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "test": "react-scripts test",
+    "eject": "react-scripts eject"
+  },
+  "eslintConfig": {
+    "extends": [
+      "react-app",
+      "react-app/jest"
+    ]
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  }
+}

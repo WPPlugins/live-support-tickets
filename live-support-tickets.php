@@ -3,7 +3,7 @@
 Plugin Name: Contact Forms, Live Support, CRM, Video Messages
 Plugin URI: https://consult.videowhisper.com/
 Description: <strong>Contact Forms, Live Support, CRM</strong> provides site support desk & messaging features for backend/frontend, combining ticket management with live chat interface in unified conversation interface. Custom contact forms enable collecting custom data (fields) per per contact or conversation. Supports advanced features like registration forms for registering accounts.<a href='admin.php?page=vw-support&tab=pages'>Setup</a> | <a href='admin.php?page=vw-support-conversations'>Conversations</a> | <a href='https://consult.videowhisper.com/'>Consult VideoWhisper</a>
-Version: 1.12.14
+Version: 1.16.1
 Requires at least: 6.9
 Requires PHP: 8.2
 Author: VideoWhisper.com
@@ -17,7 +17,7 @@ Domain Path: /languages/
 
 defined( 'ABSPATH' ) or exit;
 
-define( 'VWLS_VERSION', '1.12.14' );
+define( 'VWLS_VERSION', '1.16.1' );
 
 require_once plugin_dir_path( __FILE__ ) . '/inc/options.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/shortcodes.php';
@@ -27,6 +27,24 @@ require_once plugin_dir_path( __FILE__ ) . '/inc/lead-forms.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/download-catalog.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/attachments.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/class-vws-property-editor.php';
+require_once plugin_dir_path( __FILE__ ) . '/inc/class-vws-conversation-draft-error.php';
+require_once plugin_dir_path( __FILE__ ) . '/inc/class-vws-conversation-drafts.php';
+require_once plugin_dir_path( __FILE__ ) . '/inc/class-vws-conversation-status.php';
+require_once plugin_dir_path( __FILE__ ) . '/inc/class-vws-organization-contacts.php';
+add_action( 'plugins_loaded', array( 'VWS_Conversation_Drafts', 'boot' ), 31 );
+add_action( 'plugins_loaded', array( 'VWS_Conversation_Status', 'boot' ), 32 );
+require_once plugin_dir_path( __FILE__ ) . '/inc/class-vws-service-notifications.php';
+add_action( 'plugins_loaded', array( 'VWS_Service_Notifications', 'boot' ), 35 );
+register_deactivation_hook( __FILE__, static function () { wp_clear_scheduled_hook( VWS_Service_Notifications::HOOK ); } );
+foreach ( array( 'error', 'store', 'stripe', 'review', 'admin', 'customer', 'agent-api', 'refresh', '' ) as $vws_billing_part ) {
+	require_once plugin_dir_path( __FILE__ ) . '/inc/billing/class-vws-billing' . ( $vws_billing_part ? '-' . $vws_billing_part : '' ) . '.php';
+}
+add_action( 'plugins_loaded', array( 'VWS_Billing', 'boot' ), 30 );
+foreach ( array( 'error', 'policy', 'store', 'customer', 'notifications', 'admin', 'connection', 'portal', '' ) as $vws_lifecycle_part ) {
+	require_once plugin_dir_path( __FILE__ ) . '/inc/lifecycle/class-vws-lifecycle' . ( $vws_lifecycle_part ? '-' . $vws_lifecycle_part : '' ) . '.php';
+}
+add_action( 'plugins_loaded', array( 'VWS_Lifecycle', 'boot' ), 36 );
+register_deactivation_hook( __FILE__, static function () { wp_clear_scheduled_hook( VWS_Lifecycle::HOOK ); } );
 
 use VideoWhisper\LiveSupport;
 

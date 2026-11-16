@@ -1,0 +1,8 @@
+.vws-customer-accounts { margin-block: 1rem; }
+.vws-customer-accounts .vws-accounts-tabs { display: flex; flex-wrap: wrap; }
+.vws-customer-accounts .vws-accounts-panel { min-width: 0; }
+.vws-customer-accounts .vws-billing-scroll { max-width: 100%; overflow-x: auto; }
+.vws-customer-accounts .vws-billing-scroll td { vertical-align: top; }
+@media (max-width: 600px) {
+ .vws-customer-accounts .vws-accounts-tabs .item { flex: 1 1 auto; justify-content: center; padding-inline: .65rem; }
+}

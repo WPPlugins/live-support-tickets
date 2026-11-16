@@ -1,0 +1,5 @@
+VideoWhisper Support application corresponding source
+
+Canonical development project: Node/videowhisper_support (separate from the WordPress plugin). This copy is provided under the plugin GPL-3.0 license for inspection and rebuilding. No host environment or credentials are included.
+
+Install a compatible Node.js/npm toolchain; this application uses Create React App 5. Run npm ci, then GENERATE_SOURCEMAP=false npm run build. The build directory contains the optimized application. Copy build/static into the plugin static directory and update the app script/style asset filenames in the PHP loader when hashes change. Keep third-party license notices. Do not deploy the development server to production. Local build tooling is unnecessary to run the installed plugin.

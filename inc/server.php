@@ -5,6 +5,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
 }
 
+require_once __DIR__ . '/class-vws-service-notifications.php';
+
 trait Server {
 
 	static function pinGenerate($pinLength = 6)
@@ -595,7 +597,8 @@ trait Server {
 			return $result;
 		}
 
-		if ( self::accountIsSuspended( $account ) ) {
+		try { $owner_paused = \VWS_Lifecycle::self_paused( (int) $account['id'], (int) $account['contactId'] ); } catch ( \VWS_Lifecycle_Error $e ) { $result['status'] = 503; $result['error'] = __( 'Account status is unavailable. Retry or contact support.', 'live-support-tickets' ); return $result; }
+		if ( self::accountIsSuspended( $account ) || $owner_paused ) {
 			$result['error'] = __( 'Account access is suspended.', 'live-support-tickets' );
 			return $result;
 		}
@@ -672,6 +675,11 @@ trait Server {
 			$stmt->close();
 		}
 
+		$trial_store = new \VWS_Lifecycle_Store( $accountsDB );
+		if ( $trial_store->config()['enabled'] ) {
+			$effective = $trial_store->organization_plan( $org_id );
+			if ( $effective ) { $result['plan_name'] = sanitize_text_field( $effective['name'] ); $result['properties'] = json_decode( $effective['properties'], true ) ?: array(); }
+		}
 		$accountsDB->close();
 		return $result;
 	}
@@ -681,6 +689,15 @@ trait Server {
 			$options = self::getOptions();
 		}
 
+		if ( ! empty( $options['accounts_host'] ) && ! empty( $options['accounts_db'] ) ) {
+			$trial_store = \VWS_Lifecycle_Store::connect();
+			try {
+				if ( $trial_store->config()['enabled'] ) {
+					$trial_contact = is_object( $contact ) ? $contact : (object) array( 'id' => (int) $contact, 'organizationId' => 0 );
+					return \VWS_Lifecycle::free_limit( $trial_store, $trial_contact );
+				}
+			} finally { $trial_store->close(); }
+		}
 		$default_limit = intval( $options['accountsLimit'] ?? 0 );
 		$contact_id    = 0;
 		$org_id        = 0;
@@ -2019,7 +2036,7 @@ trait Server {
 			$meta['fields'] = $mFields;
 		}
 
-		$meta['forms'] = array( $formName => time() );
+		$meta['forms'] = \VWS_Lifecycle_Connection::requested( $params ) ? array() : array( $formName => time() );
 		$metaS = maybe_serialize( $meta );
 
 		$pin = self::pinGenerate();
@@ -2167,13 +2184,18 @@ trait Server {
 
 			// Run form actions (account creation, etc.)
 			$formOutput = '';
-			$mForms = $meta['forms'] ?? array();
+			$mForms = \VWS_Lifecycle_Connection::requested( $params ) ? array() : ( $meta['forms'] ?? array() );
 			foreach ( $mForms as $formName => $time ) {
 				$formOutput .= self::formActions( $formName, $contact_id, $options, array( 'remote_context' => $remote_context ) );
 			}
 
-			self::log( 'rest_remote_confirm: contact ' . $contact_id . ' confirmed. formActions: ' . $formOutput, 4, $options );
+			self::log( 'rest_remote_confirm: contact #' . intval( $contact_id ) . ' confirmed.', 4, $options );
 		}
+
+		\VWS_Conversation_Status::for_contact( (int) $contact_id );
+
+		// Optional non-streaming connections receive a site-bound read scope, never account credentials.
+		if ( \VWS_Lifecycle_Connection::requested( $params ) ) { return \VWS_Lifecycle_Connection::issue( $contact, $params ); }
 
 		// Fetch accounts for this contact
 		$accounts = self::remoteGetAccounts( $contact_id, $options );
@@ -2545,7 +2567,7 @@ trait Server {
 			),
 		);
 
-		$result = self::formAccount( $contact_id, $form, $options, array( 'remote_context' => $remote_context ) );
+		$result = self::formAccount( $contact_id, $form, $options, array( 'remote_context' => $remote_context, 'structured' => true ) );
 
 		// formAccount returns a string — success starts with "Account created"
 		if ( ! $result || ( is_string( $result ) && strpos( $result, 'Account created' ) === false ) ) {
@@ -2570,7 +2592,8 @@ trait Server {
 		}
 
 		$linked_account = array();
-		if ( $domain_name ) {
+		if ( is_array( $result ) && ! empty( $result['account_id'] ) ) { foreach ( $accounts as $candidate ) { if ( (int) $candidate['id'] === $result['account_id'] ) { $linked_account = $candidate; break; } } }
+		if ( $domain_name && empty( $linked_account ) ) {
 			foreach ( $accounts as $candidate_account ) {
 				if ( strtolower( sanitize_text_field( $candidate_account['name'] ?? '' ) ) === $domain_name ) {
 					$linked_account = $candidate_account;
@@ -2596,7 +2619,7 @@ trait Server {
 				'accounts_limit' => self::contactAccountsLimit( $contact, $options ),
 				'account'        => $linked_account,
 				'settings'       => ! empty( $linked_account['token'] ) ? self::remoteGetSettings( $linked_account['token'], $options ) : array(),
-				'message'        => $result,
+				'message'        => is_array( $result ) ? $result['message'] : $result,
 			), 200 );
 	}
 
@@ -2929,7 +2952,7 @@ trait Server {
 		$mysqli = new \mysqli( $options['accounts_host'], $options['accounts_user'], $options['accounts_pass'], $options['accounts_db'], $options['accounts_port'] );
 		if ( $mysqli->connect_errno ) return array();
 
-		$stmt = $mysqli->prepare( "SELECT a.`id`, a.`name`, a.`token`, a.`planId`, a.`created`, p.`name` AS plan_name, p.`properties` AS plan_properties FROM `accounts` a LEFT JOIN `plans` p ON a.`planId` = p.`id` WHERE a.`contactId` = ? ORDER BY a.`created` DESC, a.`id` DESC" );
+		$stmt = $mysqli->prepare( "SELECT a.`id`, a.`name`, a.`token`, a.`planId`, a.`created`, a.`properties`, a.`meta`, p.`name` AS plan_name, p.`properties` AS plan_properties FROM `accounts` a LEFT JOIN `plans` p ON a.`planId` = p.`id` WHERE a.`contactId` = ? ORDER BY a.`created` DESC, a.`id` DESC" );
 		$cid = intval( $contact_id );
 		$stmt->bind_param( 'i', $cid );
 		$stmt->execute();
@@ -2953,6 +2976,7 @@ trait Server {
 				'token'           => $row['token'],
 				'plan_id'         => intval( $row['planId'] ),
 				'plan_name'       => $row['plan_name'] ?? '',
+				'lifecycle'       => \VWS_Lifecycle::summary( new \VWS_Lifecycle_Store( $mysqli ), ( new \VWS_Lifecycle_Store( $mysqli ) )->account( (int) $row['id'] ) ),
 				'plan_properties' => $plan_props,
 				'created'         => intval( $row['created'] ),
 			);
@@ -3077,6 +3101,7 @@ trait Server {
 		$settings['planURL']    = 'https://webrtchost.com/hosting-plans/';
 		$settings['supportURL'] = 'https://consult.videowhisper.com/';
 
+		$settings['lifecycle'] = \VWS_Lifecycle::summary( new \VWS_Lifecycle_Store( $mysqli ), ( new \VWS_Lifecycle_Store( $mysqli ) )->account( (int) $account['id'] ) );
 		$mysqli->close();
 		return $settings;
 	}
@@ -3689,11 +3714,13 @@ trait Server {
 		$account_id = absint( $account_id );
 		$encoded = wp_json_encode( $properties );
 		if ( ! $account_id || false === $encoded ) return false;
+		$before = \VWS_Service_Notifications::account_snapshot( $accounts_db, $account_id );
 		$statement = $accounts_db->prepare( 'UPDATE accounts SET properties = ? WHERE id = ?' );
 		if ( ! $statement ) return false;
 		$statement->bind_param( 'si', $encoded, $account_id );
 		$updated = $statement->execute();
 		$statement->close();
+		if ( $updated ) { \VWS_Service_Notifications::emit_account( $accounts_db, $account_id, $before ); }
 		return $updated;
 		} catch ( \mysqli_sql_exception $error ) {
 			return false;
@@ -3767,6 +3794,12 @@ trait Server {
 	{
 		if (!$options) $options = self::getOptions();
 		self::log( 'formAccount( ' . $contact_id . ')', 5, $options);
+		if ( ! empty( $options['accounts_host'] ) && ! empty( $options['accounts_db'] ) ) {
+			try {
+				$trial = \VWS_Lifecycle::create_from_form( (int) $contact_id, $form, $options );
+				if ( null !== $trial ) { return ! empty( $context['structured'] ) ? $trial : $trial['message']; }
+			} catch ( \VWS_Lifecycle_Error $e ) { return $e->getMessage(); }
+		}
 
 		$remote_context = array();
 		if ( is_array( $context ) && ! empty( $context['remote_context'] ) && is_array( $context['remote_context'] ) ) {
@@ -3867,13 +3900,18 @@ trait Server {
 				$sqlI = $mysqli->prepare("INSERT INTO `accounts` (`name`, `token`, `properties`, `planId`, `meta`, `contactId`, `organizationId`, `created`) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
 				$created_time = time();
 				$sqlI->bind_param("sssissii", $domain, $token, $properties, $planId, $metaJ, $contact_id, $organizationId, $created_time);
-				$sqlI->execute();
+				try { $inserted = $sqlI->execute() && $sqlI->insert_id; } catch ( \Throwable $e ) { $inserted = false; }
+				if ( ! $inserted ) {
+					$sqlI->close();
+					$mysqli->close();
+					return __( 'The account could not be created. No account notification was sent. Please retry or contact support.', 'live-support-tickets' );
+				}
 
 				//log error if insert failed
-				if ($mysqli->error) self::log( 'formAccount insert failed: ' . $mysqli->error, 1, $options);
-				else self::log( 'formAccount insert success: ' . "$domain, $token, $properties, $planId, $metaJ, $contact_id, $created_time", 4, $options);
+				if ($mysqli->error) self::log( 'formAccount: account insert failed.', 1, $options);
+				else self::log( 'formAccount: account created for contact #' . intval( $contact_id ), 4, $options);
 
-				//always sent notification about new account & token (accountsLimit is checked above)
+				// Notify only after a successful account insert (accountsLimit is checked above).
 				$accountHtml = self::notificationHtmlContent( 'notifyAccountMessage', $options, array( '{item}' => $token ) );
 				self::notifyContact($contact_id, $options['notifyAccountSubject'] . ' ' . $domain , $options['notifyAccountMessage'] . ' ' . $token, $options, true, 0, $accountHtml, 'account' );
 				
@@ -3890,8 +3928,9 @@ trait Server {
 				$sqlU = $wpdb->prepare("UPDATE `$table_contacts` SET `meta` = %s WHERE `id` = %d", $metaS, $contact_id);
 				$wpdb->query($sqlU);
 
-				//call API to reload/update accounts
-				self::updateAccountsAPI($options);
+				// Queue notifications only for services used by this account's plan.
+				\VWS_Service_Notifications::emit_account( $mysqli, (int) $sqlI->insert_id, array( 'keys' => array() ) );
+				if ( \VWS_Service_Notifications::legacy_streaming_create( $mysqli, (int) $sqlI->insert_id ) ) { self::updateAccountsAPI( $options ); }
 
 				if ( ! empty( $remote_context ) ) {
 					self::remoteAccountUsageTouchByToken(
@@ -3910,16 +3949,10 @@ trait Server {
 			}
 			else
 			{
-				//if account exists update contactId field if not set or 0
 				$link_update = false;
-				if (!$account['contactId'])
-				{
-					$sqlU = "UPDATE `accounts` SET `contactId` = '$contact_id' WHERE `id` = " . $account['id'];
-					$mysqli->query( $sqlU );
-					$link_update = true;
-
-					//log error if update failed
-					if ($mysqli->error) self::log( 'formAccount update failed: ' . $mysqli->error, 1, $options);
+				if ( empty( $account['contactId'] ) || (int) $account['contactId'] !== (int) $contact_id ) {
+					$mysqli->close();
+					return __( 'An existing account uses this domain. Ask support to review ownership before linking it.', 'live-support-tickets' );
 				}
 
 				if ( ! empty( $remote_context ) ) {
@@ -4099,6 +4132,7 @@ trait Server {
 		$text['Created'] =  __('Created', 'live-support-tickets');
 		$text['Updated'] =  __('Updated', 'live-support-tickets');
 
+		$text = array_merge( $text, \VWS_Conversation_Drafts::labels() );
 		if ( $ttl_h > 0 ) set_transient( $tr_key, $text, $ttl_h * HOUR_IN_SECONDS );
 		wp_cache_set( 'vws_translations', $text, 'vws' ); // in-memory only for this request
 		return $text;
@@ -4593,7 +4627,12 @@ trait Server {
 							}
 							
 							$contact_id = intval($contact->id);
-							if ($contact->confirmed) $contact_confirmed = true;
+							if ($contact->confirmed) {
+								$contact_confirmed = true;
+								if ( (int) $contact->uid === $uid ) {
+								\VWS_Conversation_Status::for_contact( (int) $contact->id );
+								}
+							}
 						}
 						else //create contact for current logged in user
 						{
@@ -4626,7 +4665,7 @@ trait Server {
 
 								$contact_confirmed = true;
 
-							}else $result['error'] = 'SQL error: ' . $wpdb->last_error . ' / ' . ( $options['devMode'] ? $sqlI : '' );
+							}else $result['error'] = __( 'The contact could not be saved. Please try again later.', 'live-support-tickets' );
 
 						//end create contact
 						}
@@ -5040,7 +5079,7 @@ trait Server {
 				$wpdb->query( $sqlU );
 
 				//log any sql error
-				if ($wpdb->last_error) self::log( 'notifyContact Failed update: ' . $wpdb->last_error . ' SQL: ' . $sqlU , 1, $options);
+				if ($wpdb->last_error) self::log( 'notifyContact: activity database write failed.', 1, $options );
 
 				return;
 				} 
@@ -6031,7 +6070,7 @@ trait Server {
 			$properties = $wpdb->get_results( $sqlP );
 		
 			$properties_array = [];
-			$info['dbError'] = $wpdb->last_error;
+			$info['dbError'] = (bool) $wpdb->last_error;
 			foreach ($properties as $property)
 			{
 				$properties_array[] = [ 'name' => $property->name, 'value' => $property->value, 'type' => $property->type, 'category' => $property->category, 'group' => $property->group, 'status' => $property->status, 'created' => intval($property->created), 'updated' => intval($property->updated) ];
@@ -6335,7 +6374,6 @@ trait Server {
 		//retrieves a list of tickets
 		//ini_set( 'display_errors', 1 );
 
-		//test http://localhost:3000/?contact=8&rep=BBQ8RU&list=1
 
 		$options = self::getOptions();
 
@@ -6424,7 +6462,7 @@ trait Server {
 			if (! array_key_exists('representative', $meta) || !$meta['representative'] )
 			{
 			$debug .= $sqlS . ' / ' . $contact->meta;
-			$result = [ 'error' => true, 'info' => 'Only representatives can access support ticket list.' . ( $options['devMode'] ? " $debug" : '' ) ];
+			$result = [ 'error' => true, 'info' => 'Only representatives can access support ticket list.' ];
 				echo json_encode( $result );
 				die();
 			}
@@ -6640,13 +6678,13 @@ trait Server {
 			} else
 			{
 				$debug .= 'Last DB error: ' . $wpdb->last_error . ' / ' . $sqlS;
-				$result = [  'total' => $total, 'pending' => $pending, 'new'=> $new, 'page' =>$page, 'perPage'=> $perPage, 'tickets' => [], 'representative' => false, 'info' => 'No conversations found.' . $actionInfo . ( $options['devMode'] ? " $debug" : '' ) ];
+				$result = [  'total' => $total, 'pending' => $pending, 'new'=> $new, 'page' =>$page, 'perPage'=> $perPage, 'tickets' => [], 'representative' => false, 'info' => 'No conversations found.' . $actionInfo ];
 			}
 
 	}else
 	{
 		$debug .= '-SQL error: ' . $wpdb->last_error . ' / ' . $sqlS;
-		$result = [ 'error' => true, 'info' => 'Contact not found for provided identifiers.' . ( $options['devMode'] ? " $debug" : '' ) ];
+		$result = [ 'error' => true, 'info' => 'Contact not found for provided identifiers.' ];
 	}
 		echo json_encode( $result );
 		die();
@@ -6810,8 +6848,7 @@ trait Server {
 						$messageHtml = self::notificationHtmlContent( 'notifyTicketMessage', $options, $replace, $url );
 						self::notifyContact($contact_id, $subject, $messageNotify, $options, true, $ticket_id, $messageHtml, 'conversation'); //always notify new contact
 
-						if ($options['devMode']) $info = "Access URL: " . $url;
-						//Dev test: http://localhost:3000?ticket=4&contact=4&code=wRVeNp
+						// Access links are returned only in the authenticated ticket fields.
 
 						self::updateCounters($options);
 
@@ -6825,7 +6862,7 @@ trait Server {
 							$balance = \VWpaidMembership::balance();
 						}
 
-					}else $result = [ 'error' => true, 'info' => 'Error creating new ticket!' . ( $options['devMode'] ? " $debug" : '' ) ];
+					}else $result = [ 'error' => true, 'info' => 'Error creating new ticket!' ];
 
 					//add creator to ticket, if ticket is for owner or creator
 					if ($creator_id && ($type == 2 || $type == 3) )
@@ -6866,7 +6903,7 @@ trait Server {
 					};
 
 
-				}else $result = [ 'error' => true, 'info' => 'Contact not found!' . ( $options['devMode'] ? " $debug" : '' ) ];
+				}else $result = [ 'error' => true, 'info' => 'Contact not found!' ];
 			}
 
 			// A confirmation code alone can open a new ticket but cannot access an existing one.
@@ -6882,7 +6919,7 @@ trait Server {
 
 				if (!$ticket_contact)
 				{
-					$result = [ 'error' => true, 'info' => 'Fail: Incorrect access code!' . ( $options['devMode'] ? " $debug" : '' ) ];
+					$result = [ 'error' => true, 'info' => 'Fail: Incorrect access code!' ];
 					echo json_encode( $result );
 					die();
 				}
@@ -6891,7 +6928,7 @@ trait Server {
 				$contact = $wpdb->get_row( $sqlS );
 				if (!$contact)
 				{
-					$result = [ 'error' => true, 'info' => 'Fail: Missing contact!' . ( $options['devMode'] ? " $debug" : '' ) ];
+					$result = [ 'error' => true, 'info' => 'Fail: Missing contact!' ];
 					echo json_encode( $result );
 					die();
 				}
@@ -6919,7 +6956,7 @@ trait Server {
 				{
 					$debug = "Confirm: $confirm Pin: $pin Contact: $contact_id";
 
-					$result = [ 'error' => true, 'info' => 'Fail: Contact not confirmed!' . $debug ];
+					$result = [ 'error' => true, 'info' => 'Fail: Contact not confirmed!' ];
 					echo json_encode( $result );
 					die();
 				}
@@ -6937,7 +6974,7 @@ trait Server {
 				if (!$contact)
 				{
 					$debug = ' -SQL error: ' . $wpdb->last_error . ' / ' . $sqlS;
-					$result = [ 'error' => true, 'info' => 'Fail: Missing representative contact!' . ( $options['devMode'] ? " $debug" : '' ) ];
+					$result = [ 'error' => true, 'info' => 'Fail: Missing representative contact!' ];
 					echo json_encode( $result );
 					die();
 				}
@@ -6952,7 +6989,7 @@ trait Server {
 				{
 					$debug = 'Last SQL error: ' . $wpdb->last_error . ' / ' . $sqlS;
 
-					$result = [ 'error' => true, 'info' => 'Fail: Missing ticket!' . ( $options['devMode'] ? " $debug" : '' ) ];
+					$result = [ 'error' => true, 'info' => 'Fail: Missing ticket!' ];
 					echo json_encode( $result );
 					die();
 				}
@@ -6979,16 +7016,10 @@ trait Server {
 					}
 				}
 
-				//confirm conversation if contact confirmed and ticket is pending or pending answered
-				if ( !$rep && $contact->confirmed && in_array( $ticket->status, [ 5, 6 ] ) ) //non representative contact confirmed but ticket is pending or pending answered
-				{
-					//update ticket status
-					if ($ticket->status == 5) $wpdb->query($wpdb->prepare( "UPDATE `$table_tickets` SET status='0' WHERE id = %d LIMIT 1", $ticket_id )); //pending to new
-					if ($ticket->status == 6) $wpdb->query($wpdb->prepare( "UPDATE `$table_tickets` SET status='1' WHERE id = %d LIMIT 1", $ticket_id )); //pending answered to answered
-
-					//reload ticket
-					$sqlS = $wpdb->prepare( "SELECT * FROM `$table_tickets` WHERE id=%d  LIMIT 1", $ticket_id );
-					$ticket = $wpdb->get_row( $sqlS );
+				// A verified participant activates every eligible conversation, not only this one.
+				if ( ! $rep && $contact->confirmed ) {
+					\VWS_Conversation_Status::for_contact( (int) $contact->id );
+					$ticket = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_tickets` WHERE id=%d LIMIT 1", $ticket_id ) );
 				}
 
 				$departmentMeta    = self::ticketDepartmentMeta( $ticket, $options );
@@ -7177,7 +7208,7 @@ trait Server {
 							$sqlI = $wpdb->prepare("INSERT INTO `$table_contacts` ( `uid`, `name`, `contact`, `type`, `pin`, `created`, `meta` ) VALUES ( %d, %s, %s, %s, %s, %d, %s )", 0, $contactAddName, $contactAddContact, $contactAddType, $pin, time(), $metaS);
 							$wpdb->query( $sqlI );
 							$contactAdd_id = $wpdb->insert_id;  //$debug .= 'Last SQL error: ' . $wpdb->last_error . ' / ' . $sqlI;
-							if (!$contactAdd_id) self::log('rest_ticket/contact_add Error creating contact: ' . $wpdb->last_error . ' / ' . $sqlI, 1, $options);
+							if (!$contactAdd_id) self::log( 'rest_ticket: contact database write failed.', 1, $options );
 							else
 							{
 								$args = [ 'contact' => $contactAdd_id, 'confirm' => $pin];
@@ -7202,7 +7233,7 @@ trait Server {
 							$sqlI = $wpdb->prepare("INSERT INTO `$table_ticket_contacts` ( `tid`, `cid`, `pin`, `rep`, `status`, `meta` ) VALUES ( %d, %d, %s, %d, %d, %s )", $ticket_id, $contactAdd_id, $pin, $contactAddRep, 1, $metaS);
 							$wpdb->query( $sqlI );
 							$ticket_contact_id = $wpdb->insert_id; //$debug .= 'Last SQL error: ' . $wpdb->last_error . ' / ' . $sqlI;
-							if (!$ticket_contact_id) self::log('rest_ticket/contact_add Error adding contact: ' . $wpdb->last_error . ' / ' . $sqlI, 1, $options);
+							if (!$ticket_contact_id) self::log( 'rest_ticket: membership database write failed.', 1, $options );
 
 							// notify contact
 							$args['ticket'] = $ticket_id;
@@ -7406,9 +7437,9 @@ trait Server {
 						}
 						$debug .= '-SQL error: ' . $wpdb->last_error . ' / ' . $sqlI;
 						$info .= ' Error: Message could not be sent.';
-						if ($options['devMode']) $info .= $debug;
+						// Keep database diagnostics out of browser responses.
 						
-						self::log('rest_ticket' . ' Failed saving message: ' . ( $wpdb->last_error ?? 'DB Error' ) . ' / ' . $sqlI, 1, $options );
+						self::log( 'rest_ticket: message database write failed.', 1, $options );
 
 					}
 					else
@@ -7487,7 +7518,7 @@ trait Server {
 								}
 
 								//set pending answered
-								if ( $ticket->status == 5 && ( $rep || $isRep ) )
+								if ( in_array( (int) $ticket->status, array( 5, 6 ), true ) && ( $rep || $isRep ) )
 								{
 
 									$tMeta['answered'] = time();
@@ -7495,7 +7526,8 @@ trait Server {
 									$tMeta['answeredRep'] = $rep;
 									$tMeta['answeredIsRep'] = $isRep;
 									$metaS = maybe_serialize($tMeta);
-									$sqlU = $wpdb->prepare("UPDATE `$table_tickets` SET status=%d, meta=%s WHERE id=%d", 6, $metaS, $ticket_id);
+									$reply_status = \VWS_Conversation_Status::has_confirmed_participant( (int) $ticket_id ) ? 1 : 6;
+									$sqlU = $wpdb->prepare("UPDATE `$table_tickets` SET status=%d, meta=%s WHERE id=%d", $reply_status, $metaS, $ticket_id);
 
 									//no payment for unconfimed tickets
 	
@@ -7732,20 +7764,16 @@ trait Server {
 				$result['tags'] = self::tagGet($ticket_id, 'conversation');
 
 
-				if ($options['devMode']) 
-				{
-					$result['debug'] = $debug;
-					$result['debugData'] = $debugData;
-				}
+				// Never return raw SQL, metadata or private diagnostics to the app.
 
 				if ($info) $result['info'] = $info;
 
 
 			}//end if ticket
 
-		}else $result = [ 'error' => true, 'info' => 'Error: Ticket access parameters missing!', 'debugData'=> $options['devMode'] ? $debugData : 'disabled' ];
+		}else $result = [ 'error' => true, 'info' => 'Error: Ticket access parameters missing!' ];
 
-		if (!$result) $result = [ 'error' => true, 'info' => $info . ' Error:' . ( $options['devMode'] ? " $debug" : '' ), 'debugData'=> $options['devMode'] ? $debugData : 'disabled'  ];
+		if (!$result) $result = [ 'error' => true, 'info' => $info . ' Error:'  ];
 
 		echo json_encode( $result );
 		die();
@@ -7884,6 +7912,8 @@ trait Server {
 				 //
 				}
 
+				\VWS_Conversation_Status::for_contact( (int) $contact_id );
+
 				$session = ['login' => 1, 'nonce' => wp_create_nonce( 'wp_rest' ) ]; //update nonce
 
 				$result =[ 'confirmed' => true, 'contact' => ['id' => intval($contact->id), 'name' => $contact->name, 'contact' => $contact->contact , 'type' => $contact->type, 'confirmed' => true ], 'info' => 'Contact was confirmed.' . $registerInfo, 'session' => $session ];
@@ -7897,8 +7927,7 @@ trait Server {
 					//if found and ticket status is 5 set to 0
 					if ($ticketContact)
 					{
-						$sqlU = $wpdb->prepare( "UPDATE `$table_tickets` SET status = '0' WHERE id = %d AND status = '5' LIMIT 1", $ticket );
-						$wpdb->query( $sqlU );
+						// Statuses were reconciled for all eligible conversations above.
 
 						$result['ticket'] = $ticket;
 						$result['pin'] = $ticketContact->pin;
@@ -7919,22 +7948,22 @@ trait Server {
 				}
 
 
-				if ($options['devMode'] && isset($sqlU) ) $result['debugSQL'] = 'SQL: ' . ( $sqlU ?? '' ) . ' | ' . $wpdb->last_error;
+				// Confirmation responses must not expose the SQL containing access codes.
 				
 				if ($contact->confirmed) $result[ 'info' ] =  __('This contact was already confirmed.', 'live-support-tickets');
 
 			} 
 			else
 			{
-				$debug = 'SQL error: ' . $wpdb->last_error . ' / ' . $sqlS;
+				$debug = 'Contact confirmation rejected.';
 
 				//check if contact exists
 				$sqlS = $wpdb->prepare( "SELECT * FROM `$table_contacts` WHERE id = %d LIMIT 1", $contact_id );
 				$contactE = $wpdb->get_row( $sqlS );
 
 				//special results if contact exists or not
-				if ($contactE) $result = [ 'confirmed' => false, 'found' => true, 'info' => 'Contact could not be confirmed because confirmation code is incorrect. Review and fill code or try using the link from email notification!' . ( $options['devMode'] ? " $debug" : '' ) ];
-				else $result = [ 'confirmed' => false, 'found' => false, 'info' => 'Contact is not available. Retry using the link from email notification or try registering with a different email provider!' . ( $options['devMode'] ? " $debug" : '' ) ];
+				if ($contactE) $result = [ 'confirmed' => false, 'found' => true, 'info' => 'Contact could not be confirmed because confirmation code is incorrect. Review and fill code or try using the link from email notification!' ];
+				else $result = [ 'confirmed' => false, 'found' => false, 'info' => 'Contact is not available. Retry using the link from email notification or try registering with a different email provider!' ];
 
 				self::log('rest_contact_confirm ' . $debug, 1, $options);
 			}
@@ -8248,7 +8277,7 @@ trait Server {
 			$wpdb->query( $sqlI );
 			$contact_id = $wpdb->insert_id;
 			if ( $contact_id && $lead_token ) self::lead_form_mark_contact( $lead_token, $contact_id );
-			$error = 'SQL error: ' . $wpdb->last_error . ' / ' . $sqlI;
+			$error = __( 'The contact could not be saved. Please try again later.', 'live-support-tickets' );
 			}
 			else
 			{
@@ -8267,9 +8296,8 @@ trait Server {
 				if ($form) $args['form'] = urlencode( $form );
 				if ($department) $args['department'] = urlencode( $department );
 				
-				$result = ['created' => true, 'info' =>  __('Please check your Inbox for confirmation email with link to proceed further. Check Spam folder if not found. Register with a different email if your current mail server does not receive notification for any reason.', 'live-support-tickets') . ( $options['devMode'] ? " $url" : '' ) , 'contact' => intval($contact_id)];
+				$result = ['created' => true, 'info' =>  __('Please check your Inbox for confirmation email with link to proceed further. Check Spam folder if not found. Register with a different email if your current mail server does not receive notification for any reason.', 'live-support-tickets') , 'contact' => intval($contact_id)];
 
-				//Dev test: http://localhost:3000/?contact=4&confirm=AsbOZT&content=1
 
 				if (is_array($fields)) //form update if includes fields
 				{
@@ -8324,7 +8352,7 @@ trait Server {
 				$ticket_id = $wpdb->insert_id;
 
 				if (!$ticket_id) {
-				self::log('rest_contact_new: ' . $wpdb->last_error . ' / ' . $sqlI, 1, $options);
+				self::log( 'rest_contact_new: database write failed.', 1, $options );
 				return;
 				}
 				else
@@ -8341,7 +8369,7 @@ trait Server {
 				$ticket_contact_id = $wpdb->insert_id;
 
 				if (!$ticket_contact_id) {
-					self::log( 'rest_contact_new: ' . $wpdb->last_error . ' / ' . $sqlI, 1, $options);
+					self::log( 'rest_contact_new: database write failed.', 1, $options );
 				}
 				else $args['code'] = $pin;
 				// code only in email (not confirmed, yet)
@@ -8361,7 +8389,7 @@ trait Server {
 
 				self::log('rest_contact_new & new conversation: ' . "contact=$contact_id name=$name department=$department_id ticket=$ticket_id", 4, $options);
 
-			} else self::log('rest_contact_new - no message: ' . "contact=$contact_id name=$name department=$department_id message=" . $message, 4, $options);
+			} else self::log( 'rest_contact_new: no conversation message for contact #' . intval( $contact_id ), 4, $options );
 			
 
 			//notify at end

@@ -48,6 +48,11 @@ class VWS_Property_Editor {
 				$fields[ $key ] = $type;
 			}
 		}
+		if ( in_array( $kind, array( 'plan', 'organization' ), true ) ) {
+			foreach ( array( 'vws_trial_enabled' => 'boolean', 'vws_trial_days' => 'number', 'vws_trial_renew_days' => 'number', 'vws_trial_renew_limit' => 'number', 'vws_inactivity_days' => 'number', 'vws_warning_days' => 'number', 'vws_legacy_inactivity_days' => 'number', 'vws_free_accounts' => 'number', 'vws_domain_required' => 'boolean', 'vws_trial_fallback_plan' => 'number' ) as $key => $type ) {
+				if ( ! isset( $fields[ $key ] ) ) { $fields[ $key ] = $type; }
+			}
+		}
 		if ( 'organization' === $kind && isset( $options['downloadsCatalog'] ) && is_array( $options['downloadsCatalog'] ) ) {
 			foreach ( $options['downloadsCatalog'] as $item ) {
 				$key = is_array( $item ) && isset( $item['access'] ) && is_string( $item['access'] ) ? $item['access'] : '';

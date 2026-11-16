@@ -1,0 +1,64 @@
+/* Panel Layouts */
+.layoutTicket {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 400px;
+}
+
+.layoutList {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 200px;
+}
+
+.layoutFull {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Responsive: smaller screens */
+@media (max-width: 600px) {
+  .layoutTicket {
+    min-height: 300px;
+  }
+
+  /* Allow the list table to scroll horizontally on narrow screens */
+  .layoutList .layContent .ui.table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+  /* Panels/Components */
+
+.layContent {
+  position: relative;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  min-height: 100px;
+  background-color: inherit;
+}
+.conversationPane {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 100px;
+  overflow: hidden;
+}
+.conversationPane .layContent {
+  width: 100%;
+}
+.layInputs {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 2px;
+  min-height: 80px;
+  background-color: inherit;
+}

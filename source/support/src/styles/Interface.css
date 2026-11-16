@@ -1,0 +1,550 @@
+
+
+/* Autosave saving animation — spins the cloud icon briefly */
+@keyframes vwsSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.ui.dropdown.vws-autosave-saving > i.icon {
+  animation: vwsSpin 0.8s linear infinite;
+}
+
+/* Update spinner — right-aligned, only visible after 250ms to avoid flash on fast responses */
+@keyframes vwsSpinnerReveal {
+  from { opacity: 0; }
+  to   { opacity: 0.7; }
+}
+.vws-update-spinner {
+  margin-left: auto !important;
+  opacity: 0;
+  animation: vwsSpinnerReveal 0.15s ease 0.25s forwards;
+}
+
+/* Mode toggle overlay */
+.vwsModeToggle {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 200;
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+.vwsModeToggle:hover,
+.vwsModeToggle:focus-within {
+  opacity: 1;
+}
+
+/* On touch devices show the full toggle bar so tapping is easy */
+@media (hover: none) {
+  .vwsModeToggle {
+    opacity: 0.85;
+  }
+  .vwsModeToggle .ui.buttons .button:not(.active) {
+    max-width: 60px !important;
+    padding-left: 11px !important;
+    padding-right: 11px !important;
+    opacity: 1 !important;
+  }
+}
+
+/* Collapse non-active buttons; reveal all on hover */
+.vwsModeToggle .ui.buttons .button:not(.active) {
+  max-width: 0;
+  overflow: hidden;
+  padding-left: 0;
+  padding-right: 0;
+  opacity: 0;
+  transition: max-width 0.2s, padding 0.2s, opacity 0.2s;
+}
+.vwsModeToggle:hover .ui.buttons .button:not(.active) {
+  max-width: 60px;
+  padding-left: 11px;
+  padding-right: 11px;
+  opacity: 1;
+}
+
+/* Container base — solid background prevents underlying page from showing through */
+#appContainer {
+  position: relative;
+  background-color: #EEEEEE; /* fallback; overridden by inline style from App.jsx */
+  color: #222;
+}
+#appContainer.vwsLight {
+  color: #222;
+}
+#appContainer.vwsDark {
+  color: #DDD;
+  background-color: #1B1C1D;
+}
+
+/* Dark mode — override Semantic UI component colors */
+#appContainer.vwsDark .ui.header,
+#appContainer.vwsDark .ui.header .sub.header,
+#appContainer.vwsDark .ui.form .field > label,
+#appContainer.vwsDark .ui.form .fields.field > label,
+#appContainer.vwsDark .ui.label,
+#appContainer.vwsDark .ui.labels .label,
+#appContainer.vwsDark .ui.list .item,
+#appContainer.vwsDark .ui.list .item .content,
+#appContainer.vwsDark .ui.table,
+#appContainer.vwsDark .ui.table td,
+#appContainer.vwsDark .ui.table th,
+#appContainer.vwsDark .ui.checkbox label,
+#appContainer.vwsDark .ui.form .field > .ui.checkbox > label,
+#appContainer.vwsDark small,
+#appContainer.vwsDark p,
+#appContainer.vwsDark span {
+  color: #DDD;
+}
+
+#appContainer.vwsDark .ui.label,
+#appContainer.vwsDark .ui.labels .label {
+	background-color: #3A3B3C;
+	color: #E8E8E8;
+	border: 1px solid #555;
+}
+
+#appContainer.vwsDark .ui.basic.label {
+	background-color: transparent !important;
+	border-color: #666 !important;
+	color: #DDD !important;
+}
+
+#appContainer.vwsDark .ui.checkbox label::before,
+#appContainer.vwsDark .ui.checkbox + label::before {
+	background: #2D2E2F;
+	border-color: #666;
+}
+
+#appContainer.vwsDark .ui.checkbox input:checked ~ label::before,
+#appContainer.vwsDark .ui.checkbox input:checked + label::before {
+	background: #2185D0;
+	border-color: #2185D0;
+}
+
+#appContainer.vwsDark .ui.table thead th {
+	background-color: #2F3031;
+	color: #E0E0E0;
+}
+
+#appContainer.vwsDark .ui.striped.table > tr:nth-child(2n+1),
+#appContainer.vwsDark .ui.striped.table tbody tr:nth-child(2n+1) {
+	background-color: #2A2B2C !important;
+}
+
+#appContainer.vwsDark .ui.striped.table tbody tr:nth-child(2n) {
+	background-color: #232425 !important;
+}
+
+#appContainer.vwsDark .ui.striped.table tbody tr:hover {
+	background-color: #353637 !important;
+}
+
+#appContainer.vwsDark .ui.segment {
+  background-color: #2D2E2F;
+  color: #DDD;
+  border-color: #444;
+}
+
+#appContainer.vwsDark .ui.form input:not([type]),
+#appContainer.vwsDark .ui.form input[type="text"],
+#appContainer.vwsDark .ui.form input[type="email"],
+#appContainer.vwsDark .ui.form input[type="number"],
+#appContainer.vwsDark .ui.form input[type="password"],
+#appContainer.vwsDark .ui.form input[type="tel"],
+#appContainer.vwsDark .ui.form input[type="url"],
+#appContainer.vwsDark .ui.form select,
+#appContainer.vwsDark .ui.form textarea,
+#appContainer.vwsDark .ui.input > input {
+  background-color: #3A3B3C;
+  color: #DDD;
+  border-color: #555;
+}
+
+#appContainer.vwsDark .ui.form input::placeholder,
+#appContainer.vwsDark .ui.form textarea::placeholder,
+#appContainer.vwsDark .ui.input > input::placeholder {
+  color: #888;
+}
+
+#appContainer.vwsDark .ui.selection.dropdown,
+#appContainer.vwsDark .ui.dropdown .menu {
+  background-color: #3A3B3C;
+  color: #DDD;
+  border-color: #555;
+}
+
+#appContainer.vwsDark .ui.dropdown .menu > .item {
+  color: #DDD;
+}
+
+#appContainer.vwsDark .ui.dropdown .menu > .item:hover,
+#appContainer.vwsDark .ui.dropdown .menu > .active.item {
+  background-color: #555;
+  color: #FFF;
+}
+
+#appContainer.vwsDark .ui.message {
+  background-color: #2D2E2F;
+  color: #DDD;
+  box-shadow: 0 0 0 1px #555 inset, 0 0 0 0 transparent;
+}
+
+#appContainer.vwsDark .ui.message .header {
+  color: #EEE;
+}
+
+/* History  */
+.messageMenu
+{
+}
+
+.messageListContainer
+{
+	position: relative;
+	min-height: 300px;     
+}
+
+.conversationScrollControls {
+	position: absolute;
+	top: 10px;
+	bottom: 10px;
+	right: 8px;
+	z-index: 5;
+}
+
+.conversationScrollControls .ui.button {
+	position: absolute;
+	right: 0;
+	margin: 0;
+	background-color: rgba(255, 255, 255, 0.88) !important;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28) !important;
+}
+
+.conversationScrollControlTop {
+	top: 0;
+}
+
+.conversationScrollControlBottom {
+	bottom: 0;
+}
+
+#appContainer.vwsDark .conversationScrollControls .ui.button {
+	background-color: rgba(45, 46, 47, 0.92) !important;
+}
+
+.conversationNewMessageNotice {
+	position: absolute;
+	bottom: 10px;
+	left: 50%;
+	z-index: 5;
+	transform: translateX(-50%);
+	white-space: nowrap;
+	filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.28));
+}
+  .chatMessageList {
+	position: absolute;
+	width: 100%;
+	display: inline-block;
+	padding: 0;
+	margin: 0;
+  }
+
+  .chatMessageList ul {
+	list-style-type: none;
+  }
+
+ .chatMessageList {
+	  list-style-type: none;
+	}
+  
+	.chatMessageList li {
+	  position: relative;
+	}
+
+.chatMessage {
+	  list-style-type: none;
+	  padding-right: 10px;
+	  font-size: 14px;
+	  color: #777;
+	  font-weight: normal;
+	}
+
+	/* Ensure readable text on small phones */
+	@media (max-width: 600px) {
+	  .chatMessage {
+	    font-size: 15px;
+	  }
+	  .chatMessage label {
+	    margin-left: 36px;
+	    margin-right: 28px;
+	  }
+	}
+  
+	.chatMessage.dark
+	{
+	  color: #FFF;
+	}
+  
+	.chatMessage.notification {
+	  color: #7A7;
+	}
+  
+	.chatMessage.dark.notification
+	{
+	  color: #EFE; 
+	}
+  
+	.chatMessage.automated {
+	  font-style: italic;
+	  color: #7AA;
+	}
+  
+	.chatMessage.user {
+	  text-align: left;
+	}
+  
+	.chatMessage img {
+	  vertical-align: middle;
+	  padding: 2px;  
+	}
+  
+	.chatMessage label {
+	  display: inline-block;
+	  position: relative;
+	  max-width: 85%;
+	  background-color: white;  
+	  border-radius: 5px;
+	  padding: 8px;
+	  margin: 8px;
+	  margin-left: 46px;
+	  margin-right: 40px;
+	}
+  
+	.chatMessage.dark label{
+	  background-color: #111;  
+	}
+  
+	.chatMessage.user > strong {
+	  display: inline-block;
+	  font-size: 11px;
+	  padding: 3px;
+	  font-weight: normal;
+	}
+  
+	.chatMessage.user > i {
+	  font-size: 10px;  
+	  padding: 3px;   
+	}
+  
+	.chatMessage.user.own {
+	  text-align: right;
+	}
+  
+	.chatMessage.long label{
+		max-width: 99%;
+		text-align: justify;
+	}
+
+  
+  /* Bubble tail — anchored to the bubble itself so it stays attached for
+     short and long messages alike (positioned relative to the label). */
+  .chatMessage label::before {
+	content: '';
+	position: absolute;
+	bottom: 6px;
+	left: -10px;
+	border-top:10px solid #FFF;
+	border-left:10px solid transparent;
+  }
+  
+  .chatMessage.dark label::before{
+	border-top:10px solid #111;
+  }
+  
+  .chatMessage.own label::before{
+	left: unset;
+	right: -10px;
+	border-top:10px solid #FFF;
+	border-right:10px solid transparent;
+	border-left: 0;
+  }
+  
+  .chatMessage.dark.own label::before{
+	border-top:10px solid #111;
+  }
+  
+  .chatMessage .avatar {
+	position: absolute;
+	left: 0px;
+	top: 32px;
+  }
+  
+  .chatMessage.own .avatar {
+	position: absolute;
+	left: unset;
+	right: 0px;
+  }
+
+  .chatParagraph{
+	min-height: 10px;
+  }
+
+  .chatMarkdown {
+	overflow-wrap: anywhere;
+  }
+
+  .chatMarkdown a {
+	word-break: break-word;
+  }
+
+  .chatMarkdown p {
+	margin: 0 0 0.45em;
+  }
+
+  .chatMarkdown p:last-child {
+	margin-bottom: 0;
+  }
+
+	.chatMarkdown strong,
+	.chatMarkdown b {
+	font-size: inherit;
+	font-weight: 700;
+	line-height: inherit;
+	}
+
+  .chatMarkdown ul,
+  .chatMarkdown ol {
+	margin: 0.35em 0 0.45em 1.5em;
+	padding: 0;
+  }
+
+  .chatMarkdown ul {
+	list-style: disc outside;
+  }
+
+  .chatMarkdown ul ul {
+	list-style: circle outside;
+  }
+
+  .chatMarkdown ul ul ul {
+	list-style: square outside;
+  }
+
+  .chatMarkdown ol {
+	list-style: decimal outside;
+  }
+
+  .chatMarkdown li {
+	position: static;
+	margin: 0.15em 0;
+	padding-left: 0.15em;
+  }
+
+  .chatMarkdown li::marker {
+	color: #2185d0;
+  }
+
+  #appContainer.vwsDark .chatMarkdown li::marker {
+	color: #6ab0f3;
+  }
+
+  .chatMarkdown blockquote {
+	position: relative;
+	border-left: 3px solid #2185d0;
+	background: rgba(0, 0, 0, 0.035);
+	margin: 0.45em 0;
+	padding: 0.3em 0.6em 0.3em 1.6em;
+	color: #555;
+	font-style: italic;
+	border-radius: 0 4px 4px 0;
+  }
+
+  .chatMarkdown blockquote::before {
+	content: "\201C";
+	position: absolute;
+	left: 0.25em;
+	top: 0.05em;
+	font-size: 1.5em;
+	line-height: 1;
+	color: #2185d0;
+	opacity: 0.55;
+	font-style: normal;
+  }
+
+  #appContainer.vwsDark .chatMarkdown blockquote {
+	border-left-color: #6ab0f3;
+	background: rgba(255, 255, 255, 0.06);
+	color: #c9c9c9;
+  }
+
+  #appContainer.vwsDark .chatMarkdown blockquote::before {
+	color: #6ab0f3;
+  }
+
+  .chatMarkdown pre {
+	max-width: 100%;
+	overflow-x: auto;
+	background: rgba(0, 0, 0, 0.05);
+	padding: 0.5em 0.7em;
+	border-radius: 4px;
+  }
+
+  #appContainer.vwsDark .chatMarkdown pre {
+	background: rgba(255, 255, 255, 0.07);
+  }
+
+  .chatMarkdown code {
+	white-space: pre-wrap;
+  }
+
+  .chatMarkdown hr {
+	border: 0;
+	border-top: 1px solid rgba(0, 0, 0, 0.15);
+	margin: 0.6em 0;
+  }
+
+  #appContainer.vwsDark .chatMarkdown hr {
+	border-top-color: rgba(255, 255, 255, 0.2);
+  }
+
+  /* Link menu popup */
+  .chatMarkdown a.chatLink,
+  a.chatLink {
+	cursor: pointer;
+	color: #2185d0;
+	text-decoration: underline;
+	word-break: break-word;
+  }
+
+  #appContainer.vwsDark a.chatLink {
+	color: #6ab0f3;
+  }
+
+  .ui.popup.chatLinkMenu {
+	padding: 8px;
+	max-width: 280px;
+  }
+
+  .chatLinkMenuContent .chatLinkUrl {
+	font-size: 11px;
+	color: #888;
+	margin-bottom: 6px;
+	word-break: break-all;
+	max-height: 3.2em;
+	overflow: hidden;
+  }
+
+  .ui.inverted.popup.chatLinkMenu .chatLinkUrl {
+	color: #bbb;
+  }
+
+  .vwsWikiExcerpt {
+	color: #666;
+	font-size: 0.9em;
+	margin-top: 0.25em;
+  }
+
+  #appContainer.vwsDark .vwsWikiExcerpt {
+	color: #c9c9c9;
+  }

@@ -1,0 +1,156 @@
+<?php
+/** Site-bound contact-only sessions for optional non-streaming plugin connections. @package LiveSupportTickets */
+defined( 'ABSPATH' ) || exit;
+class VWS_Lifecycle_Connection {
+	public static function requested( array $params ) {
+		return in_array( $params['connection_only'] ?? 0, array( 1, '1' ), true ) && in_array( $params['client_plugin'] ?? '', array( 'picture-gallery', 'video-share-vod', 'paid-membership' ), true );
+	}
+	public static function issue( object $contact, array $params ) {
+		$site = VWS_Lifecycle_Policy::site( $params['client_site_url'] ?? '' );
+		if ( is_wp_error( $site ) ) {
+			return new WP_Error( 'vws_connection_site', $site->get_error_message(), array( 'status' => 400 ) ); }
+		$token   = 'vwc_' . bin2hex( random_bytes( 32 ) );
+		$expires = time() + 30 * DAY_IN_SECONDS;
+		set_transient(
+			'vws_connection_' . hash( 'sha256', $token ),
+			array(
+				'contact_id' => (int) $contact->id,
+				'site'       => $site,
+				'plugin'     => $params['client_plugin'],
+				'expires'    => $expires,
+			),
+			30 * DAY_IN_SECONDS
+		);
+		return new WP_REST_Response(
+			array(
+				'connection_token' => $token,
+				'expires'          => $expires,
+				'scope'            => 'site_connection.read',
+			),
+			200,
+			array( 'Cache-Control' => 'private, no-store' )
+		);
+	}
+	public static function routes() {
+		foreach ( array( 'status', 'verify', 'disconnect' ) as $action ) {
+			register_rest_route(
+				'video-live-support/v1',
+				'/connection/' . $action,
+				array(
+					'methods'             => 'POST',
+					'permission_callback' => array( __CLASS__, 'permission' ),
+					'callback'            => array( __CLASS__, $action ),
+				)
+			); }
+	}
+	public static function permission( WP_REST_Request $request ) {
+		$token   = $request->get_param( 'connection_token' );
+		$session = is_string( $token ) && preg_match( '/\Avwc_[a-f0-9]{64}\z/', $token ) ? get_transient( 'vws_connection_' . hash( 'sha256', $token ) ) : null;
+		if ( ! is_array( $session ) || $session['expires'] < time() || empty( VWliveSupport::getOptions()['remoteConnectEnabled'] ) || $session['site'] !== $request->get_param( 'site' ) || $session['plugin'] !== $request->get_param( 'plugin' ) ) {
+			return new WP_Error( 'vws_connection_auth', __( 'This site connection expired or is invalid. Request a fresh email login code.', 'live-support-tickets' ), array( 'status' => 403 ) ); }
+		try {
+			VWS_Lifecycle::contact( $session['contact_id'] );
+		} catch ( VWS_Lifecycle_Error $e ) {
+			return new WP_Error( 'vws_connection_auth', __( 'This contact connection needs review.', 'live-support-tickets' ), array( 'status' => 403 ) ); }
+		$request->set_param( '_vws_connection', $session );
+		return true;
+	}
+	public static function disconnect( WP_REST_Request $request ) {
+		delete_transient( 'vws_connection_' . hash( 'sha256', $request->get_param( 'connection_token' ) ) );
+		return new WP_REST_Response( array( 'state' => 'disconnected' ), 200, array( 'Cache-Control' => 'private, no-store' ) );
+	}
+	public static function status( WP_REST_Request $request ) {
+		$authorized = self::permission( $request );
+		if ( is_wp_error( $authorized ) ) {
+			return $authorized; }
+		try {
+			$s = VWS_Lifecycle_Store::connect(); try {
+				$session = $request->get_param( '_vws_connection' );
+				$c       = VWS_Lifecycle::contact( $session['contact_id'] );
+				$config  = $s->config();
+				$r       = $config['enabled'] && $c->organizationId ? $s->record( 'organization', (int) $c->organizationId ) : null;
+				$plan    = $c->organizationId ? $s->organization_plan( (int) $c->organizationId ) : null;
+				$current = $c->organizationId ? ( $s->query( 'SELECT organizationPlanId FROM organizations WHERE id=?', 'i', array( (int) $c->organizationId ) )['rows'][0]['organizationPlanId'] ?? 0 ) : 0;
+				$state   = $r && $config['enabled'] ? VWS_Lifecycle_Policy::evaluate( $r, $r['policy'], $s->now(), (int) $current, true ) : array(
+					'state'             => 'legacy',
+					'due_at'            => 0,
+					'remaining_seconds' => null,
+				);
+				if ( 'paused' === $state['state'] ) {
+					$state['state'] = 'trial_ended'; }
+				$links = VWS_Lifecycle::links();
+				unset( $links['renew_url'] );
+				return new WP_REST_Response(
+					array_merge(
+						$state,
+						$links,
+						array(
+							'contract'          => 1,
+							'scope'             => 'site_connection.read',
+							'organization_plan' => $plan['name'] ?? '',
+							'checked_at'        => $s->now(),
+						)
+					),
+					200,
+					array( 'Cache-Control' => 'private, no-store' )
+				);
+			} finally {
+				$s->close(); }
+		} catch ( VWS_Lifecycle_Error $e ) {
+			return new WP_Error( $e->reason, $e->getMessage(), array( 'status' => $e->getCode() ) ); }
+	}
+	public static function verify( WP_REST_Request $request ) {
+		$authorized = self::permission( $request );
+		if ( is_wp_error( $authorized ) ) {
+			return $authorized; }
+		try {
+			$session   = $request->get_param( '_vws_connection' );
+			$token     = $request->get_param( 'connection_token' );
+			$proof_key = $request->get_param( 'proof_key' );
+			if ( ! is_string( $proof_key ) || ! preg_match( '/\A[a-f0-9]{64}\z/', $proof_key ) ) {
+				throw new VWS_Lifecycle_Error( __( 'Update the website connection client and retry domain verification.', 'live-support-tickets' ), 'lifecycle_proof_key', 409 ); }
+			$key = 'vws_connection_proof_' . hash( 'sha256', $session['site'] . $session['plugin'] );
+			if ( get_transient( $key ) ) {
+				throw new VWS_Lifecycle_Error( __( 'Wait a minute before requesting another site verification.', 'live-support-tickets' ), 'lifecycle_rate', 429 ); }
+			set_transient( $key, 1, MINUTE_IN_SECONDS );
+			$challenge = array(
+				'version'    => 1,
+				'nonce'      => bin2hex( random_bytes( 24 ) ),
+				'expires'    => time() + 60,
+				'site'       => $session['site'],
+				'provider'   => untrailingslashit( home_url() ),
+				'plugin'     => $session['plugin'],
+				'account_id' => 0,
+			);
+			$response  = VWS_Lifecycle::proof_request( add_query_arg( 'rest_route', '/videowhisper-connection/v1/proof', $session['site'] ), $challenge );
+			$answer    = is_wp_error( $response ) ? null : json_decode( wp_remote_retrieve_body( $response ), true );
+			if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) || ! is_string( $answer['proof'] ?? null ) || ! hash_equals( hash_hmac( 'sha256', VWS_Lifecycle::proof_text( $challenge ), $proof_key ), $answer['proof'] ) ) {
+				throw new VWS_Lifecycle_Error( __( 'The connected site could not be verified.', 'live-support-tickets' ), 'lifecycle_proof', 409 ); }
+			$authorized = self::permission( $request );
+			if ( is_wp_error( $authorized ) ) {
+				return $authorized; }
+			$s = VWS_Lifecycle_Store::connect(); try {
+				if ( ! $s->config()['prepared'] ) {
+					throw new VWS_Lifecycle_Error( __( 'Ask the CRM administrator to prepare optional connection storage.', 'live-support-tickets' ), 'lifecycle_prepare', 409 ); }
+				$domain = VWS_Lifecycle_Policy::domain( $session['site'] );
+				$s->locks(
+					array( 'contact:' . $session['contact_id'], 'domain:' . $domain ),
+					function () use ( $s, $domain, $session ) {
+						$s->transaction(
+							function () use ( $s, $domain, $session ) {
+								$prior = $s->query( 'SELECT * FROM vws_lifecycle_sites WHERE domain=? AND plugin=? FOR UPDATE', 'ss', array( $domain, $session['plugin'] ) )['rows'][0] ?? null;
+								if ( $prior && (int) $prior['contact_id'] !== $session['contact_id'] ) {
+									throw new VWS_Lifecycle_Error( __( 'This site connection needs an ownership review.', 'live-support-tickets' ), 'lifecycle_owner', 409 ); }
+								if ( ! $prior ) {
+									$s->query( 'INSERT INTO vws_lifecycle_sites (domain,contact_id,plugin,site_url,consented_at,verified_at,meta) VALUES (?,?,?,?,UNIX_TIMESTAMP(),UNIX_TIMESTAMP(),"{}")', 'siss', array( $domain, $session['contact_id'], $session['plugin'], $session['site'] ) ); }
+							}
+						);
+					}
+				);
+			} finally {
+				$s->close(); }
+			return self::status( $request );
+		} catch ( VWS_Lifecycle_Error $e ) {
+			return new WP_Error( $e->reason, $e->getMessage(), array( 'status' => $e->getCode() ) ); }
+	}
+}

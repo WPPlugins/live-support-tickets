@@ -6,6 +6,8 @@ if ( ! defined( 'ABSPATH' ) )
 	exit; // Exit if accessed directly
 }
 
+require_once __DIR__ . '/class-vws-service-notifications.php';
+
 trait Options {
 	// define and edit settings
 
@@ -3091,6 +3093,7 @@ static function adminPlans()
 		$saved = $stmt->execute();
 		$stmt->close();
 		if ( $saved ) {
+			\VWS_Service_Notifications::emit_plan( $mysqli, (int) $mysqli->insert_id, array( 'keys' => array() ) );
 			echo '<p>Plan created.</p>';
 		} else {
 			echo '<div class="notice notice-error"><p>' . esc_html__( 'The changes could not be saved.', 'live-support-tickets' ) . '</p></div>';
@@ -3132,11 +3135,13 @@ static function adminPlans()
 			echo '<div class="notice notice-error"><p>' . esc_html( $json_validation['error'] ) . '</p></div>';
 		} else {
 
+			$vws_before = \VWS_Service_Notifications::plan_snapshot( $mysqli, $id );
 			$stmt = $mysqli->prepare("UPDATE plans SET name = ?, properties = ? WHERE id = ?");
 			$stmt->bind_param("ssi", $name, $properties, $id);
 			$saved = $stmt->execute();
 			$stmt->close();
 			if ( $saved ) {
+				\VWS_Service_Notifications::emit_plan( $mysqli, $id, $vws_before );
 				echo '<p>Plan updated.</p>';
 			} else {
 				echo '<div class="notice notice-error"><p>' . esc_html__( 'The changes could not be saved.', 'live-support-tickets' ) . '</p></div>';
@@ -3150,7 +3155,8 @@ static function adminPlans()
 			die('Security check failed');
 		}
 		$id = intval( $_GET['id'] );
-		$mysqli->query("DELETE FROM plans WHERE id = $id");
+		$vws_before = \VWS_Service_Notifications::plan_snapshot( $mysqli, $id );
+		if ( $mysqli->query("DELETE FROM plans WHERE id = $id") ) { \VWS_Service_Notifications::emit_plan( $mysqli, $id, $vws_before ); }
 		echo '<p>Plan deleted.</p>';
 	}
 
@@ -3352,6 +3358,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'add-account') {
 	$saved = $stmt->execute();
 	$stmt->close();
 	if ( $saved ) {
+		\VWS_Service_Notifications::emit_account( $mysqli, (int) $mysqli->insert_id, array( 'keys' => array() ) );
 		echo '<p>Account created.</p>';
 	} else {
 		echo '<div class="notice notice-error"><p>' . esc_html__( 'The changes could not be saved.', 'live-support-tickets' ) . '</p></div>';
@@ -3367,6 +3374,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'add-account') {
 				return;
 			}
 			echo '<h2>Edit Account</h2>';
+			echo '<p><a class="button" href="' . esc_url( \VWS_Billing_Admin::url( 'live', 'issues', array( 'contact' => intval( $account['contactId'] ) ) ) ) . '">' . esc_html__( 'Review billing and subscriptions', 'live-support-tickets' ) . '</a></p>';
 			echo '<form method="post" action="' . esc_url( wp_nonce_url( admin_url('admin.php?page=vw-support-accounts&action=update-account&id=' . $id . '&s=' . (isset($_GET['s']) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['s'] ?? '' ) ) ) : '')  ), 'update_account') ) . '">';
 			echo '<table class="form-table">';
 			echo '<tr><th><label for="name">Name:</label></th><td><input size="32" type="text" name="name" value="' . esc_attr(stripslashes($account['name'])) . '"></td></tr>';
@@ -3431,6 +3439,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'add-account') {
 			$properties = wp_unslash( $_POST['properties'] );
 			$meta = sanitize_textarea_field( wp_unslash( $_POST['meta'] ?? '' ) );
 
+			$vws_before = \VWS_Service_Notifications::account_snapshot( $mysqli, $id );
 			// Only update contactId if the checkbox was explicitly checked
 			if (isset($_POST['enableContactId']) && $_POST['enableContactId'] == '1') {
 				$contactId = intval($_POST['contactId'] ?? 0);
@@ -3446,6 +3455,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'add-account') {
 			$saved = $stmt->execute();
 			$stmt->close();
 			if ( $saved ) {
+				\VWS_Service_Notifications::emit_account( $mysqli, $id, $vws_before );
 				echo '<p>' . esc_html( $updated_message ) . '</p>';
 			} else {
 				echo '<div class="notice notice-error"><p>' . esc_html__( 'The changes could not be saved.', 'live-support-tickets' ) . '</p></div>';
@@ -3458,6 +3468,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'add-account') {
 			}
 
 			$id = intval($_GET['id']);
+			$vws_before = \VWS_Service_Notifications::account_snapshot( $mysqli, $id );
 			$accRow = $mysqli->query("SELECT `properties`,`meta` FROM accounts WHERE id = $id LIMIT 1")->fetch_assoc();
 			if ($accRow) {
 				$accProps = self::adminDecodeArrayData( $accRow['properties'] ?? '' );
@@ -3472,8 +3483,9 @@ if (isset($_GET['action']) && $_GET['action'] == 'add-account') {
 
 				$stmt = $mysqli->prepare("UPDATE accounts SET properties = ?, meta = ? WHERE id = ?");
 				$stmt->bind_param("ssi", $propsJson, $metaJson, $id);
-				$stmt->execute();
+				$saved = $stmt->execute();
 				$stmt->close();
+				if ( $saved ) { \VWS_Service_Notifications::emit_account( $mysqli, $id, $vws_before ); }
 
 				echo '<p>Account ' . ( $isSuspend ? 'suspended' : 'unsuspended' ) . '.</p>';
 			}
@@ -3485,7 +3497,8 @@ if (isset($_GET['action']) && $_GET['action'] == 'add-account') {
 				die('Security check failed');
 			}
 			$id = intval($_GET['id']);
-			$mysqli->query("DELETE FROM accounts WHERE id = $id");
+			$vws_before = \VWS_Service_Notifications::account_snapshot( $mysqli, $id );
+			if ( $mysqli->query("DELETE FROM accounts WHERE id = $id") ) { \VWS_Service_Notifications::emit_account( $mysqli, $id, $vws_before ); }
 			echo '<p>Account deleted.</p>';
 		}
 
@@ -5250,6 +5263,7 @@ static function adminTicketAdmin()
 		'no_participants' => __( 'No Participants', 'live-support-tickets' ),
 		'no_contacts'     => __( 'No Contacts', 'live-support-tickets' ),
 		'no_messages'     => __( 'No Messages', 'live-support-tickets' ),
+		'confirmed_pending' => __( 'Pending with confirmed contacts', 'live-support-tickets' ),
 	);
 
 	$issue_input = isset( $_POST['issue'] ) ? $_POST['issue'] : ( $_GET['issue'] ?? 'all' );
@@ -5263,7 +5277,13 @@ static function adminTicketAdmin()
 	$per_page = 5;
 	$notice   = '';
 	$error    = '';
-	$attachment_actions = array( 'vws_ticket_migrate_attachments', 'vws_ticket_remove_attachments', 'vws_ticket_cleanup_attachments', 'vws_ticket_delete_selected' );
+	$activation_notice = get_transient( 'vws_ticket_activation_notice_' . get_current_user_id() );
+	if ( is_array( $activation_notice ) && count( $activation_notice ) === 2 ) {
+		delete_transient( 'vws_ticket_activation_notice_' . get_current_user_id() );
+		if ( 'error' === $activation_notice[0] ) $error = $activation_notice[1];
+		else $notice = $activation_notice[1];
+	}
+	$attachment_actions = array( 'vws_ticket_migrate_attachments', 'vws_ticket_remove_attachments', 'vws_ticket_cleanup_attachments', 'vws_ticket_delete_selected', 'vws_ticket_activate_confirmed' );
 	$requested_actions = array_filter( $attachment_actions, static function ( $action ) { return isset( $_POST[ $action ] ); } );
 	if ( count( $requested_actions ) > 1 ) {
 		wp_die( esc_html__( 'Choose one ticket administration action at a time.', 'live-support-tickets' ), '', array( 'response' => 400 ) );
@@ -5387,6 +5407,9 @@ static function adminTicketAdmin()
 
 	$where = '';
 	switch ( $issue ) {
+		case 'confirmed_pending':
+			$where = 'WHERE ' . \VWS_Conversation_Status::pending_where();
+			break;
 		case 'attachments':
 			$attachment_options = self::getOptions();
 			$attachment_inventory = self::attachmentCombinedInventory( $attachment_options['uploadsPath'] ?? '' );
@@ -5453,6 +5476,10 @@ static function adminTicketAdmin()
 		<h1><?php esc_html_e( 'Ticket Admin', 'live-support-tickets' ); ?></h1>
 		<p><?php esc_html_e( 'Raw ticket diagnostics. Deleting a ticket also deletes its messages, participant links, and conversation/message tag assignments.', 'live-support-tickets' ); ?></p>
 
+		<p><a class="button button-secondary" href="<?php echo esc_url( admin_url( 'admin.php?page=vw-support-ticket-admin&issue=confirmed_pending' ) ); ?>"><?php esc_html_e( 'Find pending conversations with confirmed contacts', 'live-support-tickets' ); ?></a></p>
+		<?php if ( 'confirmed_pending' === $issue ) : ?>
+			<p><?php esc_html_e( 'Select conversations to activate. Pending becomes New; Pending Answered becomes Answered. Only a confirmed nonrepresentative participant qualifies. Messages, access codes and notification history are preserved.', 'live-support-tickets' ); ?></p>
+		<?php endif; ?>
 		<?php if ( $notice ) : ?>
 			<div class="notice notice-success is-dismissible"><p><?php echo esc_html( $notice ); ?></p></div>
 		<?php endif; ?>
@@ -5486,10 +5513,14 @@ static function adminTicketAdmin()
 
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=vw-support-ticket-admin' ) ); ?>">
 			<?php wp_nonce_field( 'vws_ticket_admin_delete', 'vws_ticket_admin_nonce' ); ?>
+			<?php wp_nonce_field( 'vws_ticket_activate_confirmed', 'vws_ticket_activate_nonce' ); ?>
 			<input type="hidden" name="issue" value="<?php echo esc_attr( $issue ); ?>">
 			<input type="hidden" name="paged" value="<?php echo esc_attr( $page ); ?>">
 
 			<p>
+				<?php if ( 'confirmed_pending' === $issue ) : ?>
+				<button type="submit" name="action" value="vws_ticket_activate_confirmed" formaction="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="button button-primary"><?php esc_html_e( 'Activate selected confirmed conversations', 'live-support-tickets' ); ?></button>
+				<?php endif; ?>
 				<button type="submit" name="vws_ticket_migrate_attachments" value="1" class="button button-secondary"
 					onclick="return confirm('<?php echo esc_js( __( 'Move supported attachments from the selected tickets into private storage? Existing direct file links will stop working.', 'live-support-tickets' ) ); ?>');">
 					<?php esc_html_e( 'Migrate Selected Attachments', 'live-support-tickets' ); ?>

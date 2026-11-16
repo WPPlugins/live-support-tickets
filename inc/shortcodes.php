@@ -2326,11 +2326,8 @@ $htmlCode .= '<br/></form>';
 		}
 
 		$contactId             = intval( $contact->id );
-		$contactOrganizationId = self::ensureContactOrganization( $contactId, $contact->name, $accountsDB, $wpdb, $table_contacts, $options );
-
-		if ( $contactOrganizationId ) {
-			$accountsDB->query( "UPDATE accounts SET organizationId = $contactOrganizationId WHERE contactId = $contactId AND (organizationId IS NULL OR organizationId = 0)" );
-		}
+		// Reading the Organization tab never creates an organization or changes account links.
+		$contactOrganizationId = intval( $contact->organizationId ?? 0 );
 
 		if ( ! $contactOrganizationId ) {
 			$accountsDB->close();
@@ -2338,8 +2335,8 @@ $htmlCode .= '<br/></form>';
 		}
 
 		$message = '';
-		if ( isset( $_POST['vwSupport_editOrgName_nonce'] ) && wp_verify_nonce( wp_unslash( $_POST['vwSupport_editOrgName_nonce'] ?? '' ), 'vwSupport_editOrgName' ) ) {
-			$newOrgName = sanitize_text_field( wp_unslash( $_POST['organizationName'] ?? '' ) );
+		if ( isset( $_POST['vwSupport_editOrgName_nonce'] ) && is_string( $_POST['vwSupport_editOrgName_nonce'] ) && wp_verify_nonce( wp_unslash( $_POST['vwSupport_editOrgName_nonce'] ?? '' ), 'vwSupport_editOrgName' ) ) {
+			$newOrgName = isset( $_POST['organizationName'] ) && is_string( $_POST['organizationName'] ) ? sanitize_text_field( wp_unslash( $_POST['organizationName'] ) ) : '';
 			if ( $newOrgName ) {
 				$stmt = $accountsDB->prepare( 'UPDATE organizations SET name = ? WHERE id = ?' );
 				if ( $stmt ) {
@@ -2361,6 +2358,13 @@ $htmlCode .= '<br/></form>';
 		$stmt->execute();
 		$org = $stmt->get_result()->fetch_assoc();
 		$stmt->close();
+		try {
+			$trial_store = new \VWS_Lifecycle_Store( $accountsDB );
+			if ( $org && $trial_store->config()['enabled'] ) {
+				$effective = $trial_store->organization_plan( $contactOrganizationId );
+				if ( $effective ) { $org['planName'] = $effective['name']; $org['planProperties'] = $effective['properties']; }
+			}
+		} catch ( \VWS_Lifecycle_Error $e ) { $accountsDB->close(); return '<p>' . esc_html( $e->getMessage() ) . '</p>'; }
 		$accountsDB->close();
 
 		if ( ! $org ) {
@@ -2412,12 +2416,18 @@ $htmlCode .= '<br/></form>';
 			$htmlCode .= '</table>';
 		}
 
+		$htmlCode .= \VWS_Organization_Contacts::render( (int) $contactId );
 		$htmlCode .= '</div>';
 
 		return $htmlCode;
 	}
 
-	static function videowhisper_support_accounts ($atts)
+	/** Account sections execute only the selected owned view. */
+	static function videowhisper_support_accounts( $atts ) {
+		return \VWS_Billing_Customer::accounts( $atts );
+	}
+
+	static function videowhisper_support_accounts_content ($atts)
 	{
 
 		self::enqueueUI(
@@ -3945,7 +3955,7 @@ if (window.dashjs) {
 					return 'No accounts found for your contact, yet.';
 				}
 
-					$htmlCode .= do_shortcode( '[videowhisper_support_organization silent="1"]' );
+
 
 			}
 		} else return 'Accounts db not configured.';
