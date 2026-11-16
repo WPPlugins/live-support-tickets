@@ -5456,18 +5456,17 @@ static function adminTicketAdmin()
 			$offset
 		)
 	);
+	// paginate_links() escapes each final href. Escaping the base here turns ampersands into URL fragments.
 	$pagination_base = str_replace(
 		'999999999',
 		'%#%',
-		esc_url(
-			add_query_arg(
-				array(
-					'page'  => 'vw-support-ticket-admin',
-					'issue' => $issue,
-					'paged' => 999999999,
-				),
-				admin_url( 'admin.php' )
-			)
+		add_query_arg(
+			array(
+				'page'  => 'vw-support-ticket-admin',
+				'issue' => $issue,
+				'paged' => 999999999,
+			),
+			admin_url( 'admin.php' )
 		)
 	);
 
@@ -5564,11 +5563,13 @@ static function adminTicketAdmin()
 						<?php
 						$participants = $wpdb->get_results(
 							$wpdb->prepare(
-								"SELECT tc.*, c.name, c.contact, c.type AS contact_type
-								FROM `$table_ticket_contacts` tc
-								LEFT JOIN `$table_contacts` c ON c.id = tc.cid
+								'SELECT tc.*, c.name, c.contact, c.type AS contact_type, c.confirmed AS contact_confirmed
+								FROM %i tc
+								LEFT JOIN %i c ON c.id = tc.cid
 								WHERE tc.tid = %d
-								ORDER BY tc.rep DESC, tc.id ASC",
+								ORDER BY tc.rep DESC, tc.id ASC',
+								$table_ticket_contacts,
+								$table_contacts,
 								$ticket->id
 							)
 						);
@@ -5615,6 +5616,7 @@ static function adminTicketAdmin()
 												<?php else : ?>
 													<?php echo esc_html( $participant->name ); ?><br>
 													<small><?php echo esc_html( $participant->contact ); ?></small>
+													<br><small><?php echo (int) $participant->contact_confirmed > 0 ? esc_html__( 'Confirmed', 'live-support-tickets' ) : esc_html__( 'Unconfirmed', 'live-support-tickets' ); ?></small>
 												<?php endif; ?>
 												<br><small><?php echo $participant->rep ? esc_html__( 'Representative', 'live-support-tickets' ) : esc_html__( 'Participant', 'live-support-tickets' ); ?>; link #<?php echo esc_html( $participant->id ); ?></small>
 											</li>

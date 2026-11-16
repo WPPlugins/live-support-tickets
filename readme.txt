@@ -11,7 +11,7 @@ License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.1
-Stable tag: 1.16.1
+Stable tag: 1.16.2
 
 Streamline support with integrated CRM, live chat, and custom contact forms for enhanced user interaction.
 
@@ -178,6 +178,11 @@ Domain proof uses public HTTPS with pinned public DNS, no redirects/proxies, and
 The current template includes the new trial UI and emails. No bundled CRM locales are provided. Existing customer data/history is retained; expired one-use access codes are cleaned in bounded batches. No automatic subscription cancellation, paid-plan suspension or cPanel change is performed.
 
 == Changelog ==
+
+= 1.16.2 =
+* Fix Ticket Admin pagination so page numbers and the selected issue filter remain in the URL query.
+* Show contact confirmation beside each participant; confirmed representatives alone do not qualify a pending conversation for activation.
+
 
 = 1.16.1 =
 * Publishes opt-in account lifecycle, billing review, structured plan properties and private conversation drafts. Installation and storage preparation leave restrictions and billing mutations disabled.
