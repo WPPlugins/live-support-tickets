@@ -11,7 +11,7 @@ License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.1
-Stable tag: 1.16.2
+Stable tag: 1.17.0
 
 Streamline support with integrated CRM, live chat, and custom contact forms for enhanced user interaction.
 
@@ -124,7 +124,7 @@ Payment issues separate invoices, payments, subscriptions, buyer links and accou
 
 = What appears in the My Accounts Billing tab? =
 
-The accounts shortcode provides Accounts and Organization sections, and shows Billing only when the customer-facing connection is configured and enabled. Administrators choose the single customer-facing Live, Sandbox or Test environment under Billing & Delivery > Customer billing. Browser parameters cannot select another contact, email, customer ID or environment. A single confirmed email contact must be linked to the signed-in WordPress user. Exact Stripe email matches are reviewed without granting CRM access; an existing administrator-confirmed buyer link can resolve a case-only email difference. Ambiguous or conflicting identities require support review.
+The accounts shortcode provides Accounts, Organization and Installs sections, and shows Billing only when the customer-facing connection is configured and enabled. Administrators choose the single customer-facing Live, Sandbox or Test environment under Billing & Delivery > Customer billing. Browser parameters cannot select another contact, email, customer ID or environment. A single confirmed email contact must be linked to the signed-in WordPress user. Exact Stripe email matches are reviewed without granting CRM access; an existing administrator-confirmed buyer link can resolve a case-only email difference. Ambiguous or conflicting identities require support review.
 
 Customer summaries include subscription status, latest invoice/paid and period dates, cancellation scheduling and recent charged/failed/pending/refunded/disputed payments. Reads are bounded, use a five-minute private cache and create no CRM access changes. Account and Organization tabs execute their selected section independently; viewing Organization no longer creates an organization or migrates account links automatically. Existing explicit owned organization-name edits remain available.
 
@@ -177,7 +177,22 @@ Domain proof uses public HTTPS with pinned public DNS, no redirects/proxies, and
 
 The current template includes the new trial UI and emails. No bundled CRM locales are provided. Existing customer data/history is retained; expired one-use access codes are cleaned in bounded batches. No automatic subscription cancellation, paid-plan suspension or cPanel change is performed.
 
+= Managed Pro installs =
+
+My Accounts combines account status, upgrade/details, renewal and connection actions in one searchable list with ten accounts per page and linked domains. Installs shows reported organization Pro usage by account/contact, with owner-only account and per-plugin preferences. Disabling Pro releases its slot without cancelling hosting, billing or streaming accounts. Another contact in the organization gains no mutation rights over your accounts.
+
+Managed Pro connections are independently disabled by default. Administrators explicitly prepare transactional storage and review existing domains and organization allowances before enabling connections. Positive numeric download Access properties specify the number of accounts allowed to use that private plugin; legacy boolean true is one account. A confirmed contact, owned account token and fresh verified public HTTPS callback bind an unlinked account to its domain. The common www prefix is normalized, while other subdomains remain distinct. One account manages one WordPress installation; transferring an existing connection needs review.
+
+After native administrator consent in VideoWhisper Updater, the website sends its domain/site URL, contact/account proof and installed VideoWhisper Pro slugs, versions and active state. Daily status refreshes are separate from automatic package updates. Runtime decisions use a signed finite local cache with at most a 72-hour lease, shortened to a known enabled trial/inactivity deadline and no request per operation. Explicit local disconnection or received credential denial closes access immediately; a remote preference may take effect on an offline site only when its existing lease expires. Old updater clients are not offered dependency-enforcing Pro packages until their website is verified. This service never enables trial restrictions, billing mutations or new plan grants.
+
 == Changelog ==
+
+= 1.17.0 =
+* Consolidate My Accounts actions, domain links, search and ten-item pagination; add membership-scoped Installs with owner preferences and organization account quotas.
+* Add opt-in verified domain-bound Pro website status, daily signed allowances, transactional slot allocation and updater-first package readiness. Preparation leaves new restrictions and billing changes disabled.
+* Preserve existing detail workflows, pending renewal receipts, contact read rights, customer data and independently reviewed permissions.
+* Expose the configured Media and Short Drama numeric access limits to authorized plan readers while keeping private properties excluded.
+
 
 = 1.16.2 =
 * Fix Ticket Admin pagination so page numbers and the selected issue filter remain in the URL query.

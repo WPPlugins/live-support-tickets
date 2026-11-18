@@ -3,6 +3,19 @@
 .vws-customer-accounts .vws-accounts-panel { min-width: 0; }
 .vws-customer-accounts .vws-billing-scroll { max-width: 100%; overflow-x: auto; }
 .vws-customer-accounts .vws-billing-scroll td { vertical-align: top; }
+.vws-customer-accounts .vws-account-search { display: grid; gap: .4rem; margin-block: 1rem 1.5rem; }
+.vws-customer-accounts .vws-account-search > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+.vws-customer-accounts .vws-account-search input { flex: 1; min-width: 12rem; max-width: 32rem; }
+.vws-customer-accounts .vws-account-card { border: 1px solid #d9dfe6; border-radius: .6rem; padding: 1.25rem; margin-block: 1rem; box-shadow: 0 2px 5px #00000008; }
+.vws-customer-accounts .vws-account-card header { display: flex; align-items: start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.vws-customer-accounts .vws-account-card h3 { margin-block: 0 .4rem; overflow-wrap: anywhere; }
+.vws-customer-accounts .vws-account-domain { display: inline-block; overflow-wrap: anywhere; margin-block-end: .5rem; }
+.vws-customer-accounts .vws-account-actions { display: flex; flex-wrap: wrap; align-items: start; gap: .5rem; margin-block: .75rem; }
+.vws-customer-accounts .vws-account-actions .ui.button { margin: 0; }
+.vws-customer-accounts .vws-account-actions form { margin: 0; }
+.vws-customer-accounts .vws-account-details { margin-block-start: 1rem; padding-block-start: .75rem; border-block-start: 1px solid #e7ebef; }
+.vws-customer-accounts .vws-account-details input { display: block; width: 100%; max-width: 36rem; }
+.vws-customer-accounts .vws-account-pagination { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1rem; }
 @media (max-width: 600px) {
  .vws-customer-accounts .vws-accounts-tabs .item { flex: 1 1 auto; justify-content: center; padding-inline: .65rem; }
 }

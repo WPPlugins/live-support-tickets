@@ -976,6 +976,7 @@ trait Server {
 		$plan_info  = self::downloadPlanInfo( $contact, $options );
 		$downloads  = self::downloadsCatalog( $options );
 		$available  = array();
+		$managed_allowances = \VWS_Pro_Installs::download_allowances( $request, $contact );
 
 		foreach ( $downloads as $key => $item ) {
 			if ( ! is_array( $item ) ) {
@@ -985,6 +986,10 @@ trait Server {
 			if ( self::downloadIsDisabled( $item ) ) {
 				continue;
 			}
+			$minimum_updater = \VWS_Pro_Installs::minimum_updater( $item );
+			$client_updater = $request->get_param( 'updater_version' );
+			if ( $minimum_updater && ( ! is_string( $client_updater ) || ! preg_match( '/\A[0-9]+\.[0-9]+\.[0-9]+\z/', $client_updater ) || version_compare( $client_updater, $minimum_updater, '<' ) ) ) { continue; }
+			if ( $minimum_updater && empty( $managed_allowances[ $item['slug'] ?? '' ] ) ) { continue; }
 
 			$item_id = sanitize_text_field( (string) ( $item['id'] ?? $key ) );
 			if ( ! $item_id ) {
@@ -1014,6 +1019,7 @@ trait Server {
 				'upload_time'  => intval( $item['upload_time'] ?? 0 ),
 				'updated_time' => intval( $item['updated_time'] ?? 0 ),
 				'download_url' => self::downloadEndpointUrl( $item_id, $token ),
+				'requires_updater' => $minimum_updater,
 			);
 		}
 

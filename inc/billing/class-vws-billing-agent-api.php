@@ -122,7 +122,7 @@ class VWS_Billing_Agent_API {
 				$properties = json_decode( $r['properties'], true );
 				$properties = is_array( $properties ) ? $properties : array();
 				$limits     = array();
-				foreach ( array( 'connections', 'totalBitrate', 'accounts', 'site-manager-users', 'site-manager-rate-x', 'site-manager-pro', 'videowhisper-media-pro' ) as $key ) {
+				foreach ( array( 'connections', 'totalBitrate', 'accounts', 'site-manager-users', 'site-manager-rate-x', 'site-manager-pro', 'videowhisper-media-pro', 'media-pro', 'short-drama-pro' ) as $key ) {
 					if ( isset( $properties[ $key ] ) && ( is_numeric( $properties[ $key ] ) || is_bool( $properties[ $key ] ) ) ) {
 						$limits[ $key ] = $properties[ $key ];
 					}

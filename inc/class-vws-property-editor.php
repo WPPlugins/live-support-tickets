@@ -86,7 +86,7 @@ class VWS_Property_Editor {
 		$config = array(
 			'fields'       => $fields,
 			'downloadKeys' => $download_keys,
-			'downloadHelp' => __( 'A value greater than zero grants access to the matching download.', 'live-support-tickets' ),
+			'downloadHelp' => __( 'A positive value grants download access. For managed Pro plugins, this is also the number of accounts in the organization allowed to run that plugin. Zero denies access.', 'live-support-tickets' ),
 			'typeHelp'     => array(
 				'text'    => __( 'Text', 'live-support-tickets' ),
 				'number'  => __( 'Number', 'live-support-tickets' ),

@@ -6,13 +6,13 @@ class VWS_Lifecycle_Customer {
 		if ( ! is_user_logged_in() && VWS_Lifecycle_Portal::session() ) {
 			return VWS_Lifecycle_Portal::contact(); }
 		if ( ! is_user_logged_in() ) {
-			throw new VWS_Lifecycle_Error( __( 'Sign in to manage your trials.', 'live-support-tickets' ), 'lifecycle_owner', 403 ); }
+			throw new VWS_Lifecycle_Error( __( 'Sign in to manage your accounts.', 'live-support-tickets' ), 'lifecycle_owner', 403 ); }
 		global $wpdb;
 		$rows = $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE uid=%d AND confirmed>0 LIMIT 2', $wpdb->prefix . 'vws_contacts', get_current_user_id() ) );
 		if ( 1 !== count( $rows ) && VWS_Lifecycle_Portal::session() ) {
 			return VWS_Lifecycle_Portal::contact(); }
 		if ( 1 !== count( $rows ) ) {
-			throw new VWS_Lifecycle_Error( __( 'Link one confirmed CRM contact to your WordPress user before managing trials.', 'live-support-tickets' ), 'lifecycle_owner', 403 ); }
+			throw new VWS_Lifecycle_Error( __( 'Link one confirmed CRM contact to your WordPress user before managing accounts.', 'live-support-tickets' ), 'lifecycle_owner', 403 ); }
 		return VWS_Lifecycle::contact( (int) $rows[0] );
 	}
 	public static function form_settings() {
@@ -39,6 +39,32 @@ class VWS_Lifecycle_Customer {
 	}
 	private static function form_open( int $id, string $operation ) {
 		return '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="vws_lifecycle_customer"><input type="hidden" name="operation" value="' . esc_attr( $operation ) . '"><input type="hidden" name="account_id" value="' . $id . '"><input type="hidden" name="request_id" value="' . esc_attr( wp_generate_uuid4() ) . '">' . wp_nonce_field( 'vws_lifecycle_customer_' . $id, '_wpnonce', true, false ) . ( VWS_Lifecycle_Portal::session() ? '<input type="hidden" name="portal_csrf" value="' . esc_attr( VWS_Lifecycle_Portal::csrf( $id ) ) . '">' : '' );
+	}
+	/** One account list owns its lifecycle status and actions. */
+	public static function account_overview( VWS_Lifecycle_Store $s, object $owner ) {
+		if ( ! $s->config()['prepared'] ) { return ''; }
+		$html = '';
+		if ( $s->config()['enabled'] ) {
+			$config = $s->config(); $limit = VWS_Lifecycle::free_limit( $s, $owner ); $used = $s->free_count( (int) $owner->id, (int) ( $config['settings']['free_plan'] ?? 0 ) );
+			/* translators: 1: used free projects, 2: allowed free projects. */
+			$html .= '<p>' . esc_html( sprintf( _n( 'You are using %1$d of %2$d active free project slot.', 'You are using %1$d of %2$d active free project slots.', $limit, 'live-support-tickets' ), $used, $limit ) ) . '</p>';
+		}
+		foreach ( $s->query( 'SELECT request_key,object_id FROM vws_lifecycle_operations WHERE contact_id=? AND operation="renew" AND state="committed" ORDER BY created DESC LIMIT 10', 'i', array( (int) $owner->id ) )['rows'] as $pending ) {
+			$html .= self::form_open( (int) $pending['object_id'], 'complete' ) . '<input type="hidden" name="receipt_key" value="' . esc_attr( $pending['request_key'] ) . '"><p>' . esc_html__( 'A renewal was recorded but its support conversation still needs completion. This action does not extend the trial again.', 'live-support-tickets' ) . '</p><button class="ui button" type="submit">' . esc_html__( 'Complete renewal conversation', 'live-support-tickets' ) . '</button></form>';
+		}
+		return $html;
+	}
+	/** Account controls are shared without a second listing. */
+	public static function account_actions( VWS_Lifecycle_Store $s, array $a, array $v ) {
+		$html = '<p class="vws-account-state">' . esc_html( self::state_label( $v['state'] ) );
+		if ( $v['due_at'] ) {
+			/* translators: %s: localized account deadline. */
+			$html .= ' · ' . esc_html( sprintf( __( 'Next deadline: %s', 'live-support-tickets' ), wp_date( get_option( 'date_format' ), $v['due_at'] ) ) );
+		}
+		$html .= '</p><div class="vws-account-actions"><a class="ui button small primary" href="' . esc_url( $v['upgrade_url'] ) . '">' . esc_html__( 'Upgrade', 'live-support-tickets' ) . '</a><a class="ui button small" href="' . esc_url( $v['renew_url'] ) . '">' . esc_html( $v['renewable'] ? __( 'Renew trial', 'live-support-tickets' ) : __( 'Details / contact support', 'live-support-tickets' ) ) . '</a>';
+		if ( $s->config()['enabled'] && in_array( $v['state'], array( 'active', 'warning', 'verification_required', 'legacy', 'plan_changed' ), true ) ) { $html .= self::form_open( (int) $a['id'], 'pause' ) . '<button class="ui button small" type="submit">' . esc_html__( 'Pause this project', 'live-support-tickets' ) . '</button></form>'; }
+		if ( $s->config()['prepared'] && $s->self_paused( (int) $a['id'], (int) $a['contactId'] ) ) { $html .= self::form_open( (int) $a['id'], 'resume' ) . '<button class="ui button small" type="submit">' . esc_html__( 'Resume trial', 'live-support-tickets' ) . '</button></form>'; }
+		return $html . '</div>';
 	}
 	public static function render() {
 		try {

@@ -521,12 +521,13 @@ class VWS_Billing_Customer {
 		$tabs = array(
 			'accounts'     => __( 'Accounts', 'live-support-tickets' ),
 			'organization' => __( 'Organization', 'live-support-tickets' ),
+			'installs'     => __( 'Installs', 'live-support-tickets' ),
 		);
 		if ( self::active() ) {
 			$tabs['billing'] = __( 'Billing', 'live-support-tickets' ); }
 		if ( ! isset( $tabs[ $tab ] ) ) {
 			$tab = 'accounts'; }
-		$base = remove_query_arg( array( 'vws_account_tab', 'statistics', 'nonce', 'schedule', 'watch', 'edit', 'streams', 'restream', 'test', 'editAccount', 'editOrg', 'orgNonce', 'accounts_page' ) );
+		$base = remove_query_arg( array( 'vws_account_tab', 'statistics', 'nonce', 'schedule', 'watch', 'edit', 'streams', 'restream', 'test', 'editAccount', 'editOrg', 'orgNonce', 'accounts_page', 'account_search', 'restreams', 'testStream', 'configureApps', 'status', 'resetPin', 'vws_trial_account', 'trial_page', 'pro_saved' ) );
 		$html = '<div class="vws-customer-accounts"><nav class="ui top attached tabular menu vws-accounts-tabs" aria-label="' . esc_attr__( 'Account sections', 'live-support-tickets' ) . '">';
 		foreach ( $tabs as $key => $label ) {
 			$html .= '<a class="item' . ( $key === $tab ? ' active' : '' ) . '" ' . ( $key === $tab ? 'aria-current="page" ' : '' ) . 'href="' . esc_url( add_query_arg( 'vws_account_tab', $key, $base ) ) . '">' . esc_html( $label ) . '</a>'; }
@@ -534,9 +535,9 @@ class VWS_Billing_Customer {
 		if ( 'billing' === $tab ) {
 			$html .= self::render(); } elseif ( 'organization' === $tab ) {
 			$html .= VWS_Lifecycle_Customer::organization();
-			$html .= VWliveSupport::videowhisper_support_organization( array() ); } else {
-				$html .= VWS_Lifecycle_Customer::render();
-				if ( empty( $_GET['vws_trial_account'] ) ) { $html .= VWliveSupport::videowhisper_support_accounts_content( $atts ); } }
+			$html .= VWliveSupport::videowhisper_support_organization( array() ); } elseif ( 'installs' === $tab ) {
+			$html .= VWS_Accounts_Portal::installs(); } else {
+			$html .= VWS_Accounts_Portal::accounts( $atts ); }
 			return $html . '</section></div>';
 	}
 }
