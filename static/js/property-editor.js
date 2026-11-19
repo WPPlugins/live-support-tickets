@@ -50,7 +50,7 @@
 		return entries;
 	}
 
-	document.querySelectorAll('.vws-property-editor').forEach(function (root) {
+	document.querySelectorAll('.vws-property-editor').forEach(function (root, rootIndex) {
 		const config = JSON.parse(root.dataset.config);
 		const details = root.querySelector('.vws-properties-details');
 		const rawArea = root.querySelector('.vws-properties-raw');
@@ -62,6 +62,7 @@
 		let baseline;
 		try { baseline = parseObject(baselineRaw); } catch (error) { baseline = null; }
 		const form = root.closest('form');
+		if (form) form.classList.add('vws-properties-form');
 		let entries = [];
 		let invalid = false;
 		details.hidden = false;
@@ -86,7 +87,8 @@
 			const value = input.value;
 			let replacement = null;
 			try {
-				if (value !== '') {
+				if (type === 'download') replacement = input.checked ? '1' : '0';
+				else if (value !== '') {
 					if (type === 'number') {
 						if (!/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(value)) throw new Error('number');
 						replacement = value;
@@ -119,17 +121,24 @@
 			catch (error) { status.textContent = config.invalid; details.open = false; rawArea.hidden = false; return; }
 			status.textContent = '';
 			fields.replaceChildren();
-			Object.entries(config.fields).forEach(function ([key, type]) {
-				const row = document.createElement('p');
+			let fieldIndex = 0;
+			function renderField(key, target) {
+				const checkbox = config.downloadCheckboxes && config.downloadKeys.includes(key);
+				const type = checkbox ? 'download' : config.fields[key];
+				const row = document.createElement('div');
+				row.className = 'vws-properties-field';
+				row.dataset.propertyKey = key;
 				const label = document.createElement('label');
-				label.textContent = key;
-				const hint = document.createElement('span');
-				hint.className = 'description';
-				hint.textContent = ' — ' + (config.downloadKeys.includes(key) ? config.downloadHelp : config.typeHelp[type]);
-				label.appendChild(hint);
-				const current = entries.find(e => e.key === key);
+				label.textContent = config.downloadNames && config.downloadNames[key] ? config.downloadNames[key] : key;
 				const input = document.createElement(type === 'boolean' ? 'select' : 'input');
-				if (type === 'boolean') {
+				input.id = 'vws-property-' + rootIndex + '-' + fieldIndex++;
+				label.htmlFor = input.id;
+				const current = entries.find(e => e.key === key);
+				if (checkbox) {
+					input.type = 'checkbox';
+					const parsed = current ? JSON.parse(current.raw) : null;
+					input.checked = parsed === true || (typeof parsed === 'number' && Number.isFinite(parsed) && Number.isInteger(parsed) && parsed > 0) || (typeof parsed === 'string' && /^\d+$/.test(parsed) && Number(parsed) > 0);
+				} else if (type === 'boolean') {
 					[['', config.notSet], ['true', config.yes], ['false', config.no]].forEach(function ([v, t]) {
 						const option = document.createElement('option'); option.value = v; option.textContent = t; input.appendChild(option);
 					});
@@ -146,8 +155,46 @@
 				}
 				input.addEventListener('input', () => apply(key, type, input));
 				input.addEventListener('change', () => apply(key, type, input));
-				label.appendChild(document.createElement('br')); label.appendChild(input); row.appendChild(label); fields.appendChild(row);
-			});
+				if (checkbox) {
+					label.prepend(input);
+					row.appendChild(label);
+				} else {
+					row.appendChild(label);
+					row.appendChild(input);
+				}
+				const hint = document.createElement('p');
+				hint.className = 'description';
+				const helpKey = key.replace(/_/g, '-');
+				hint.textContent = config.fieldHelp && config.fieldHelp[helpKey] ? config.fieldHelp[helpKey] : config.typeHelp[type] || '';
+				if (config.downloadKeys.includes(key)) {
+					const identifier = document.createElement('code');
+					identifier.textContent = key;
+					hint.replaceChildren(identifier);
+				}
+				row.appendChild(hint);
+				target.appendChild(row);
+			}
+			const groups = Object.entries(config.groups || {});
+			if (groups.length) {
+				groups.forEach(function ([name, group]) {
+					const section = document.createElement('details');
+					section.className = 'vws-properties-group';
+					section.dataset.propertyGroup = name;
+					const summary = document.createElement('summary');
+					summary.textContent = group.label;
+					const help = document.createElement('p');
+					help.className = 'description';
+					help.textContent = group.help;
+					const container = document.createElement('div');
+					container.className = 'vws-properties-group-fields';
+					group.keys.forEach(key => renderField(key, container));
+					section.append(summary, help, container);
+					section.addEventListener('toggle', function () {
+						if (!section.open && Array.from(container.querySelectorAll('input, select')).some(el => !el.checkValidity())) section.open = true;
+					});
+					fields.appendChild(section);
+				});
+			} else Object.keys(config.fields).forEach(key => renderField(key, fields));
 			rawArea.hidden = true;
 		});
 		if (form) form.addEventListener('submit', function (event) {

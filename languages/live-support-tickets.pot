@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Contact Forms, Live Support, CRM, Video Messages 1.18.0\n"
+"Project-Id-Version: Contact Forms, Live Support, CRM, Video Messages 1.18.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/live-support-tickets\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-19T12:36:55+00:00\n"
+"POT-Creation-Date: 2026-11-19T13:14:30+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: live-support-tickets\n"
@@ -1493,6 +1493,7 @@ msgid "Billing response could not be read."
 msgstr ""
 
 #: inc/billing/class-vws-billing-customer.php:385
+#: inc/class-vws-property-editor.php:93
 msgid "Trial"
 msgstr ""
 
@@ -3160,71 +3161,123 @@ msgstr ""
 msgid "The account storage inventory is unavailable. Review the existing account database connection before preparing managed installs."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:89
+#: inc/class-vws-property-editor.php:94
+msgid "Optional trial, renewal, inactivity and free-account policy. Opening this section does not enable restrictions or change a plan."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:98
+#: inc/options.php:167
+#: inc/options.php:313
+#: inc/options.php:5851
+#: inc/shortcodes.php:4052
+msgid "Downloads"
+msgstr ""
+
+#: inc/class-vws-property-editor.php:99
+msgid "Select items included on each account using this plan, without consuming organization slots. Unchecked items can still use an available organization slot. Existing values are preserved until you change a checkbox."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:99
+msgid "Set the number of organization accounts allowed to use each item. Accounts covered by their own account plan do not consume these slots. Zero provides no organization allowance."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:103
+msgid "Streaming Server"
+msgstr ""
+
+#: inc/class-vws-property-editor.php:104
+msgid "Streaming capabilities for accounts using this plan."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:108
+msgid "Site Manager Server"
+msgstr ""
+
+#: inc/class-vws-property-editor.php:109
+msgid "Relay users, request rates, context and attachment capabilities. Server policy and reviewed site permissions still apply."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:113
+msgid "Other properties"
+msgstr ""
+
+#: inc/class-vws-property-editor.php:114
+msgid "Additional configured fields, including organization account limits. Unlisted properties remain available in the manual JSON editor."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:166
+msgid "Character allowance for the Promptaur user’s private cross-site text summary stored on the relay server. Uses the highest effective allowance among accessible accounts with advanced context enabled, with a 12,000-character minimum and 50,000-character maximum. Account overrides can change the effective value. This is not a workspace document or total-storage limit."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:167
+msgid "Makes advanced context eligible for accounts on this plan. It does not grant tool permissions. The shared-text allowance only considers eligible accessible accounts."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:169
 msgid "A positive value includes this download and managed Pro plugin on each account using this plan, without consuming an organization slot. Zero uses the organization allowance, if available."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:89
+#: inc/class-vws-property-editor.php:169
 msgid "A positive value grants download access and sets the number of organization accounts allowed to run this managed Pro plugin. Accounts covered by their own account plan do not consume these slots. Zero provides no organization allowance."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:91
+#: inc/class-vws-property-editor.php:171
 #: inc/options.php:6584
 #: inc/options.php:8214
 msgid "Text"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:92
+#: inc/class-vws-property-editor.php:172
 msgid "Number"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:93
+#: inc/class-vws-property-editor.php:173
 msgid "True or false"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:94
+#: inc/class-vws-property-editor.php:174
 msgid "JSON value"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:96
+#: inc/class-vws-property-editor.php:176
 msgid "Structured editing requires a JSON object with unique property names. Correct the manual JSON first."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:97
+#: inc/class-vws-property-editor.php:177
 msgid "Correct the highlighted property value before continuing."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:98
-#: inc/class-vws-property-editor.php:101
+#: inc/class-vws-property-editor.php:178
+#: inc/class-vws-property-editor.php:181
 msgid "Not set"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:99
+#: inc/class-vws-property-editor.php:179
 msgid "True"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:100
+#: inc/class-vws-property-editor.php:180
 msgid "False"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:103
+#: inc/class-vws-property-editor.php:183
 #: inc/options.php:479
 msgid "Properties"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:106
+#: inc/class-vws-property-editor.php:186
 msgid "Edit common properties"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:107
+#: inc/class-vws-property-editor.php:187
 msgid "Only changed fields are applied. Clear a field to remove it. Other properties are preserved."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:108
+#: inc/class-vws-property-editor.php:188
 msgid "Changes to review before saving"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:109
+#: inc/class-vws-property-editor.php:189
 msgid "Configure property fields"
 msgstr ""
 
@@ -4353,13 +4406,6 @@ msgstr ""
 
 #: inc/options.php:146
 msgid "Setup Pages"
-msgstr ""
-
-#: inc/options.php:167
-#: inc/options.php:313
-#: inc/options.php:5851
-#: inc/shortcodes.php:4052
-msgid "Downloads"
 msgstr ""
 
 #: inc/options.php:176

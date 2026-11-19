@@ -1,0 +1,18 @@
+.vws-property-editor { max-width: 75rem; }
+.vws-property-editor summary { cursor: pointer; font-weight: 600; }
+.vws-properties-raw textarea { max-width: 100%; }
+.vws-properties-group { margin-block: 0.8rem; border: 1px solid #c3c4c7; border-radius: 4px; background: #fff; }
+.vws-properties-group > summary { padding: 0.8rem; }
+.vws-properties-group > .description { margin-inline: 0.8rem; }
+.vws-properties-group-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0.8rem 1.4rem; padding: 0.8rem; }
+.vws-properties-field { min-width: 0; margin-block: 0.4rem; }
+.vws-properties-field > label { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.vws-properties-field .description { display: block; margin-block: 0.3rem; overflow-wrap: anywhere; }
+.vws-properties-field .regular-text { width: 100%; max-width: 25rem; }
+.vws-properties-field code { font-size: 0.85em; overflow-wrap: anywhere; }
+.vws-properties-field input[type="checkbox"] { margin-inline-end: 0.5rem; }
+.vws-properties-review li { overflow-wrap: anywhere; }
+
+/* Keep the adjacent legacy plan list from widening the mobile editor page. */
+.vws-properties-form + table.wp-list-table td,
+.vws-properties-form + table.wp-list-table td small { overflow-wrap: anywhere; }

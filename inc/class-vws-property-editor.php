@@ -49,8 +49,20 @@ class VWS_Property_Editor {
 			}
 		}
 		if ( in_array( $kind, array( 'plan', 'organization' ), true ) ) {
-			foreach ( array( 'vws_trial_enabled' => 'boolean', 'vws_trial_days' => 'number', 'vws_trial_renew_days' => 'number', 'vws_trial_renew_limit' => 'number', 'vws_inactivity_days' => 'number', 'vws_warning_days' => 'number', 'vws_legacy_inactivity_days' => 'number', 'vws_free_accounts' => 'number', 'vws_domain_required' => 'boolean', 'vws_trial_fallback_plan' => 'number' ) as $key => $type ) {
-				if ( ! isset( $fields[ $key ] ) ) { $fields[ $key ] = $type; }
+			foreach ( array(
+				'vws_trial_enabled'          => 'boolean',
+				'vws_trial_days'             => 'number',
+				'vws_trial_renew_days'       => 'number',
+				'vws_trial_renew_limit'      => 'number',
+				'vws_inactivity_days'        => 'number',
+				'vws_warning_days'           => 'number',
+				'vws_legacy_inactivity_days' => 'number',
+				'vws_free_accounts'          => 'number',
+				'vws_domain_required'        => 'boolean',
+				'vws_trial_fallback_plan'    => 'number',
+			) as $key => $type ) {
+				if ( ! isset( $fields[ $key ] ) ) {
+					$fields[ $key ] = $type; }
 			}
 		}
 		if ( in_array( $kind, array( 'plan', 'organization' ), true ) && isset( $options['downloadsCatalog'] ) && is_array( $options['downloadsCatalog'] ) ) {
@@ -65,6 +77,64 @@ class VWS_Property_Editor {
 	}
 
 	/**
+	 * Group suggested plan fields without changing their stored values or types.
+	 *
+	 * @param string $kind Property context.
+	 * @param array  $fields Configured property definitions.
+	 * @param array  $download_keys Catalog Access keys.
+	 * @return array
+	 */
+	public static function groups( $kind, $fields, $download_keys ) {
+		if ( ! in_array( $kind, array( 'plan', 'organization' ), true ) ) {
+			return array();
+		}
+		$groups    = array(
+			'trial'        => array(
+				'label' => __( 'Trial', 'live-support-tickets' ),
+				'help'  => __( 'Optional trial, renewal, inactivity and free-account policy. Opening this section does not enable restrictions or change a plan.', 'live-support-tickets' ),
+				'keys'  => array(),
+			),
+			'downloads'    => array(
+				'label' => __( 'Downloads', 'live-support-tickets' ),
+				'help'  => 'plan' === $kind ? __( 'Select items included on each account using this plan, without consuming organization slots. Unchecked items can still use an available organization slot. Existing values are preserved until you change a checkbox.', 'live-support-tickets' ) : __( 'Set the number of organization accounts allowed to use each item. Accounts covered by their own account plan do not consume these slots. Zero provides no organization allowance.', 'live-support-tickets' ),
+				'keys'  => array(),
+			),
+			'streaming'    => array(
+				'label' => __( 'Streaming Server', 'live-support-tickets' ),
+				'help'  => __( 'Streaming capabilities for accounts using this plan.', 'live-support-tickets' ),
+				'keys'  => array(),
+			),
+			'site_manager' => array(
+				'label' => __( 'Site Manager Server', 'live-support-tickets' ),
+				'help'  => __( 'Relay users, request rates, context and attachment capabilities. Server policy and reviewed site permissions still apply.', 'live-support-tickets' ),
+				'keys'  => array(),
+			),
+			'other'        => array(
+				'label' => __( 'Other properties', 'live-support-tickets' ),
+				'help'  => __( 'Additional configured fields, including organization account limits. Unlisted properties remain available in the manual JSON editor.', 'live-support-tickets' ),
+				'keys'  => array(),
+			),
+		);
+		$trial     = array( 'vws_trial_enabled', 'vws_trial_days', 'vws_trial_renew_days', 'vws_trial_renew_limit', 'vws_inactivity_days', 'vws_warning_days', 'vws_legacy_inactivity_days', 'vws_free_accounts', 'vws_domain_required', 'vws_trial_fallback_plan' );
+		$streaming = array( 'connections', 'totalBitrate', 'bitrate', 'audioBitrate', 'width', 'height', 'frameRate', 'framerate', 'streamPlayers', 'record', 'restream', 'restreamMax', 'restreamConcurrent', 'schedule', 'scheduleMax' );
+		foreach ( $fields as $key => $type ) {
+			if ( in_array( $key, $download_keys, true ) ) {
+				$group = 'downloads';
+			} elseif ( in_array( $key, $trial, true ) ) {
+				$group = 'trial';
+			} elseif ( 0 === strpos( $key, 'site-manager-' ) || 0 === strpos( $key, 'site_manager_' ) ) {
+				$group = 'site_manager';
+			} elseif ( 'plan' === $kind && in_array( $key, $streaming, true ) ) {
+				$group = 'streaming';
+			} else {
+				$group = 'other';
+			}
+			$groups[ $group ]['keys'][] = $key;
+		}
+		return array_filter( $groups, static fn( $group ) => ! empty( $group['keys'] ) );
+	}
+
+	/**
 	 * Render the editor and preserve the raw field.
 	 *
 	 * @param string $kind Property context.
@@ -73,32 +143,44 @@ class VWS_Property_Editor {
 	 * @return void
 	 */
 	public static function render( $kind, $value, $options ) {
-		$fields        = self::definitions( $kind, $options );
-		$download_keys = array();
+		$fields         = self::definitions( $kind, $options );
+		$download_keys  = array();
+		$download_names = array();
 		if ( in_array( $kind, array( 'plan', 'organization' ), true ) && ! empty( $options['downloadsCatalog'] ) && is_array( $options['downloadsCatalog'] ) ) {
 			foreach ( $options['downloadsCatalog'] as $item ) {
 				if ( is_array( $item ) && isset( $item['access'] ) && is_string( $item['access'] ) && isset( $fields[ $item['access'] ] ) ) {
-					$download_keys[] = $item['access'];
+					$download_keys[]                   = $item['access'];
+					$download_names[ $item['access'] ] = isset( $item['name'] ) && is_string( $item['name'] ) ? $item['name'] : $item['access'];
 				}
 			}
 		}
-		wp_enqueue_script( 'vws-property-editor', plugins_url( 'static/js/property-editor.js', dirname( __DIR__ ) . '/live-support-tickets.php' ), array(), VWLS_VERSION, true );
+		// Separate the final editor assets from caches of the private review candidate.
+		$asset_version = VWLS_VERSION . '-properties-3';
+		wp_enqueue_script( 'vws-property-editor', plugins_url( 'static/js/property-editor.js', dirname( __DIR__ ) . '/live-support-tickets.php' ), array(), $asset_version, true );
+		wp_enqueue_style( 'vws-property-editor', plugins_url( 'static/css/property-editor.css', dirname( __DIR__ ) . '/live-support-tickets.php' ), array(), $asset_version );
 		$config = array(
-			'fields'       => $fields,
-			'downloadKeys' => $download_keys,
-			'downloadHelp' => 'plan' === $kind ? __( 'A positive value includes this download and managed Pro plugin on each account using this plan, without consuming an organization slot. Zero uses the organization allowance, if available.', 'live-support-tickets' ) : __( 'A positive value grants download access and sets the number of organization accounts allowed to run this managed Pro plugin. Accounts covered by their own account plan do not consume these slots. Zero provides no organization allowance.', 'live-support-tickets' ),
-			'typeHelp'     => array(
+			'fields'             => $fields,
+			'groups'             => self::groups( $kind, $fields, $download_keys ),
+			'downloadKeys'       => $download_keys,
+			'downloadNames'      => $download_names,
+			'downloadCheckboxes' => 'plan' === $kind,
+			'fieldHelp'          => array(
+				'site-manager-context-shared-max-chars' => __( 'Character allowance for the Promptaur user’s private cross-site text summary stored on the relay server. Uses the highest effective allowance among accessible accounts with advanced context enabled, with a 12,000-character minimum and 50,000-character maximum. Account overrides can change the effective value. This is not a workspace document or total-storage limit.', 'live-support-tickets' ),
+				'site-manager-context-advanced'         => __( 'Makes advanced context eligible for accounts on this plan. It does not grant tool permissions. The shared-text allowance only considers eligible accessible accounts.', 'live-support-tickets' ),
+			),
+			'downloadHelp'       => 'plan' === $kind ? __( 'A positive value includes this download and managed Pro plugin on each account using this plan, without consuming an organization slot. Zero uses the organization allowance, if available.', 'live-support-tickets' ) : __( 'A positive value grants download access and sets the number of organization accounts allowed to run this managed Pro plugin. Accounts covered by their own account plan do not consume these slots. Zero provides no organization allowance.', 'live-support-tickets' ),
+			'typeHelp'           => array(
 				'text'    => __( 'Text', 'live-support-tickets' ),
 				'number'  => __( 'Number', 'live-support-tickets' ),
 				'boolean' => __( 'True or false', 'live-support-tickets' ),
 				'json'    => __( 'JSON value', 'live-support-tickets' ),
 			),
-			'invalid'      => __( 'Structured editing requires a JSON object with unique property names. Correct the manual JSON first.', 'live-support-tickets' ),
-			'invalidValue' => __( 'Correct the highlighted property value before continuing.', 'live-support-tickets' ),
-			'notSet'       => __( 'Not set', 'live-support-tickets' ),
-			'yes'          => __( 'True', 'live-support-tickets' ),
-			'no'           => __( 'False', 'live-support-tickets' ),
-			'removed'      => __( 'Not set', 'live-support-tickets' ),
+			'invalid'            => __( 'Structured editing requires a JSON object with unique property names. Correct the manual JSON first.', 'live-support-tickets' ),
+			'invalidValue'       => __( 'Correct the highlighted property value before continuing.', 'live-support-tickets' ),
+			'notSet'             => __( 'Not set', 'live-support-tickets' ),
+			'yes'                => __( 'True', 'live-support-tickets' ),
+			'no'                 => __( 'False', 'live-support-tickets' ),
+			'removed'            => __( 'Not set', 'live-support-tickets' ),
 		);
 		echo '<tr><th><label for="vws-properties">' . esc_html__( 'Properties', 'live-support-tickets' ) . '</label></th><td>';
 		echo '<div class="vws-property-editor" data-config="' . esc_attr( wp_json_encode( $config ) ) . '">';

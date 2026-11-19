@@ -11,7 +11,7 @@ License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.1
-Stable tag: 1.18.0
+Stable tag: 1.18.1
 
 Streamline support with integrated CRM, live chat, and custom contact forms for enhanced user interaction.
 
@@ -124,7 +124,7 @@ Payment issues separate invoices, payments, subscriptions, buyer links and accou
 
 = What appears in the My Accounts Billing tab? =
 
-The accounts shortcode provides Accounts, Organization and Installs sections, and shows Billing only when the customer-facing connection is configured and enabled. Administrators choose the single customer-facing Live, Sandbox or Test environment under Billing & Delivery > Customer billing. Browser parameters cannot select another contact, email, customer ID or environment. A single confirmed email contact must be linked to the signed-in WordPress user. Exact Stripe email matches are reviewed without granting CRM access; an existing administrator-confirmed buyer link can resolve a case-only email difference. Ambiguous or conflicting identities require support review.
+The accounts shortcode provides Accounts and Organization tabs, with install review inside Organization, and shows Billing only when the customer-facing connection is configured and enabled. Administrators choose the single customer-facing Live, Sandbox or Test environment under Billing & Delivery > Customer billing. Browser parameters cannot select another contact, email, customer ID or environment. A single confirmed email contact must be linked to the signed-in WordPress user. Exact Stripe email matches are reviewed without granting CRM access; an existing administrator-confirmed buyer link can resolve a case-only email difference. Ambiguous or conflicting identities require support review.
 
 Customer summaries include subscription status, latest invoice/paid and period dates, cancellation scheduling and recent charged/failed/pending/refunded/disputed payments. Reads are bounded, use a five-minute private cache and create no CRM access changes. Account and Organization tabs execute their selected section independently; viewing Organization no longer creates an organization or migrates account links automatically. Existing explicit owned organization-name edits remain available.
 
@@ -186,6 +186,10 @@ Managed Pro connections are independently disabled by default. Administrators ex
 After native administrator consent in VideoWhisper Updater, the website sends its domain/site URL, contact/account proof and installed VideoWhisper Pro slugs, versions and active state. Daily status refreshes are separate from automatic package updates. Runtime decisions use a signed finite local cache with at most a 72-hour lease, shortened to a known enabled trial/inactivity deadline and no request per operation. Explicit local disconnection or received credential denial closes access immediately; a remote preference may take effect on an offline site only when its existing lease expires. Old updater clients are not offered dependency-enforcing Pro packages until their website is verified. This service never enables trial restrictions, billing mutations or new plan grants.
 
 == Changelog ==
+
+= 1.18.1 =
+* Group account and organization plan properties into expandable sections. Account-plan download inclusions use checkboxes; organization allowances retain numeric seat counts.
+* Explain the private cross-site text-summary allowance separately from workspace document storage. Preserve manual JSON and unchanged values.
 
 = 1.18.0 =
 * Allow a positive account-plan download Access property to include a managed Pro plugin on that account without consuming an organization slot; otherwise use available organization slots.
