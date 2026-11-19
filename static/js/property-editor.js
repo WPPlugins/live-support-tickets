@@ -165,7 +165,7 @@
 				const hint = document.createElement('p');
 				hint.className = 'description';
 				const helpKey = key.replace(/_/g, '-');
-				hint.textContent = config.fieldHelp && config.fieldHelp[helpKey] ? config.fieldHelp[helpKey] : config.typeHelp[type] || '';
+				hint.textContent = config.fieldHelp && (config.fieldHelp[key] || config.fieldHelp[helpKey]) ? (config.fieldHelp[key] || config.fieldHelp[helpKey]) : config.typeHelp[type] || '';
 				if (config.downloadKeys.includes(key)) {
 					const identifier = document.createElement('code');
 					identifier.textContent = key;

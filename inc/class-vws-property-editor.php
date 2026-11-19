@@ -59,7 +59,6 @@ class VWS_Property_Editor {
 				'vws_legacy_inactivity_days' => 'number',
 				'vws_free_accounts'          => 'number',
 				'vws_domain_required'        => 'boolean',
-				'vws_trial_fallback_plan'    => 'number',
 			) as $key => $type ) {
 				if ( ! isset( $fields[ $key ] ) ) {
 					$fields[ $key ] = $type; }
@@ -165,6 +164,10 @@ class VWS_Property_Editor {
 			'downloadNames'      => $download_names,
 			'downloadCheckboxes' => 'plan' === $kind,
 			'fieldHelp'          => array(
+				'accounts'                              => __( 'Shared organization pool for active free and trial accounts across all contacts. Suspended and non-trial premium accounts do not consume slots. Pro-plugin allowances are separate.', 'live-support-tickets' ),
+				'vws_free_accounts'                     => 'organization' === $kind ? __( 'Optional per-contact ceiling, from zero to 100, within the shared organization pool. It cannot increase the organization total.', 'live-support-tickets' ) : __( 'Per-contact trial-policy default when no organization project allowance is configured. Shared organization capacity and explicit per-contact overrides still apply.', 'live-support-tickets' ),
+				'vws_trial_enabled'                     => 'organization' === $kind ? __( 'Optional agency trial: enrolled organizations return to the configured Default organization plan after expiry. Their account plans remain independent.', 'live-support-tickets' ) : __( 'Opt-in account trial: enrolled accounts pause on expiry. Accounts on this trial plan count toward free/trial project capacity even when the plan includes premium features.', 'live-support-tickets' ),
+				'vws_trial_fallback_plan'               => __( 'Organization trials use the configured Default organization plan. Account trials pause instead of switching plans. This legacy property does not override that behavior.', 'live-support-tickets' ),
 				'site-manager-context-shared-max-chars' => __( 'Character allowance for the Promptaur user’s private cross-site text summary stored on the relay server. Uses the highest effective allowance among accessible accounts with advanced context enabled, with a 12,000-character minimum and 50,000-character maximum. Account overrides can change the effective value. This is not a workspace document or total-storage limit.', 'live-support-tickets' ),
 				'site-manager-context-advanced'         => __( 'Makes advanced context eligible for accounts on this plan. It does not grant tool permissions. The shared-text allowance only considers eligible accessible accounts.', 'live-support-tickets' ),
 			),

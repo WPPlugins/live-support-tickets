@@ -701,75 +701,30 @@ trait Server {
 		return $result;
 	}
 
+	/** Current capacity is shared across native organization members. */
+	static function contactAccountsQuota( $contact, $options = null ) {
+		$options = $options ?: self::getOptions();
+		$id = is_object( $contact ) ? (int) $contact->id : (int) $contact;
+		if ( ! $id || empty( $options['accounts_db'] ) || empty( $options['accounts_host'] ) ) { return null; }
+		$store = null;
+		try {
+			$store = \VWS_Lifecycle_Store::connect();
+			return \VWS_Account_Quota::usage( $store, $id );
+		} catch ( \VWS_Lifecycle_Error $error ) {
+			return array( 'scope' => 'unavailable', 'can_create' => false, 'reason' => 'review_required' );
+		} finally { if ( $store ) { $store->close(); } }
+	}
+
 	static function contactAccountsLimit( $contact, $options = null ) {
-		if ( ! $options ) {
-			$options = self::getOptions();
-		}
-
-		if ( ! empty( $options['accounts_host'] ) && ! empty( $options['accounts_db'] ) ) {
-			$trial_store = \VWS_Lifecycle_Store::connect();
-			try {
-				if ( $trial_store->config()['enabled'] ) {
-					$trial_contact = is_object( $contact ) ? $contact : (object) array( 'id' => (int) $contact, 'organizationId' => 0 );
-					return \VWS_Lifecycle::free_limit( $trial_store, $trial_contact );
-				}
-			} finally { $trial_store->close(); }
-		}
-		$default_limit = intval( $options['accountsLimit'] ?? 0 );
-		$contact_id    = 0;
-		$org_id        = 0;
-
-		if ( is_object( $contact ) ) {
-			$contact_id = intval( $contact->id ?? 0 );
-			$org_id     = intval( $contact->organizationId ?? 0 );
-		} else {
-			$contact_id = intval( $contact );
-		}
-
-		if ( ! $contact_id ) {
-			return $default_limit;
-		}
-
-		if ( ! $org_id ) {
-			global $wpdb;
-			$table_contacts = $wpdb->prefix . 'vws_contacts';
-			$org_id = intval(
-				$wpdb->get_var(
-					$wpdb->prepare(
-						"SELECT `organizationId` FROM `$table_contacts` WHERE `id` = %d LIMIT 1",
-						$contact_id
-					)
-				)
-			);
-		}
-
-		if ( ! $org_id || ! ( $options['accounts_db'] ?? false ) || ! ( $options['accounts_host'] ?? false ) ) {
-			return $default_limit;
-		}
-
-		$accountsDB = new \mysqli( $options['accounts_host'], $options['accounts_user'], $options['accounts_pass'], $options['accounts_db'], intval( $options['accounts_port'] ?? 3306 ) );
-		if ( $accountsDB->connect_error ) {
-			return $default_limit;
-		}
-
-		$limit = $default_limit;
-		$stmt  = $accountsDB->prepare( "SELECT op.`properties` AS planProperties FROM `organizations` o LEFT JOIN `organizationPlans` op ON o.`organizationPlanId` = op.`id` WHERE o.`id` = ? LIMIT 1" );
-		if ( $stmt ) {
-			$stmt->bind_param( 'i', $org_id );
-			$stmt->execute();
-			$query = $stmt->get_result();
-			if ( $query && $row = $query->fetch_assoc() ) {
-				$plan_properties = json_decode( $row['planProperties'] ?? '{}', true );
-				if ( is_array( $plan_properties ) && array_key_exists( 'accounts', $plan_properties ) ) {
-					$limit = max( 0, intval( $plan_properties['accounts'] ) );
-				}
-			}
-			$stmt->close();
-		}
-
-		$accountsDB->close();
-
-		return $limit;
+		$options = $options ?: self::getOptions();
+		$id = is_object( $contact ) ? (int) $contact->id : (int) $contact;
+		if ( ! $id || empty( $options['accounts_db'] ) || empty( $options['accounts_host'] ) ) { return (int) ( $options['accountsLimit'] ?? 0 ); }
+		$store = null;
+		try {
+			$store = \VWS_Lifecycle_Store::connect();
+			return (int) ( \VWS_Account_Quota::context( $store, $id )['limit'] ?? 0 );
+		} catch ( \VWS_Lifecycle_Error $error ) { return 0;
+		} finally { if ( $store ) { $store->close(); } }
 	}
 
 	static function downloadIsAllowed( $download, $plan_properties = array() ) {
@@ -2248,6 +2203,7 @@ trait Server {
 			'contact_email'  => ( 'email' === ( $contact->type ?? '' ) ) ? sanitize_email( $contact->contact ?? '' ) : '',
 			'accounts'       => $accounts,
 			'accounts_limit' => self::contactAccountsLimit( $contact, $options ),
+			'accounts_quota' => self::contactAccountsQuota( $contact, $options ),
 		);
 
 		if ( $tokenData ) {
@@ -2503,6 +2459,7 @@ trait Server {
 		return self::remoteResponse( array(
 			'accounts'       => $accounts,
 			'accounts_limit' => self::contactAccountsLimit( $contact, $options ),
+			'accounts_quota' => self::contactAccountsQuota( $contact, $options ),
 		), 200 );
 	}
 
@@ -2643,6 +2600,7 @@ trait Server {
 			return self::remoteResponse( array(
 				'accounts'       => $accounts,
 				'accounts_limit' => self::contactAccountsLimit( $contact, $options ),
+			'accounts_quota' => self::contactAccountsQuota( $contact, $options ),
 				'account'        => $linked_account,
 				'settings'       => ! empty( $linked_account['token'] ) ? self::remoteGetSettings( $linked_account['token'], $options ) : array(),
 				'message'        => is_array( $result ) ? $result['message'] : $result,
@@ -3879,31 +3837,8 @@ trait Server {
 			$mysqli = new \mysqli($options['accounts_host'], $options['accounts_user'], $options['accounts_pass'], $options['accounts_db'], $options['accounts_port']);
 			if ($mysqli->connect_errno) return false;
 
-			//count accounts for this contact id by contactId
-			$sqlS = "SELECT COUNT(*) AS `count` FROM `accounts` WHERE `contactId` = '$contact_id'";
-			$countResult = $mysqli->query($sqlS);
-			$count = $countResult ? $countResult->fetch_assoc() : ['count' => 0];
-
-			$accountsLimit = self::contactAccountsLimit( $contact, $options );
-			if ( $accountsLimit && intval( $count['count'] ) >= $accountsLimit ) return 'Accounts limit reached: ' . intval( $count['count'] ) . '/' . $accountsLimit . '. You can only use an existing account, or contact your provider to upgrade the organization plan or remove an older account.';
-
-			// Ensure contact has an organization
-			$organizationId = self::ensureContactOrganization($contact_id, $contact->name, $mysqli, $wpdb, $table_contacts, $options);
-
-			//check if domain exists as account name in accounts table
-			$stmt = $mysqli->prepare("SELECT * FROM `accounts` WHERE `name` = ?");
-			$stmt->bind_param("s", $domain);
-			$stmt->execute();
-			$account = $stmt->get_result()->fetch_assoc();
-			$stmt->close();
-
-			//if account does not exist insert a new row with fields name, token, properties, planId, meta, contactId 
-			if (!$account)
-			{
+			try {
 				$token = 'vws-' . preg_replace("/[^a-zA-Z0-9\-_.]/", '', $domain) . '-' . $contact_id . '-'. self::pinGenerate();
-				$properties = '{}';
-				$planId = 1;
-
 				if (array_key_exists('Solution', $form['fields'])) $solution = trim( (string) self::prepareFieldValueForStorage( 'Solution', $form['fields']['Solution']['value'] ?? '', $options ) );
 				if (array_key_exists('How Did You Find Us', $form['fields'])) $from = trim( (string) self::prepareFieldValueForStorage( 'How Did You Find Us', $form['fields']['How Did You Find Us']['value'] ?? '', $options ) );
 
@@ -3921,23 +3856,21 @@ trait Server {
 					$meta[ $field_name ] = self::prepareFieldValueForStorage( $field_name, $field['value'] ?? '', $options );
 				}
 
-				$metaJ = json_encode($meta);
+				$metaJ = wp_json_encode( $meta );
+				if ( false === $metaJ ) { return __( 'Account details could not be encoded. Review the form and retry.', 'live-support-tickets' ); }
 
-				$sqlI = $mysqli->prepare("INSERT INTO `accounts` (`name`, `token`, `properties`, `planId`, `meta`, `contactId`, `organizationId`, `created`) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-				$created_time = time();
-				$sqlI->bind_param("sssissii", $domain, $token, $properties, $planId, $metaJ, $contact_id, $organizationId, $created_time);
-				try { $inserted = $sqlI->execute() && $sqlI->insert_id; } catch ( \Throwable $e ) { $inserted = false; }
-				if ( ! $inserted ) {
-					$sqlI->close();
-					$mysqli->close();
-					return __( 'The account could not be created. No account notification was sent. Please retry or contact support.', 'live-support-tickets' );
-				}
-
+				$quota_store = new \VWS_Lifecycle_Store( $mysqli );
+				$admission = \VWS_Account_Quota::create_legacy( $quota_store, (int) $contact_id, $domain, $token, $metaJ, static function () use ( $contact_id, $contact, $mysqli, $wpdb, $table_contacts, $options ) {
+					return self::ensureContactOrganization( $contact_id, $contact->name, $mysqli, $wpdb, $table_contacts, $options );
+				} );
+				$account = $admission['account'];
+				if ( $admission['created'] ) {
+				$created_account_id = (int) $account['id'];
 				//log error if insert failed
 				if ($mysqli->error) self::log( 'formAccount: account insert failed.', 1, $options);
 				else self::log( 'formAccount: account created for contact #' . intval( $contact_id ), 4, $options);
 
-				// Notify only after a successful account insert (accountsLimit is checked above).
+				// Notify after the shared quota check and successful account insert.
 				$accountHtml = self::notificationHtmlContent( 'notifyAccountMessage', $options, array( '{item}' => $token ) );
 				self::notifyContact($contact_id, $options['notifyAccountSubject'] . ' ' . $domain , $options['notifyAccountMessage'] . ' ' . $token, $options, true, 0, $accountHtml, 'account' );
 				
@@ -3955,8 +3888,8 @@ trait Server {
 				$wpdb->query($sqlU);
 
 				// Queue notifications only for services used by this account's plan.
-				\VWS_Service_Notifications::emit_account( $mysqli, (int) $sqlI->insert_id, array( 'keys' => array() ) );
-				if ( \VWS_Service_Notifications::legacy_streaming_create( $mysqli, (int) $sqlI->insert_id ) ) { self::updateAccountsAPI( $options ); }
+				\VWS_Service_Notifications::emit_account( $mysqli, (int) $created_account_id, array( 'keys' => array() ) );
+				if ( \VWS_Service_Notifications::legacy_streaming_create( $mysqli, (int) $created_account_id ) ) { self::updateAccountsAPI( $options ); }
 
 				if ( ! empty( $remote_context ) ) {
 					self::remoteAccountUsageTouchByToken(
@@ -3977,7 +3910,6 @@ trait Server {
 			{
 				$link_update = false;
 				if ( empty( $account['contactId'] ) || (int) $account['contactId'] !== (int) $contact_id ) {
-					$mysqli->close();
 					return __( 'An existing account uses this domain. Ask support to review ownership before linking it.', 'live-support-tickets' );
 				}
 
@@ -3997,7 +3929,9 @@ trait Server {
 
 				return 'Account already exists for domain: ' . $domain . ' Contact support if you lost your token.';
 			}
-			
+
+			} catch ( \VWS_Lifecycle_Error $error ) { return $error->getMessage();
+			} finally { $mysqli->close(); }
 		} else 
 		{
 			self::log( 'formAccount - host not configured ', 3, $options);

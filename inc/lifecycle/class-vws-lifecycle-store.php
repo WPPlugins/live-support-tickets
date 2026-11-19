@@ -259,7 +259,7 @@ class VWS_Lifecycle_Store {
 
 	/** Account ownership is always checked against the authoritative row, never form metadata. */
 	public function account( int $id, int $contact_id = 0, bool $lock = false ) {
-		$row = $this->query( 'SELECT a.*,p.properties AS plan_properties,p.name AS plan_name FROM accounts a LEFT JOIN plans p ON p.id=a.planId WHERE a.id=?' . ( $lock ? ' FOR UPDATE' : '' ), 'i', array( $id ) )['rows'][0] ?? null;
+		$row = $this->query( 'SELECT a.*,p.id AS native_plan_id,p.properties AS plan_properties,p.name AS plan_name FROM accounts a LEFT JOIN plans p ON p.id=a.planId WHERE a.id=?' . ( $lock ? ' FOR UPDATE' : '' ), 'i', array( $id ) )['rows'][0] ?? null;
 		if ( ! $row || ( $contact_id && (int) $row['contactId'] !== $contact_id ) ) {
 			throw new VWS_Lifecycle_Error( __( 'Account access denied.', 'live-support-tickets' ), 'lifecycle_owner', 403 );
 		}
@@ -397,17 +397,9 @@ class VWS_Lifecycle_Store {
 		);
 	}
 
-	/** Contact quota includes grandfathered active free accounts; paid/paused projects are excluded. */
+	/** Compatibility count of this contact's active free and trial projects. */
 	public function free_count( int $contact_id, int $free_plan ) {
-		$count = 0;
-		$rows  = $this->query( 'SELECT id FROM accounts WHERE contactId=? AND planId=?', 'ii', array( $contact_id, $free_plan ) )['rows'];
-		foreach ( $rows as $row ) {
-			$a = $this->account( (int) $row['id'], $contact_id );
-			$s = $this->status( $a );
-			if ( ! in_array( $s['state'], array( 'paused' ), true ) ) {
-				++$count; }
-		}
-		return $count;
+		return array_sum( VWS_Account_Quota::counts( $this, array( $contact_id ), $free_plan ) );
 	}
 
 	/** Exactly-once trial mutation. WordPress conversation completion retries this same receipt. */
@@ -421,11 +413,13 @@ class VWS_Lifecycle_Store {
 		$identity_input = $input;
 		unset( $identity_input['free_limit'] );
 		$hash = hash( 'sha256', wp_json_encode( array( $account_id, $operation, $administrator, $identity_input ) ) );
+		$quota_identity = VWS_Account_Quota::identity( $contact_id );
 		return $this->locks(
-			array( 'account:' . $account_id, 'contact:' . $contact_id ),
-			function () use ( $account_id, $contact_id, $operation, $key, $hash, $input, $administrator ) {
+			VWS_Account_Quota::scopes( $quota_identity, array( 'account:' . $account_id ) ),
+			function () use ( $account_id, $contact_id, $operation, $key, $hash, $input, $administrator, $quota_identity ) {
 				return $this->transaction(
-					function () use ( $account_id, $contact_id, $operation, $key, $hash, $input, $administrator ) {
+					function () use ( $account_id, $contact_id, $operation, $key, $hash, $input, $administrator, $quota_identity ) {
+						VWS_Account_Quota::unchanged( $quota_identity );
 						$a     = $this->account( $account_id, $contact_id, true );
 						$prior = $this->query( 'SELECT * FROM vws_lifecycle_operations WHERE request_key=? FOR UPDATE', 's', array( $key ) )['rows'][0] ?? null;
 						if ( $prior ) {
@@ -451,8 +445,7 @@ class VWS_Lifecycle_Store {
 							$next = VWS_Lifecycle_Policy::renewal( $r, $r['policy'], $this->now(), (int) $a['planId'], $administrator, $input['days'] ?? null );
 							if ( is_wp_error( $next ) ) {
 								throw new VWS_Lifecycle_Error( $next->get_error_message(), 'lifecycle_renewal', 409 ); }
-							if ( ! $administrator && $this->free_count( $contact_id, $r['plan_id'] ) >= ( $input['free_limit'] ?? $r['policy']['free_limit'] ) ) {
-								throw new VWS_Lifecycle_Error( __( 'Pause another free project or upgrade before renewing this account.', 'live-support-tickets' ), 'lifecycle_quota', 409 ); }
+							if ( ! $administrator ) { VWS_Account_Quota::admit( $this, $contact_id, $input['free_limit'] ?? $r['policy']['free_limit'], $account_id ); }
 							$r = $next;
 						}
 						$r['details']['last_action'] = array(
@@ -478,11 +471,14 @@ class VWS_Lifecycle_Store {
 	public function create( int $contact_id, int $organization_id, string $domain, int $plan_id, array $policy, int $limit ) {
 		if ( ! $this->config()['enabled'] || empty( $policy['enabled'] ) ) {
 			throw new VWS_Lifecycle_Error( __( 'Trial registration is not active.', 'live-support-tickets' ), 'lifecycle_disabled', 409 ); }
+		$quota_identity = VWS_Account_Quota::identity( $contact_id );
 		return $this->locks(
-			array( 'contact:' . $contact_id, 'domain:' . $domain ),
-			function () use ( $contact_id, $organization_id, $domain, $plan_id, $policy, $limit ) {
+			VWS_Account_Quota::scopes( $quota_identity, array( 'domain:' . $domain ) ),
+			function () use ( $contact_id, $organization_id, $domain, $plan_id, $policy, $limit, $quota_identity ) {
 				return $this->transaction(
-					function () use ( $contact_id, $organization_id, $domain, $plan_id, $policy, $limit ) {
+					function () use ( $contact_id, $organization_id, $domain, $plan_id, $policy, $limit, $quota_identity ) {
+						VWS_Account_Quota::unchanged( $quota_identity );
+						if ( $organization_id !== $quota_identity['organization_id'] ) { throw new VWS_Lifecycle_Error( __( 'Organization membership changed. Reload before continuing.', 'live-support-tickets' ), 'lifecycle_quota_changed', 409 ); }
 						$claim = $this->query( 'SELECT account_id,contact_id FROM vws_lifecycle_domains WHERE domain=? FOR UPDATE', 's', array( $domain ) )['rows'][0] ?? null;
 						if ( $claim ) {
 							if ( (int) $claim['contact_id'] === $contact_id ) {
@@ -511,8 +507,7 @@ class VWS_Lifecycle_Store {
 							}
 						}
 
-						if ( $limit < 1 || $this->free_count( $contact_id, $plan_id ) >= $limit ) {
-							throw new VWS_Lifecycle_Error( __( 'Your active free-project limit is reached. Pause an unused free project, upgrade it, or contact support.', 'live-support-tickets' ), 'lifecycle_quota', 409 ); }
+						VWS_Account_Quota::admit( $this, $contact_id, $limit );
 						$now     = $this->now();
 						$name    = strlen( $domain ) > 180 ? substr( $domain, 0, 165 ) . '-' . substr( hash( 'sha256', $domain ), 0, 12 ) : $domain;
 						$name   .= '-p' . $contact_id;
@@ -562,6 +557,8 @@ class VWS_Lifecycle_Store {
 			function () use ( $organization_id, $contact_id, $trial_plan, $base_plan, $days ) {
 				return $this->transaction(
 					function () use ( $organization_id, $contact_id, $trial_plan, $base_plan, $days ) {
+						$default = $this->default_organization_plan();
+						if ( ! $default || (int) $default['id'] !== $base_plan ) { throw new VWS_Lifecycle_Error( __( 'Organization trials must start from the configured non-trial Default organization plan.', 'live-support-tickets' ), 'lifecycle_organization', 409 ); }
 						$org = $this->query( 'SELECT * FROM organizations WHERE id=? FOR UPDATE', 'i', array( $organization_id ) )['rows'][0] ?? null;
 						if ( ! $org || (int) $org['organizationPlanId'] !== $base_plan || $this->record( 'organization', $organization_id, true ) ) {
 							throw new VWS_Lifecycle_Error( __( 'An organization incentive cannot replace an existing plan or restart trial history.', 'live-support-tickets' ), 'lifecycle_organization', 409 ); }
@@ -583,18 +580,69 @@ class VWS_Lifecycle_Store {
 		);
 	}
 
-	/** Resolve effective organization plan without relying on cron timeliness. No streaming-account pause. */
+	/** The organization fallback is the same configured Default used for new organizations. */
+	public function default_organization_plan() {
+		$options = VWliveSupport::getOptions();
+		$id = $options['defaultOrganizationPlanId'] ?? 1;
+		if ( ! ( is_int( $id ) || ( is_string( $id ) && ctype_digit( $id ) ) ) || (int) $id < 1 || (int) $id > 2147483647 ) { return null; }
+		$plan = $this->query( 'SELECT id,name,properties FROM organizationPlans WHERE id=?', 'i', array( (int) $id ) )['rows'][0] ?? null;
+		$props = $plan ? json_decode( $plan['properties'] ?: '{}', true ) : null;
+		if ( ! is_array( $props ) || ( array_key_exists( 'vws_trial_enabled', $props ) && ! in_array( $props['vws_trial_enabled'], array( false, 0, '0' ), true ) ) ) { return null; }
+		return $plan;
+	}
+
+	/** Resolve expiry immediately without a page-load write or a streaming-account pause. */
 	public function organization_plan( int $organization_id ) {
 		$row = $this->query( 'SELECT organizationPlanId FROM organizations WHERE id=?', 'i', array( $organization_id ) )['rows'][0] ?? null;
-		if ( ! $row ) {
-			return null; }
+		if ( ! $row ) { return null; }
 		$id = (int) $row['organizationPlanId'];
-		$c  = $this->config();
-		$r  = $c['enabled'] ? $this->record( 'organization', $organization_id ) : null;
-		if ( $r && $r['plan_id'] === $id && $r['expires_at'] <= $this->now() && $r['policy']['fallback_plan'] > 0 ) {
-			$id = (int) $r['policy']['fallback_plan']; }
+		$config = $this->config();
+		$record = $config['enabled'] ? $this->record( 'organization', $organization_id ) : null;
+		if ( $record && $record['plan_id'] === $id ) {
+			$status = VWS_Lifecycle_Policy::evaluate( $record, $record['policy'], $this->now(), $id, true );
+			if ( 'paused' === $status['state'] && 'trial_expired' === $status['reason'] ) {
+				$default = $this->default_organization_plan();
+				if ( $default && (int) $default['id'] !== $id ) { return $default; }
+				return array( 'id' => 0, 'name' => __( 'Default organization plan needs review', 'live-support-tickets' ), 'properties' => '{}' );
+			}
+			if ( in_array( $status['state'], array( 'unavailable', 'verification_required' ), true ) ) {
+				return array( 'id' => 0, 'name' => __( 'Organization trial needs review', 'live-support-tickets' ), 'properties' => '{}' );
+			}
+		}
 		return $this->query( 'SELECT id,name,properties FROM organizationPlans WHERE id=?', 'i', array( $id ) )['rows'][0] ?? null;
 	}
+
+	/** A bounded worker transition retains trial history and never replaces a later paid plan. */
+	public function expire_organization_trials( int $limit = 50 ) {
+		if ( ! $this->config()['enabled'] ) { return 0; }
+		$this->require_innodb( 'organizations' );
+		$rows = $this->query( 'SELECT r.object_id FROM vws_lifecycle_records r INNER JOIN organizations o ON o.id=r.object_id AND o.organizationPlanId=r.plan_id WHERE r.object_kind="organization" AND r.expires_at<=UNIX_TIMESTAMP() ORDER BY r.expires_at,r.object_id LIMIT ?', 'i', array( min( 100, max( 1, $limit ) ) ) )['rows'];
+		$count = 0;
+		foreach ( $rows as $row ) {
+			$id = (int) $row['object_id'];
+			$count += $this->locks( array( 'organization:' . $id ), function () use ( $id ) {
+				return $this->transaction( function () use ( $id ) {
+					if ( ! $this->config()['enabled'] ) { return 0; }
+					$org = $this->query( 'SELECT organizationPlanId FROM organizations WHERE id=? FOR UPDATE', 'i', array( $id ) )['rows'][0] ?? null;
+					$record = $this->record( 'organization', $id, true );
+					if ( ! $org || ! $record || (int) $org['organizationPlanId'] !== $record['plan_id'] ) { return 0; }
+					$status = VWS_Lifecycle_Policy::evaluate( $record, $record['policy'], $this->now(), $record['plan_id'], true );
+					if ( 'paused' !== $status['state'] || 'trial_expired' !== $status['reason'] ) { return 0; }
+					$default = $this->default_organization_plan();
+					if ( ! $default || (int) $default['id'] === $record['plan_id'] ) { throw new VWS_Lifecycle_Error( __( 'Configure a non-trial Default organization plan before processing trial expiry.', 'live-support-tickets' ), 'lifecycle_organization', 409 ); }
+					$changed = $this->query( 'UPDATE organizations SET organizationPlanId=? WHERE id=? AND organizationPlanId=?', 'iii', array( (int) $default['id'], $id, $record['plan_id'] ) );
+					if ( 1 !== $changed['affected'] ) { throw new VWS_Lifecycle_Error( __( 'The organization plan changed. Retry after review.', 'live-support-tickets' ), 'lifecycle_conflict', 409 ); }
+					$record['state'] = 'expired';
+					$record['pause_reason'] = 'organization_trial_expired';
+					$record['details']['default_restored'] = array( 'plan_id' => (int) $default['id'], 'at' => $this->now() );
+					$this->save_record( $record, $record['revision'] );
+					return 1;
+				} );
+			} );
+		}
+		return $count;
+	}
+
 	/** Notify only existing reviewed service adapters after an external DB commit. Periodic refresh remains the fallback. */
 	public function notify_services( int $account_id ) {
 		if ( ! $this->config()['prepared'] ) {
@@ -608,11 +656,13 @@ class VWS_Lifecycle_Store {
 		$identity = $input;
 		unset( $identity['free_limit'] );
 		$hash = hash( 'sha256', wp_json_encode( array( $account_id, $operation, $administrator, $identity ) ) );
+		$quota_identity = VWS_Account_Quota::identity( $contact_id );
 		return $this->locks(
-			array( 'account:' . $account_id, 'contact:' . $contact_id ),
-			function () use ( $account_id, $contact_id, $operation, $input, $key, $hash, $administrator ) {
+			VWS_Account_Quota::scopes( $quota_identity, array( 'account:' . $account_id ) ),
+			function () use ( $account_id, $contact_id, $operation, $input, $key, $hash, $administrator, $quota_identity ) {
 				return $this->transaction(
-					function () use ( $account_id, $contact_id, $operation, $input, $key, $hash, $administrator ) {
+					function () use ( $account_id, $contact_id, $operation, $input, $key, $hash, $administrator, $quota_identity ) {
+						VWS_Account_Quota::unchanged( $quota_identity );
 						$a     = $this->account( $account_id, $contact_id, true );
 						$prior = $this->query( 'SELECT input_hash,result FROM vws_lifecycle_operations WHERE request_key=? FOR UPDATE', 's', array( $key ) )['rows'][0] ?? null;
 						if ( $prior ) {
@@ -634,9 +684,10 @@ class VWS_Lifecycle_Store {
 						if ( $r ) {
 							$r['self_paused'] = false; }
 						$status    = $this->status( $a, $r, $config, $paused );
-						$free_plan = (int) ( $config['settings']['free_plan'] ?? 0 );
-						if ( ! $administrator && $config['enabled'] && 'resume' === $operation && (int) $a['planId'] === $free_plan && ! in_array( $status['state'], array( 'paused', 'unavailable' ), true ) && $this->free_count( $contact_id, (int) $a['planId'] ) >= ( $input['free_limit'] ?? 3 ) ) {
-							throw new VWS_Lifecycle_Error( __( 'A free project slot is required to resume this account.', 'live-support-tickets' ), 'lifecycle_quota', 409 ); }
+						$free_plan = VWS_Account_Quota::free_plan( $this, $config );
+						if ( ! $administrator && 'resume' === $operation && VWS_Account_Quota::non_premium( $a, $free_plan, $r ) && ! in_array( $status['state'], array( 'paused', 'unavailable' ), true ) ) {
+							VWS_Account_Quota::admit( $this, $contact_id, $input['free_limit'] ?? 3, $account_id );
+						}
 						$this->query( 'INSERT INTO vws_lifecycle_controls (account_id,contact_id,paused,revision,updated) VALUES (?,?,?,1,UNIX_TIMESTAMP()) ON DUPLICATE KEY UPDATE paused=VALUES(paused),revision=revision+1,updated=UNIX_TIMESTAMP()', 'iii', array( $account_id, $contact_id, (int) $paused ) );
 						$details = array(
 							'last_action' => array(

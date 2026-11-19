@@ -36,6 +36,7 @@ class VWS_Lifecycle_Notifications {
 			$s->locks(
 				array( 'worker' ),
 				function () use ( $s, $config ) {
+					$s->expire_organization_trials();
 					$cursor = (int) get_option( 'vws_lifecycle_cursor', 0 );
 					$rows   = $s->query( 'SELECT object_id FROM vws_lifecycle_records WHERE object_kind="account" AND object_id>? ORDER BY object_id ASC LIMIT 100', 'i', array( $cursor ) )['rows'];
 					$review = array();

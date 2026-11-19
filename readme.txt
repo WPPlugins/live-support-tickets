@@ -11,7 +11,7 @@ License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.1
-Stable tag: 1.18.1
+Stable tag: 1.19.0
 
 Streamline support with integrated CRM, live chat, and custom contact forms for enhanced user interaction.
 
@@ -171,7 +171,7 @@ The Organization tab lists names and contact addresses for the current contact a
 
 Native Trial lifecycle administration prepares additive storage, previews existing accounts and configures explicit trial plans. Defaults are 60 initial days, two 30-day customer renewals, 30 inactive days and a warning five days before the next deadline. A separate reviewed campaign defaults to 90 inactive days and at most 10 pauses per UTC day. Preparing/upgrading does not activate restrictions or enroll existing accounts. Unknown activity/domain history requires review.
 
-My Accounts provides eligible renewals with a configurable reason/message form and a support conversation, upgrade/contact links and owner pause/resume controls. A separate email-code session supports trial management without WordPress/billing login or account-credential disclosure. Renewals, domain claims, quotas and notification receipts use durable transaction/replay fences. Paid upgrades and independent suspension reasons are preserved. Organization incentive grants are native, manual and separately reviewed; expiry resolves to their configured base plan, independently of streaming accounts.
+My Accounts provides eligible renewals with a configurable reason/message form and a support conversation, upgrade/contact links and owner pause/resume controls. A separate email-code session supports trial management without WordPress/billing login or account-credential disclosure. Renewals, domain claims, quotas and notification receipts use durable transaction/replay fences. Paid upgrades and independent suspension reasons are preserved. Organization incentive grants are native, manual and separately reviewed. An expired organization trial returns to the configured non-trial Default organization plan used for new organizations, independently of account plans. Later paid organization upgrades are preserved. Trial account expiry pauses that account instead of changing its plan.
 
 Domain proof uses public HTTPS with pinned public DNS, no redirects/proxies, and a fresh HMAC challenge to the configured site. The streaming server and clients must be installed/tested separately before an administrator enables enrollment. Service cache changes can take up to five minutes; WordPress cron determines notification timing. Already negotiated P2P media cannot be certified stopped by disconnecting signaling. Trial-only pages must be excluded from third-party page caches.
 
@@ -185,7 +185,22 @@ Managed Pro connections are independently disabled by default. Administrators ex
 
 After native administrator consent in VideoWhisper Updater, the website sends its domain/site URL, contact/account proof and installed VideoWhisper Pro slugs, versions and active state. Daily status refreshes are separate from automatic package updates. Runtime decisions use a signed finite local cache with at most a 72-hour lease, shortened to a known enabled trial/inactivity deadline and no request per operation. Explicit local disconnection or received credential denial closes access immediately; a remote preference may take effect on an offline site only when its existing lease expires. Old updater clients are not offered dependency-enforcing Pro packages until their website is verified. This service never enables trial restrictions, billing mutations or new plan grants.
 
+= How are free and trial project allowances shared? =
+
+An organization plan's `accounts` property is one shared pool across its current contacts. Active accounts on the registration default plan and other trial plans consume slots. Suspended accounts and accounts upgraded to another non-trial premium plan do not consume them. Pending verification reserves capacity. Existing projects are retained if the pool is already full; new creation, renewal and resume must fit available capacity. Organization membership is read from current native contacts, not an old account link.
+
+An explicit organization `accounts: 0` permits no new free/trial projects; it does not restrict independent premium accounts. Where no organization pool is defined, the contact-level registration allowance applies; legacy global zero retains its existing unlimited meaning. With lifecycle policy enabled, `vws_free_accounts` can impose an additional per-contact ceiling beneath the shared pool. The global lifecycle default is three. Disabling trial clocks does not disable the existing registration capacity policy.
+
+My Accounts and compatible connected clients show aggregate shared usage without exposing other members' account credentials. Older clients can still show an outdated creation choice; the CRM enforces admission on the server. An account trial requires both an opted-in plan and enabled lifecycle policy; installing or preparing storage never enables restrictions, automatic grants or billing changes.
+
 == Changelog ==
+
+= 1.19.0 =
+* Share organization project capacity across current contacts. Count active registration-default and trial plans; premium upgrades and suspension release slots.
+* Apply the same authoritative, locked capacity check to registration, renewal and resume, including legacy registration while trial clocks remain disabled.
+* Show shared usage in account/organization views and additive authenticated client metadata; retain ownership checks, existing projects and independent Pro allowances.
+* Return expired optional organization trials to the configured non-trial Default, retaining history and later paid upgrades. Account trial expiry pauses the account.
+* Clarify plan-property help and optional per-contact ceilings. No restriction, campaign, automatic grant or billing activation on update.
 
 = 1.18.1 =
 * Group account and organization plan properties into expandable sections. Account-plan download inclusions use checkboxes; organization allowances retain numeric seat counts.

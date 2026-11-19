@@ -114,8 +114,13 @@ class VWS_Lifecycle {
 		$status        = $s->status( $account );
 		$config        = $s->config();
 		$r             = $config['enabled'] ? $s->record( 'account', (int) $account['id'] ) : null;
-		$free_plan     = (int) ( $config['settings']['free_plan'] ?? 0 );
-		$quota_applies = $config['enabled'] && (int) $account['planId'] === $free_plan;
+		$free_plan = VWS_Account_Quota::free_plan( $s, $config );
+		$quota_record = $r;
+		if ( ! $quota_record && $config['prepared'] ) {
+			$quota_record = $s->query( 'SELECT plan_id,policy FROM vws_lifecycle_records WHERE object_kind="account" AND object_id=?', 'i', array( (int) $account['id'] ) )['rows'][0] ?? null;
+			if ( $quota_record ) { $quota_record['policy'] = json_decode( $quota_record['policy'], true ); }
+		}
+		$quota_applies = VWS_Account_Quota::non_premium( $account, $free_plan, $quota_record );
 		return array_merge(
 			$status,
 			self::links( (int) $account['id'] ),
@@ -123,7 +128,7 @@ class VWS_Lifecycle {
 				'account_id'          => (int) $account['id'],
 				'domain'              => $r['domain'] ?? '',
 				'expires_at'          => $r['expires_at'] ?? 0,
-				'quota_policy_active' => $config['enabled'],
+				'quota_policy_active' => true,
 				'quota_applies'       => $quota_applies,
 				'quota_counted'       => $quota_applies && 'paused' !== $status['state'],
 				'checked_at'          => $s->now(),
@@ -283,22 +288,8 @@ class VWS_Lifecycle {
 		} finally {
 			$s->close(); }
 	}
+	/** Legacy callers receive the pool ceiling; mutation checks use current shared usage. */
 	public static function free_limit( VWS_Lifecycle_Store $s, object $contact, int $fallback = 3 ) {
-		$config = $s->config();
-		$limit  = (int) ( $config['settings']['free_limit'] ?? $fallback );
-		if ( ! empty( $contact->organizationId ) ) {
-			$org          = $s->organization_plan( (int) $contact->organizationId );
-			$props        = json_decode( $org['properties'] ?? '{}', true );
-			$organization = $s->query( 'SELECT properties FROM organizations WHERE id=?', 'i', array( (int) $contact->organizationId ) )['rows'][0] ?? array();
-			foreach ( array( $props, json_decode( $organization['properties'] ?? '{}', true ) ) as $source ) {
-				if ( is_array( $source ) && array_key_exists( 'vws_free_accounts', $source ) ) {
-					if ( ( ! is_int( $source['vws_free_accounts'] ) && ! is_string( $source['vws_free_accounts'] ) ) || ! preg_match( '/\A(?:0|[1-9][0-9]?|100)\z/', (string) $source['vws_free_accounts'] ) ) {
-						throw new VWS_Lifecycle_Error( __( 'The organization free-project allowance needs administrator review.', 'live-support-tickets' ), 'lifecycle_quota', 409 );
-					}
-					$limit = (int) $source['vws_free_accounts'];
-				}
-			}
-		}
-		return min( 100, max( 0, $limit ) );
+		return (int) ( VWS_Account_Quota::context( $s, (int) $contact->id, $fallback )['limit'] ?? 0 );
 	}
 }

@@ -3,7 +3,7 @@
 Plugin Name: Contact Forms, Live Support, CRM, Video Messages
 Plugin URI: https://consult.videowhisper.com/
 Description: <strong>Contact Forms, Live Support, CRM</strong> provides site support desk & messaging features for backend/frontend, combining ticket management with live chat interface in unified conversation interface. Custom contact forms enable collecting custom data (fields) per per contact or conversation. Supports advanced features like registration forms for registering accounts.<a href='admin.php?page=vw-support&tab=pages'>Setup</a> | <a href='admin.php?page=vw-support-conversations'>Conversations</a> | <a href='https://consult.videowhisper.com/'>Consult VideoWhisper</a>
-Version: 1.18.1
+Version: 1.19.0
 Requires at least: 6.9
 Requires PHP: 8.2
 Author: VideoWhisper.com
@@ -17,7 +17,7 @@ Domain Path: /languages/
 
 defined( 'ABSPATH' ) or exit;
 
-define( 'VWLS_VERSION', '1.18.1' );
+define( 'VWLS_VERSION', '1.19.0' );
 
 require_once plugin_dir_path( __FILE__ ) . '/inc/options.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/shortcodes.php';
@@ -44,6 +44,7 @@ foreach ( array( 'error', 'policy', 'store', 'customer', 'notifications', 'admin
 	require_once plugin_dir_path( __FILE__ ) . '/inc/lifecycle/class-vws-lifecycle' . ( $vws_lifecycle_part ? '-' . $vws_lifecycle_part : '' ) . '.php';
 }
 add_action( 'plugins_loaded', array( 'VWS_Lifecycle', 'boot' ), 36 );
+require_once plugin_dir_path( __FILE__ ) . '/inc/class-vws-account-quota.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/class-vws-pro-installs.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/class-vws-accounts-portal.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/class-vws-account-connections.php';

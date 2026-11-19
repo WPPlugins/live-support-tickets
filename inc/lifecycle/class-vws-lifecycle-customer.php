@@ -40,15 +40,31 @@ class VWS_Lifecycle_Customer {
 	private static function form_open( int $id, string $operation ) {
 		return '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="vws_lifecycle_customer"><input type="hidden" name="operation" value="' . esc_attr( $operation ) . '"><input type="hidden" name="account_id" value="' . $id . '"><input type="hidden" name="request_id" value="' . esc_attr( wp_generate_uuid4() ) . '">' . wp_nonce_field( 'vws_lifecycle_customer_' . $id, '_wpnonce', true, false ) . ( VWS_Lifecycle_Portal::session() ? '<input type="hidden" name="portal_csrf" value="' . esc_attr( VWS_Lifecycle_Portal::csrf( $id ) ) . '">' : '' );
 	}
+	/** Shared capacity is visible without activating trial clocks or owner pause controls. */
+	public static function quota_overview( VWS_Lifecycle_Store $s, object $owner ) {
+		try {
+			$usage = VWS_Account_Quota::usage( $s, (int) $owner->id );
+			if ( null === $usage['limit'] ) { return ''; }
+			if ( 'organization' === $usage['scope'] ) {
+				/* translators: 1: used organization project slots, 2: total organization project slots. */
+				$text = sprintf( _n( 'Your organization uses %1$d of %2$d active free or trial project slot.', 'Your organization uses %1$d of %2$d active free or trial project slots.', $usage['limit'], 'live-support-tickets' ), $usage['used'], $usage['limit'] );
+			} else {
+				/* translators: 1: used contact project slots, 2: total contact project slots. */
+				$text = sprintf( _n( 'You use %1$d of %2$d active free or trial project slot.', 'You use %1$d of %2$d active free or trial project slots.', $usage['limit'], 'live-support-tickets' ), $usage['used'], $usage['limit'] );
+			}
+			$html = '<p class="vws-project-capacity">' . esc_html( $text ) . ' ' . esc_html__( 'Suspended accounts and non-trial premium plans do not use these slots. Pending verification projects reserve a slot.', 'live-support-tickets' ) . '</p>';
+			if ( null !== $usage['contact_limit'] && 'organization' === $usage['scope'] ) {
+				/* translators: 1: contact project use, 2: per-contact ceiling within an organization. */
+				$html .= '<p>' . esc_html( sprintf( __( 'Your contact uses %1$d of its %2$d project slots within this shared pool.', 'live-support-tickets' ), $usage['contact_used'], $usage['contact_limit'] ) ) . '</p>';
+			}
+			return $html;
+		} catch ( VWS_Lifecycle_Error $error ) { return '<p class="ui message">' . esc_html( $error->getMessage() ) . '</p>'; }
+	}
+
 	/** One account list owns its lifecycle status and actions. */
 	public static function account_overview( VWS_Lifecycle_Store $s, object $owner ) {
-		if ( ! $s->config()['prepared'] ) { return ''; }
-		$html = '';
-		if ( $s->config()['enabled'] ) {
-			$config = $s->config(); $limit = VWS_Lifecycle::free_limit( $s, $owner ); $used = $s->free_count( (int) $owner->id, (int) ( $config['settings']['free_plan'] ?? 0 ) );
-			/* translators: 1: used free projects, 2: allowed free projects. */
-			$html .= '<p>' . esc_html( sprintf( _n( 'You are using %1$d of %2$d active free project slot.', 'You are using %1$d of %2$d active free project slots.', $limit, 'live-support-tickets' ), $used, $limit ) ) . '</p>';
-		}
+		$html = self::quota_overview( $s, $owner );
+		if ( ! $s->config()['prepared'] ) { return $html; }
 		foreach ( $s->query( 'SELECT request_key,object_id FROM vws_lifecycle_operations WHERE contact_id=? AND operation="renew" AND state="committed" ORDER BY created DESC LIMIT 10', 'i', array( (int) $owner->id ) )['rows'] as $pending ) {
 			$html .= self::form_open( (int) $pending['object_id'], 'complete' ) . '<input type="hidden" name="receipt_key" value="' . esc_attr( $pending['request_key'] ) . '"><p>' . esc_html__( 'A renewal was recorded but its support conversation still needs completion. This action does not extend the trial again.', 'live-support-tickets' ) . '</p><button class="ui button" type="submit">' . esc_html__( 'Complete renewal conversation', 'live-support-tickets' ) . '</button></form>';
 		}
@@ -87,15 +103,7 @@ class VWS_Lifecycle_Customer {
 				$html = '<section class="ui segment vws-trials"><h3>' . esc_html__( 'Project access and trials', 'live-support-tickets' ) . '</h3>';
 				if ( isset( $_GET['trial_saved'] ) ) {
 					$html .= '<p role="status">' . esc_html__( 'Your request was saved. Review the current account status below. Service caches can take up to five minutes to apply a change.', 'live-support-tickets' ) . '</p>'; }
-				if ( $s->config()['enabled'] ) {
-					$config = $s->config();
-					$used   = $s->free_count( (int) $owner->id, (int) ( $config['settings']['free_plan'] ?? 0 ) );
-					$limit  = VWS_Lifecycle::free_limit( $s, $owner );
-					/* translators: 1: active free projects, 2: maximum active free projects. */
-					$html .= '<p>' . esc_html( sprintf( _n( 'You are using %1$d of %2$d active free project slot.', 'You are using %1$d of %2$d active free project slots.', $limit, 'live-support-tickets' ), $used, $limit ) ) . '</p>';
-					if ( $used < $limit ) {
-						$html .= '<p>' . esc_html__( 'To add a project, open the VideoWhisper connection screen on that website, sign in with this contact email, and choose Create account. Domain verification is required before a new trial can be used.', 'live-support-tickets' ) . '</p>'; }
-				}
+				$html .= self::quota_overview( $s, $owner );
 				foreach ( $s->query( 'SELECT request_key,object_id FROM vws_lifecycle_operations WHERE contact_id=? AND operation="renew" AND state="committed" ORDER BY created DESC LIMIT 10', 'i', array( (int) $owner->id ) )['rows'] as $pending ) {
 					$html .= self::form_open( (int) $pending['object_id'], 'complete' ) . '<input type="hidden" name="receipt_key" value="' . esc_attr( $pending['request_key'] ) . '"><p>' . esc_html__( 'A renewal was recorded but its support conversation still needs completion. This action does not extend the trial again.', 'live-support-tickets' ) . '</p><button class="ui button" type="submit">' . esc_html__( 'Complete renewal conversation', 'live-support-tickets' ) . '</button></form>';
 				}
@@ -124,29 +132,27 @@ class VWS_Lifecycle_Customer {
 		} catch ( VWS_Lifecycle_Error $e ) {
 			return '<p class="ui message">' . esc_html( $e->getMessage() ) . '</p>'; }
 	}
-	/** Organization incentives expire to their reviewed base plan, without pausing paid accounts. */
+	/** Optional agency trials return to Default; account trial expiry remains independent. */
 	public static function organization() {
 		try {
 			$s = VWS_Lifecycle_Store::connect();
 			try {
-				if ( ! $s->config()['prepared'] ) {
-					return ''; }
 				$c = self::owner();
-				if ( ! $c->organizationId ) {
-					return ''; }
+				if ( ! $c->organizationId ) { return ''; }
+				$html = self::quota_overview( $s, $c );
+				if ( ! $s->config()['enabled'] ) { return $html; }
 				$r = $s->record( 'organization', (int) $c->organizationId );
-				if ( ! $r ) {
-					return ''; }
+				if ( ! $r ) { return $html; }
 				$current = $s->query( 'SELECT organizationPlanId FROM organizations WHERE id=?', 'i', array( (int) $c->organizationId ) )['rows'][0]['organizationPlanId'] ?? 0;
-				$state   = VWS_Lifecycle_Policy::evaluate( $r, $r['policy'], $s->now(), (int) $current, true );
-				$label   = 'paused' === $state['state'] ? __( 'Organization trial ended; base plan applies', 'live-support-tickets' ) : self::state_label( $state['state'] );
-				/* translators: %s: the localized organization trial expiry date. */
-				return '<section class="ui message"><strong>' . esc_html( $label ) . '</strong><p>' . esc_html( sprintf( __( 'Organization trial end date: %s', 'live-support-tickets' ), wp_date( get_option( 'date_format' ), $r['expires_at'] ) ) ) . '</p><p>' . esc_html__( 'Contact support to review an organization incentive extension or a paid plan. Your streaming account plans remain independent.', 'live-support-tickets' ) . '</p><a href="' . esc_url( VWS_Lifecycle::links()['support_url'] ) . '">' . esc_html__( 'Contact support', 'live-support-tickets' ) . '</a></section>';
-			} finally {
-				$s->close(); }
-		} catch ( VWS_Lifecycle_Error $e ) {
-			return '<p>' . esc_html( $e->getMessage() ) . '</p>'; }
+				$state = VWS_Lifecycle_Policy::evaluate( $r, $r['policy'], $s->now(), (int) $current, true );
+				$expired = ( 'paused' === $state['state'] && 'trial_expired' === $state['reason'] ) || ( 'expired' === $r['state'] && (int) ( $r['details']['default_restored']['plan_id'] ?? 0 ) === (int) $current );
+				$label = $expired ? __( 'Organization trial ended; Default plan applies', 'live-support-tickets' ) : self::state_label( $state['state'] );
+				/* translators: %s: localized organization trial expiry date. */
+				return $html . '<section class="ui message"><strong>' . esc_html( $label ) . '</strong><p>' . esc_html( sprintf( __( 'Organization trial end date: %s', 'live-support-tickets' ), wp_date( get_option( 'date_format' ), $r['expires_at'] ) ) ) . '</p><p>' . esc_html__( 'Organization trials are optional agency incentives. Expiry restores the configured Default organization plan and does not suspend account plans. A later paid organization upgrade is preserved.', 'live-support-tickets' ) . '</p><a href="' . esc_url( VWS_Lifecycle::links()['support_url'] ) . '">' . esc_html__( 'Contact support', 'live-support-tickets' ) . '</a></section>';
+			} finally { $s->close(); }
+		} catch ( VWS_Lifecycle_Error $error ) { return '<p>' . esc_html( $error->getMessage() ) . '</p>'; }
 	}
+
 	public static function state_label( string $key ) {
 		$labels = array(
 			'active'                => __( 'Active trial', 'live-support-tickets' ),

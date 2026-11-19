@@ -195,7 +195,7 @@ final class VWS_Accounts_Portal {
 			}
 			$total = (int) $s->query( 'SELECT COUNT(*) AS n FROM accounts a WHERE ' . $where, $types, $values )['rows'][0]['n'];
 			$page  = min( max( 1, absint( self::query( 'accounts_page' ) ) ), max( 1, (int) ceil( $total / 10 ) ) );
-			$rows  = $s->query( 'SELECT a.*,p.name AS plan_name,p.properties AS plan_properties FROM accounts a LEFT JOIN plans p ON p.id=a.planId WHERE ' . $where . ' ORDER BY a.id DESC LIMIT 10 OFFSET ?', $types . 'i', array_merge( $values, array( ( $page - 1 ) * 10 ) ) )['rows'];
+			$rows  = $s->query( 'SELECT a.*,p.id AS native_plan_id,p.name AS plan_name,p.properties AS plan_properties FROM accounts a LEFT JOIN plans p ON p.id=a.planId WHERE ' . $where . ' ORDER BY a.id DESC LIMIT 10 OFFSET ?', $types . 'i', array_merge( $values, array( ( $page - 1 ) * 10 ) ) )['rows'];
 			$html  = '<h2>' . esc_html__( 'My Accounts', 'live-support-tickets' ) . '</h2>' . ( $c->confirmed ? VWS_Lifecycle_Customer::account_overview( $s, $c ) : '' ) . self::search( 'accounts', $q );
 			if ( ! $c->confirmed ) {
 				$html .= '<p class="ui message">' . esc_html__( 'Confirm your contact email before managing renewals or Pro installs. You can still view your existing accounts.', 'live-support-tickets' ) . '</p>'; }
