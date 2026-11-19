@@ -53,7 +53,7 @@ class VWS_Property_Editor {
 				if ( ! isset( $fields[ $key ] ) ) { $fields[ $key ] = $type; }
 			}
 		}
-		if ( 'organization' === $kind && isset( $options['downloadsCatalog'] ) && is_array( $options['downloadsCatalog'] ) ) {
+		if ( in_array( $kind, array( 'plan', 'organization' ), true ) && isset( $options['downloadsCatalog'] ) && is_array( $options['downloadsCatalog'] ) ) {
 			foreach ( $options['downloadsCatalog'] as $item ) {
 				$key = is_array( $item ) && isset( $item['access'] ) && is_string( $item['access'] ) ? $item['access'] : '';
 				if ( preg_match( '/^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$/D', $key ) && ! in_array( $key, array( 'constructor', 'prototype', '__proto__' ), true ) ) {
@@ -75,7 +75,7 @@ class VWS_Property_Editor {
 	public static function render( $kind, $value, $options ) {
 		$fields        = self::definitions( $kind, $options );
 		$download_keys = array();
-		if ( 'organization' === $kind && ! empty( $options['downloadsCatalog'] ) && is_array( $options['downloadsCatalog'] ) ) {
+		if ( in_array( $kind, array( 'plan', 'organization' ), true ) && ! empty( $options['downloadsCatalog'] ) && is_array( $options['downloadsCatalog'] ) ) {
 			foreach ( $options['downloadsCatalog'] as $item ) {
 				if ( is_array( $item ) && isset( $item['access'] ) && is_string( $item['access'] ) && isset( $fields[ $item['access'] ] ) ) {
 					$download_keys[] = $item['access'];
@@ -86,7 +86,7 @@ class VWS_Property_Editor {
 		$config = array(
 			'fields'       => $fields,
 			'downloadKeys' => $download_keys,
-			'downloadHelp' => __( 'A positive value grants download access. For managed Pro plugins, this is also the number of accounts in the organization allowed to run that plugin. Zero denies access.', 'live-support-tickets' ),
+			'downloadHelp' => 'plan' === $kind ? __( 'A positive value includes this download and managed Pro plugin on each account using this plan, without consuming an organization slot. Zero uses the organization allowance, if available.', 'live-support-tickets' ) : __( 'A positive value grants download access and sets the number of organization accounts allowed to run this managed Pro plugin. Accounts covered by their own account plan do not consume these slots. Zero provides no organization allowance.', 'live-support-tickets' ),
 			'typeHelp'     => array(
 				'text'    => __( 'Text', 'live-support-tickets' ),
 				'number'  => __( 'Number', 'live-support-tickets' ),

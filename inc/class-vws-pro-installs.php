@@ -234,6 +234,33 @@ final class VWS_Pro_Installs {
 		return max( 0, min( 100000, (int) $value ) );
 	}
 	/**
+	 * An account-plan entitlement belongs to this account and consumes no shared slot.
+	 *
+	 * @param VWS_Lifecycle_Store $s Account store.
+	 * @param array               $a Current owned account with native plan properties.
+	 * @param object              $c Confirmed contact.
+	 * @param mixed               $properties Effective organization plan properties.
+	 * @param string              $slug Catalog plugin slug.
+	 * @param string              $key Catalog Access key.
+	 * @return array
+	 */
+	public static function entitlement( VWS_Lifecycle_Store $s, array $a, object $c, $properties, string $slug, string $key ) {
+		if ( '' !== $key && self::allowance( $a['plan_properties'] ?? array(), $key ) > 0 ) {
+			return array(
+				'source' => 'account_plan',
+				'limit'  => 1,
+				'used'   => 0,
+			);
+		}
+		$limit = '' !== $key && ! empty( $c->organizationId ) ? self::allowance( $properties, $key ) : 0;
+		$used  = $limit ? (int) $s->query( 'SELECT COUNT(*) AS n FROM vws_pro_installs WHERE organization_id=? AND plugin=? AND state="active" AND lease_until>UNIX_TIMESTAMP() AND account_id<>?', 'isi', array( (int) $c->organizationId, $slug, (int) $a['id'] ) )['rows'][0]['n'] : 0;
+		return array(
+			'source' => $limit ? 'organization_plan' : 'none',
+			'limit'  => $limit,
+			'used'   => $used,
+		);
+	}
+	/**
 	 * Dependency metadata comes from the stored package, including manual CRM uploads.
 	 *
 	 * @param array $item Native download catalog item.
@@ -302,9 +329,8 @@ final class VWS_Pro_Installs {
 			$props = $org ? json_decode( $org['properties'], true ) : array();
 			$out   = array();
 			foreach ( self::catalog() as $slug => $item ) {
-				$limit = self::allowance( $props, $item['access'] );
-				$used  = (int) $s->query( 'SELECT COUNT(*) AS n FROM vws_pro_installs WHERE organization_id=? AND plugin=? AND state="active" AND lease_until>UNIX_TIMESTAMP() AND account_id<>?', 'isi', array( (int) $c->organizationId, $slug, (int) $id ) )['rows'][0]['n'];
-				if ( $limit > $used && ! in_array( $slug, (array) ( $a['properties']['pro_plugins_disabled'] ?? array() ), true ) ) {
+				$grant = self::entitlement( $s, $a, $c, $props, $slug, $item['access'] );
+				if ( $grant['limit'] > $grant['used'] && ! in_array( $slug, (array) ( $a['properties']['pro_plugins_disabled'] ?? array() ), true ) ) {
 					$out[ $slug ] = true; }
 			}
 			return $out;
@@ -432,7 +458,7 @@ final class VWS_Pro_Installs {
 				if ( ! hash_equals( $prior['contact_hash'], self::credential_binding( 'contact|' . $c->pin ) ) || ! hash_equals( $prior['account_hash'], self::credential_binding( 'account|' . $a['token'] ) ) ) {
 					throw new VWS_Lifecycle_Error( __( 'Reconnect with current account credentials.', 'live-support-tickets' ), 'pro_auth', 403 ); }
 			}
-			$result  = $s->locks(
+			$result         = $s->locks(
 				array( 'pro-account:' . $a['id'], 'pro-org:' . (int) $c->organizationId ),
 				function () use ( $s, $a, $c, $site, $domain, $secret, $nonce, $plugins, $register, $operation, $r ) {
 					return $s->transaction(
@@ -486,6 +512,12 @@ final class VWS_Pro_Installs {
 					);
 				}
 			);
+			$client_version = $r->get_param( 'updater_version' );
+			if ( ! is_string( $client_version ) || ! preg_match( '/\A[0-9]+\.[0-9]+\.[0-9]+\z/', $client_version ) || version_compare( $client_version, '1.3.0', '<' ) ) {
+				unset( $result['account_plan'] );
+				foreach ( $result['plugins'] ?? array() as $slug => $item ) {
+					unset( $result['plugins'][ $slug ]['source'] ); }
+			}
 			$payload = wp_json_encode( $result, JSON_UNESCAPED_SLASHES );
 			return new WP_REST_Response(
 				array(
@@ -546,31 +578,48 @@ final class VWS_Pro_Installs {
 		if ( ! empty( $state['enforced'] ) && (int) $state['due_at'] > 0 ) {
 			$valid_until = min( $valid_until, (int) $state['due_at'] );
 		}
-		if ( in_array( $trial['state'], array( 'active', 'warning' ), true ) && $trial['expires_at'] > 0 ) {
-			$valid_until = min( $valid_until, $trial['expires_at'] );
-		}
-		$refresh_at = min( $issued_at + DAY_IN_SECONDS, max( $issued_at, $valid_until - 5 * MINUTE_IN_SECONDS ) );
+		$uses_organization = false;
 		// An organization change cannot keep reservations against its previous plan.
-		$s->query( 'UPDATE vws_pro_installs SET state="inactive",lease_until=0,organization_id=?,contact_id=? WHERE account_id=?', 'iii', array( (int) $c->organizationId, (int) $c->id, (int) $a['id'] ) );
+		$s->query( 'UPDATE vws_pro_installs SET state="not_reported",lease_until=0,organization_id=?,contact_id=? WHERE account_id=?', 'iii', array( (int) $c->organizationId, (int) $c->id, (int) $a['id'] ) );
 		foreach ( $plugins as $slug => $item ) {
-			$key     = $catalog[ $slug ]['access'] ?? '';
-			$limit   = $key ? self::allowance( $props, $key ) : 0;
-			$used    = (int) $s->query( 'SELECT COUNT(*) AS n FROM vws_pro_installs WHERE organization_id=? AND plugin=? AND state="active" AND lease_until>UNIX_TIMESTAMP() AND account_id<>?', 'isi', array( (int) $c->organizationId, $slug, (int) $a['id'] ) )['rows'][0]['n'];
+			$key   = $catalog[ $slug ]['access'] ?? '';
+			$grant = self::entitlement( $s, $a, $c, $props, $slug, $key );
+			$limit = $grant['limit'];
+			$used  = $grant['used'];
+			$lease = $valid_until;
+			if ( 'account_plan' !== $grant['source'] ) {
+				$uses_organization = true;
+				if ( in_array( $trial['state'], array( 'active', 'warning' ), true ) && $trial['expires_at'] > 0 ) {
+					$lease = min( $lease, $trial['expires_at'] );
+				}
+			}
 			$reason  = ! isset( $catalog[ $slug ] ) ? 'not_distributed' : ( ! $allowed_account ? 'account_paused' : ( in_array( $slug, $blocked, true ) ? 'user_disabled' : ( ! $item['active'] ? 'inactive' : ( $limit < 1 ? 'plan_denied' : ( $used >= $limit ? 'limit_reached' : 'allowed' ) ) ) ) );
 			$allowed = 'allowed' === $reason;
 			if ( isset( $catalog[ $slug ] ) ) {
-				$s->query( 'INSERT INTO vws_pro_installs (account_id,plugin,organization_id,contact_id,version,state,lease_until,updated) VALUES (?,?,?,?,?,?,?,UNIX_TIMESTAMP()) ON DUPLICATE KEY UPDATE organization_id=VALUES(organization_id),contact_id=VALUES(contact_id),version=VALUES(version),state=VALUES(state),lease_until=VALUES(lease_until),updated=VALUES(updated)', 'isiissi', array( (int) $a['id'], $slug, (int) $c->organizationId, (int) $c->id, $item['version'], $allowed ? 'active' : $reason, $allowed ? $valid_until : 0 ) ); }
+				$s->query( 'INSERT INTO vws_pro_installs (account_id,plugin,organization_id,contact_id,version,state,lease_until,updated) VALUES (?,?,?,?,?,?,?,UNIX_TIMESTAMP()) ON DUPLICATE KEY UPDATE organization_id=VALUES(organization_id),contact_id=VALUES(contact_id),version=VALUES(version),state=VALUES(state),lease_until=VALUES(lease_until),updated=VALUES(updated)', 'isiissi', array( (int) $a['id'], $slug, (int) $c->organizationId, (int) $c->id, $item['version'], $allowed ? ( 'account_plan' === $grant['source'] ? 'active_account' : 'active' ) : $reason, $allowed ? $lease : 0 ) ); }
 			$out[ $slug ] = array(
 				'allowed' => $allowed,
 				'reason'  => $reason,
 				'limit'   => $limit,
 				'used'    => $used + ( $allowed ? 1 : 0 ),
+				'source'  => $grant['source'],
 			);
 		}
+		if ( $uses_organization && in_array( $trial['state'], array( 'active', 'warning' ), true ) && $trial['expires_at'] > 0 ) {
+			$valid_until = min( $valid_until, $trial['expires_at'] );
+		} elseif ( ! $uses_organization ) {
+			$trial = array(
+				'state'             => 'none',
+				'expires_at'        => 0,
+				'remaining_seconds' => 0,
+			);
+		}
+		$refresh_at = min( $issued_at + DAY_IN_SECONDS, max( $issued_at, $valid_until - 5 * MINUTE_IN_SECONDS ) );
 		return array(
 			'contract'          => self::CONTRACT,
 			'account_id'        => (int) $a['id'],
 			'account_name'      => $a['name'],
+			'account_plan'      => $a['plan_name'] ?? '',
 			'contact_id'        => (int) $c->id,
 			'organization_id'   => (int) $c->organizationId,
 			'organization_plan' => $org['name'] ?? '',
@@ -655,7 +704,7 @@ final class VWS_Pro_Installs {
 			wp_safe_redirect(
 				add_query_arg(
 					array(
-						'vws_account_tab' => 'installs',
+						'vws_account_tab' => 'organization',
 						'pro_saved'       => 1,
 					),
 					VWS_Lifecycle::links()['account_url']
@@ -706,7 +755,7 @@ final class VWS_Pro_Installs {
 		self::migration_review();
 		echo '<p>' . esc_html__( 'Prepare storage first. Enable new managed website connections only after the updater migration review. This does not activate trial restrictions or billing changes.', 'live-support-tickets' ) . '</p><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="vws_pro_setup">';
 		wp_nonce_field( 'vws_pro_setup' );
-		echo '<p><label><input type="checkbox" name="enabled" value="1" ' . checked( ! empty( $s['enabled'] ), true, false ) . '> ' . esc_html__( 'Enable managed Pro website connections', 'live-support-tickets' ) . '</label></p><p>' . esc_html__( 'Each positive download Access property in an organization plan is the number of accounts allowed to run that plugin. Existing software keeps its current behavior until a new dependency-enforcing package is installed. Review legacy domains and allowances before publishing those packages.', 'live-support-tickets' ) . '</p><p>' . esc_html__( 'Status refreshes daily. Existing verified grants have a maximum 72-hour offline lease; explicit disconnection or a received denial stops paid operation immediately. A released slot may remain usable by its previous offline website until that lease expires. Stored security protection and recovery must remain effective.', 'live-support-tickets' ) . '</p><button class="button button-primary">' . esc_html__( 'Prepare storage and save', 'live-support-tickets' ) . '</button></form></div>';
+		echo '<p><label><input type="checkbox" name="enabled" value="1" ' . checked( ! empty( $s['enabled'] ), true, false ) . '> ' . esc_html__( 'Enable managed Pro website connections', 'live-support-tickets' ) . '</label></p><p>' . esc_html__( 'A positive download Access property in an account plan includes that plugin on the account without using an organization slot. Otherwise, a positive organization-plan property sets the shared number of accounts allowed to run it. Existing software keeps its behavior until a dependency-enforcing package is installed. Review domains and allowances before rollout.', 'live-support-tickets' ) . '</p><p>' . esc_html__( 'Status refreshes daily. Existing verified grants have a maximum 72-hour offline lease; explicit disconnection or a received denial stops paid operation immediately. A released slot may remain usable by its previous offline website until that lease expires. Stored security protection and recovery must remain effective.', 'live-support-tickets' ) . '</p><button class="button button-primary">' . esc_html__( 'Prepare storage and save', 'live-support-tickets' ) . '</button></form></div>';
 	}
 	/**
 	 * Show a bounded, read-only migration inventory without customer credentials.

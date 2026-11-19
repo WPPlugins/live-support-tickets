@@ -649,16 +649,13 @@ trait Server {
 		}
 
 		$org_id = intval( $contact->organizationId ?? 0 );
-		if ( ! $org_id ) {
-			return $result;
-		}
 
 		$accountsDB = new \mysqli( $options['accounts_host'], $options['accounts_user'], $options['accounts_pass'], $options['accounts_db'], $options['accounts_port'] );
 		if ( $accountsDB->connect_error ) {
 			return $result;
 		}
 
-		$stmt = $accountsDB->prepare( "SELECT op.name AS planName, op.properties AS planProperties FROM organizations o LEFT JOIN organizationPlans op ON o.organizationPlanId = op.id WHERE o.id = ? LIMIT 1" );
+		$stmt = $org_id ? $accountsDB->prepare( "SELECT op.name AS planName, op.properties AS planProperties FROM organizations o LEFT JOIN organizationPlans op ON o.organizationPlanId = op.id WHERE o.id = ? LIMIT 1" ) : false;
 		if ( $stmt ) {
 			$stmt->bind_param( 'i', $org_id );
 			$stmt->execute();
@@ -676,9 +673,29 @@ trait Server {
 		}
 
 		$trial_store = new \VWS_Lifecycle_Store( $accountsDB );
-		if ( $trial_store->config()['enabled'] ) {
+		if ( $org_id && $trial_store->config()['enabled'] ) {
 			$effective = $trial_store->organization_plan( $org_id );
 			if ( $effective ) { $result['plan_name'] = sanitize_text_field( $effective['name'] ); $result['properties'] = json_decode( $effective['properties'], true ) ?: array(); }
+		}
+		// Account-plan downloads belong only to accounts owned by this authenticated contact.
+		$owned = $trial_store->query( 'SELECT a.id,a.planId,a.contactId,a.properties,a.meta,p.properties AS plan_properties FROM accounts a LEFT JOIN plans p ON p.id=a.planId WHERE a.contactId=? ORDER BY a.id LIMIT 2001', 'i', array( (int) $contact->id ) )['rows'];
+		if ( count( $owned ) <= 2000 ) {
+			$access_keys = array();
+			foreach ( self::downloadsCatalog( $options ) as $item ) {
+				if ( is_array( $item ) && ! self::downloadIsDisabled( $item ) && is_string( $item['access'] ?? null ) && preg_match( '/\A[a-z0-9][a-z0-9_-]{0,99}\z/', $item['access'] ) ) { $access_keys[ $item['access'] ] = true; }
+			}
+			foreach ( $owned as $row ) {
+				$account = $row;
+				$account['properties'] = json_decode( $row['properties'] ?: '{}', true );
+				$account['plan_properties'] = json_decode( $row['plan_properties'] ?: '{}', true );
+				if ( ! is_array( $account['properties'] ) || ! is_array( $account['plan_properties'] ) ) { continue; }
+				$included = array_filter( array_keys( $access_keys ), static fn( $key ) => \VWS_Pro_Installs::allowance( $account['plan_properties'], $key ) > 0 );
+				if ( ! $included ) { continue; }
+				if ( in_array( $trial_store->status( $account )['state'], array( 'paused', 'unavailable', 'verification_required' ), true ) ) { continue; }
+				foreach ( $included as $key ) {
+					if ( \VWS_Pro_Installs::allowance( $account['plan_properties'], $key ) > 0 ) { $result['properties'][ $key ] = max( 1, \VWS_Pro_Installs::allowance( $result['properties'], $key ) ); }
+				}
+			}
 		}
 		$accountsDB->close();
 		return $result;
@@ -1431,7 +1448,8 @@ trait Server {
 			return array( 'ok' => false );
 		}
 
-		$stmt = $mysqli->prepare( "SELECT `id`, `name`, `contactId`, `meta` FROM `accounts` WHERE `token` = ? LIMIT 1" );
+		if ( ! $mysqli->begin_transaction() ) { $mysqli->close(); return array( 'ok' => false ); }
+		$stmt = $mysqli->prepare( "SELECT `id`, `name`, `contactId`, `meta` FROM `accounts` WHERE `token` = ? LIMIT 1 FOR UPDATE" );
 		if ( ! $stmt ) {
 			$mysqli->close();
 			return array( 'ok' => false );
@@ -1451,6 +1469,7 @@ trait Server {
 		if ( ! is_array( $meta ) ) {
 			$meta = array();
 		}
+		$meta = \VWS_Account_Connections::record( $meta, $context );
 
 		$mark_created = ! empty( $extra['mark_created'] );
 		if ( $mark_created && empty( $meta['remote_created_time'] ) ) {
@@ -1512,9 +1531,10 @@ trait Server {
 		if ( $stmt_u ) {
 			$account_id = intval( $account['id'] );
 			$stmt_u->bind_param( 'si', $meta_json, $account_id );
-			$stmt_u->execute();
+			$saved = $stmt_u->execute();
 			$stmt_u->close();
-		}
+		} else { $saved = false; }
+		if ( ! $saved || ! $mysqli->commit() ) { $mysqli->rollback(); $mysqli->close(); return array( 'ok' => false ); }
 
 		$mysqli->close();
 

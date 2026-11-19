@@ -11,7 +11,7 @@ License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.1
-Stable tag: 1.17.0
+Stable tag: 1.18.0
 
 Streamline support with integrated CRM, live chat, and custom contact forms for enhanced user interaction.
 
@@ -186,6 +186,13 @@ Managed Pro connections are independently disabled by default. Administrators ex
 After native administrator consent in VideoWhisper Updater, the website sends its domain/site URL, contact/account proof and installed VideoWhisper Pro slugs, versions and active state. Daily status refreshes are separate from automatic package updates. Runtime decisions use a signed finite local cache with at most a 72-hour lease, shortened to a known enabled trial/inactivity deadline and no request per operation. Explicit local disconnection or received credential denial closes access immediately; a remote preference may take effect on an offline site only when its existing lease expires. Old updater clients are not offered dependency-enforcing Pro packages until their website is verified. This service never enables trial restrictions, billing mutations or new plan grants.
 
 == Changelog ==
+
+= 1.18.0 =
+* Allow a positive account-plan download Access property to include a managed Pro plugin on that account without consuming an organization slot; otherwise use available organization slots.
+* Consolidate install and quota review into Organization. Show installed plugins, plan-adjacent Upgrade and useful warnings on account cards.
+* Replace account-list credentials with bounded reported-plugin/domain history and streaming callback conflict guidance. Retain standalone accounts, native permissions and existing updater connections.
+* Preserve the exact older updater response projection and keep policy, grant and billing activation independent.
+
 
 = 1.17.0 =
 * Consolidate My Accounts actions, domain links, search and ten-item pagination; add membership-scoped Installs with owner preferences and organization account quotas.

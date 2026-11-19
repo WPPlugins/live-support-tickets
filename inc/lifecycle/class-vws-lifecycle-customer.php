@@ -55,13 +55,17 @@ class VWS_Lifecycle_Customer {
 		return $html;
 	}
 	/** Account controls are shared without a second listing. */
-	public static function account_actions( VWS_Lifecycle_Store $s, array $a, array $v ) {
-		$html = '<p class="vws-account-state">' . esc_html( self::state_label( $v['state'] ) );
+	public static function account_actions( VWS_Lifecycle_Store $s, array $a, array $v, bool $show_upgrade = true ) {
+		$warning = in_array( $v['state'], array( 'paused', 'warning', 'verification_required', 'unavailable', 'plan_changed' ), true );
+		$html = 'legacy' !== $v['state'] || $v['due_at'] ? '<p class="vws-account-state">' . esc_html( self::state_label( $v['state'] ) ) : '';
 		if ( $v['due_at'] ) {
 			/* translators: %s: localized account deadline. */
 			$html .= ' · ' . esc_html( sprintf( __( 'Next deadline: %s', 'live-support-tickets' ), wp_date( get_option( 'date_format' ), $v['due_at'] ) ) );
 		}
-		$html .= '</p><div class="vws-account-actions"><a class="ui button small primary" href="' . esc_url( $v['upgrade_url'] ) . '">' . esc_html__( 'Upgrade', 'live-support-tickets' ) . '</a><a class="ui button small" href="' . esc_url( $v['renew_url'] ) . '">' . esc_html( $v['renewable'] ? __( 'Renew trial', 'live-support-tickets' ) : __( 'Details / contact support', 'live-support-tickets' ) ) . '</a>';
+		$html .= $html ? '</p>' : '';
+		$html .= '<div class="vws-account-actions">';
+		if ( $show_upgrade ) { $html .= '<a class="ui button small primary" href="' . esc_url( $v['upgrade_url'] ) . '">' . esc_html__( 'Upgrade', 'live-support-tickets' ) . '</a>'; }
+		if ( $warning || $v['renewable'] ) { $html .= '<a class="ui button small" href="' . esc_url( $v['renew_url'] ) . '">' . esc_html( $v['renewable'] ? __( 'Renew trial', 'live-support-tickets' ) : __( 'Details / contact support', 'live-support-tickets' ) ) . '</a>'; }
 		if ( $s->config()['enabled'] && in_array( $v['state'], array( 'active', 'warning', 'verification_required', 'legacy', 'plan_changed' ), true ) ) { $html .= self::form_open( (int) $a['id'], 'pause' ) . '<button class="ui button small" type="submit">' . esc_html__( 'Pause this project', 'live-support-tickets' ) . '</button></form>'; }
 		if ( $s->config()['prepared'] && $s->self_paused( (int) $a['id'], (int) $a['contactId'] ) ) { $html .= self::form_open( (int) $a['id'], 'resume' ) . '<button class="ui button small" type="submit">' . esc_html__( 'Resume trial', 'live-support-tickets' ) . '</button></form>'; }
 		return $html . '</div>';

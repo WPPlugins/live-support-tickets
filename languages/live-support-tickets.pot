@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Contact Forms, Live Support, CRM, Video Messages 1.17.0\n"
+"Project-Id-Version: Contact Forms, Live Support, CRM, Video Messages 1.18.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/live-support-tickets\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-18T10:49:53+00:00\n"
+"POT-Creation-Date: 2026-11-19T12:36:55+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: live-support-tickets\n"
@@ -746,7 +746,7 @@ msgstr ""
 
 #: inc/billing/class-vws-billing-admin.php:1001
 #: inc/billing/class-vws-billing-admin.php:1111
-#: inc/class-vws-pro-installs.php:726
+#: inc/class-vws-pro-installs.php:775
 msgid "Organization plan"
 msgstr ""
 
@@ -1053,7 +1053,7 @@ msgid "Record manual or non-Stripe evidence"
 msgstr ""
 
 #: inc/billing/class-vws-billing-admin.php:1413
-#: inc/class-vws-accounts-portal.php:259
+#: inc/class-vws-accounts-portal.php:313
 msgid "Contact ID"
 msgstr ""
 
@@ -1292,8 +1292,8 @@ msgstr ""
 
 #: inc/billing/class-vws-billing-admin.php:1544
 #: inc/billing/class-vws-billing-customer.php:399
-#: inc/server.php:3349
-#: inc/server.php:4131
+#: inc/server.php:3369
+#: inc/server.php:4151
 msgid "Pending"
 msgstr ""
 
@@ -1336,7 +1336,7 @@ msgstr ""
 #: inc/billing/class-vws-billing-admin.php:1568
 #: inc/billing/class-vws-billing-review.php:490
 #: inc/options.php:419
-#: inc/server.php:5353
+#: inc/server.php:5373
 msgid "Unknown"
 msgstr ""
 
@@ -1517,7 +1517,7 @@ msgid "Initial payment expired"
 msgstr ""
 
 #: inc/billing/class-vws-billing-customer.php:391
-#: inc/lifecycle/class-vws-lifecycle-customer.php:150
+#: inc/lifecycle/class-vws-lifecycle-customer.php:154
 msgid "Paused"
 msgstr ""
 
@@ -1653,20 +1653,16 @@ msgstr ""
 msgid "Billing is temporarily unavailable. Use the billing portal or contact support."
 msgstr ""
 
-#: inc/billing/class-vws-billing-customer.php:522
+#: inc/billing/class-vws-billing-customer.php:523
 #: inc/options.php:158
 #: inc/options.php:1395
 #: inc/options.php:1631
 msgid "Accounts"
 msgstr ""
 
-#: inc/billing/class-vws-billing-customer.php:523
+#: inc/billing/class-vws-billing-customer.php:524
 #: inc/shortcodes.php:2396
 msgid "Organization"
-msgstr ""
-
-#: inc/billing/class-vws-billing-customer.php:524
-msgid "Installs"
 msgstr ""
 
 #: inc/billing/class-vws-billing-customer.php:531
@@ -2416,156 +2412,203 @@ msgstr ""
 msgid "Account pages"
 msgstr ""
 
+#: inc/class-vws-accounts-portal.php:146
+msgid "Connected plugins"
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:146
+msgid "Plugin"
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:146
+msgid "Website"
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:146
+msgid "First reported"
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:146
+msgid "Last reported"
+msgstr ""
+
 #: inc/class-vws-accounts-portal.php:149
+msgid "Not recorded"
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:154
+msgid "These are connection reports, not a live check that every plugin is still installed. App credentials are available in Configure apps."
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:157
+msgid "Multiple streaming applications or websites have reported this account. They share one loginURL callback and may overwrite each other’s connection settings. Use a separate account for each streaming application or ask support to review the configuration."
+msgstr ""
+
+#. translators: %s: the localized organization trial expiry date.
+#: inc/class-vws-accounts-portal.php:157
+#: inc/lifecycle/class-vws-lifecycle-customer.php:144
+#: inc/lifecycle/class-vws-lifecycle-customer.php:180
+msgid "Contact support"
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:199
 #: inc/options.php:300
 #: inc/options.php:5860
 msgid "My Accounts"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:151
+#: inc/class-vws-accounts-portal.php:201
 msgid "Confirm your contact email before managing renewals or Pro installs. You can still view your existing accounts."
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:153
+#: inc/class-vws-accounts-portal.php:203
 msgid "Your request was saved. Review the account status below."
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:155
+#: inc/class-vws-accounts-portal.php:205
 msgid "No matching accounts found."
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:161
+#: inc/class-vws-accounts-portal.php:211
 #: inc/lifecycle/class-vws-lifecycle-store.php:269
 msgid "Account properties need administrator review."
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:163
+#: inc/class-vws-accounts-portal.php:213
 msgid "Plan needs review"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:166
-#: inc/lifecycle/class-vws-lifecycle-customer.php:64
-#: inc/lifecycle/class-vws-lifecycle-customer.php:106
-#: inc/lifecycle/class-vws-lifecycle-customer.php:176
+#: inc/class-vws-accounts-portal.php:213
+#: inc/lifecycle/class-vws-lifecycle-customer.php:67
+#: inc/lifecycle/class-vws-lifecycle-customer.php:110
+#: inc/lifecycle/class-vws-lifecycle-customer.php:180
 msgid "Upgrade"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:169
+#: inc/class-vws-accounts-portal.php:216
+msgid "Installed plugins"
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:222
 msgid "Edit account"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:170
+#: inc/class-vws-accounts-portal.php:223
 msgid "Statistics"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:173
+#: inc/class-vws-accounts-portal.php:226
 msgid "Service status"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:174
+#: inc/class-vws-accounts-portal.php:227
 msgid "Streams"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:176
+#: inc/class-vws-accounts-portal.php:229
 msgid "Configure apps"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:178
+#: inc/class-vws-accounts-portal.php:231
 msgid "Schedule"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:180
+#: inc/class-vws-accounts-portal.php:233
 msgid "Restreams"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:191
-msgid "Connection details"
-msgstr ""
-
-#: inc/class-vws-accounts-portal.php:191
-#: inc/lifecycle/class-vws-lifecycle-admin.php:169
-msgid "Account ID"
-msgstr ""
-
-#: inc/class-vws-accounts-portal.php:191
-msgid "Account token"
-msgstr ""
-
 #. translators: %d: number of matching accounts.
-#: inc/class-vws-accounts-portal.php:194
+#: inc/class-vws-accounts-portal.php:247
 #, php-format
 msgid "%d account found."
 msgid_plural "%d accounts found."
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/class-vws-accounts-portal.php:214
-#: inc/class-vws-accounts-portal.php:243
+#: inc/class-vws-accounts-portal.php:267
 #: inc/class-vws-pro-installs.php:31
 msgid "Pro installs"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:214
+#: inc/class-vws-accounts-portal.php:267
 msgid "Managed install reporting will appear after the updater connection is prepared. Existing plugin installations are unchanged."
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:224
+#: inc/class-vws-accounts-portal.php:277
 msgid "Ask support for an organization inventory export."
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:229
+#: inc/class-vws-accounts-portal.php:282
 msgid "Organization membership needs review."
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:243
-msgid "Organization usage is shared across accounts. You can change your own accounts; support can review other contacts’ allocations. Disabling Pro here releases its allocation without cancelling hosting or subscriptions. Compatible Pro versions stop after refreshing their status or when their verified access expires, within 72 hours. Older Pro versions need updating to apply these preferences."
+#: inc/class-vws-accounts-portal.php:296
+msgid "Pro installs and organization usage"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:245
+#: inc/class-vws-accounts-portal.php:296
+msgid "An account plan can include a plugin for that account. Other accounts use available organization slots. You can manage your own accounts; support can review other contacts’ allocations. Disabling a plugin releases its organization slot without cancelling hosting or subscriptions. Connected software applies the preference after refreshing or when its verified access expires, within 72 hours."
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:298
 msgid "Your Pro preference was saved. Refresh the connected updater to apply it immediately."
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:250
+#: inc/class-vws-accounts-portal.php:303
 msgid "Organization plan properties need administrator review."
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:259
-msgid "Slot reserved"
+#: inc/class-vws-accounts-portal.php:313
+msgid "Account plan access"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:259
+#: inc/class-vws-accounts-portal.php:313
+msgid "Organization slot reserved"
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:313
 msgid "Slot released"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:259
+#: inc/class-vws-accounts-portal.php:313
 msgid "WordPress user ID"
 msgstr ""
 
+#. translators: %s: native account plan name.
+#: inc/class-vws-accounts-portal.php:316
+#, php-format
+msgid "Included in account plan: %1$s. No organization slot is needed."
+msgstr ""
+
 #. translators: 1: active installations, 2: organization allowance.
-#: inc/class-vws-accounts-portal.php:261
+#: inc/class-vws-accounts-portal.php:319
 #, php-format
 msgid "%1$d of %2$d account slot in use."
 msgid_plural "%1$d of %2$d account slots in use."
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/class-vws-accounts-portal.php:263
-msgid "Allow this plugin"
+#: inc/class-vws-accounts-portal.php:321
+msgid "Disable this plugin"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:263
+#: inc/class-vws-accounts-portal.php:321
 msgid "Disable this plugin and release slot"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:263
+#: inc/class-vws-accounts-portal.php:322
+msgid "Allow this plugin"
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:322
 msgid "Allow Pro on this account"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:263
+#: inc/class-vws-accounts-portal.php:322
 msgid "Disable Pro on this account"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:268
+#: inc/class-vws-accounts-portal.php:327
 msgid "No managed Pro installs reported yet. Update and connect VideoWhisper Updater on each website first."
 msgstr ""
 
@@ -2893,15 +2936,15 @@ msgstr ""
 #: inc/class-vws-organization-contacts.php:34
 #: inc/lead-forms.php:138
 #: inc/options.php:75
-#: inc/server.php:4113
+#: inc/server.php:4133
 #: inc/shortcodes.php:2410
-#: live-support-tickets.php:508
+#: live-support-tickets.php:509
 msgid "Contact"
 msgstr ""
 
 #: inc/class-vws-organization-contacts.php:34
 #: inc/class-vws-service-notifications.php:410
-#: inc/server.php:4137
+#: inc/server.php:4157
 msgid "Status"
 msgstr ""
 
@@ -2929,14 +2972,14 @@ msgstr[1] ""
 
 #: inc/class-vws-organization-contacts.php:46
 #: inc/lifecycle/class-vws-lifecycle-admin.php:165
-#: inc/lifecycle/class-vws-lifecycle-customer.php:114
+#: inc/lifecycle/class-vws-lifecycle-customer.php:118
 #: inc/shortcodes.php:1429
 msgid "Previous"
 msgstr ""
 
 #: inc/class-vws-organization-contacts.php:47
 #: inc/lifecycle/class-vws-lifecycle-admin.php:167
-#: inc/lifecycle/class-vws-lifecycle-customer.php:116
+#: inc/lifecycle/class-vws-lifecycle-customer.php:120
 #: inc/shortcodes.php:1442
 msgid "Next"
 msgstr ""
@@ -2973,152 +3016,156 @@ msgstr ""
 msgid "Invalid plugin inventory."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:372
+#: inc/class-vws-pro-installs.php:398
 msgid "Too many Pro status requests. Retry shortly."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:381
+#: inc/class-vws-pro-installs.php:407
 msgid "Invalid site credential."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:387
+#: inc/class-vws-pro-installs.php:413
 msgid "Too many connection attempts. Retry later."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:393
-#: inc/class-vws-pro-installs.php:400
+#: inc/class-vws-pro-installs.php:419
+#: inc/class-vws-pro-installs.php:426
 msgid "The account connection could not be verified."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:404
+#: inc/class-vws-pro-installs.php:430
 msgid "Wait a minute before verifying this account again."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:418
+#: inc/class-vws-pro-installs.php:444
 msgid "The connected website could not be verified. Keep the updater active and retry."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:422
-#: inc/class-vws-pro-installs.php:433
+#: inc/class-vws-pro-installs.php:448
+#: inc/class-vws-pro-installs.php:459
 msgid "Reconnect with current account credentials."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:429
-#: inc/class-vws-pro-installs.php:449
+#: inc/class-vws-pro-installs.php:455
+#: inc/class-vws-pro-installs.php:475
 msgid "Reconnect this website to its account."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:443
+#: inc/class-vws-pro-installs.php:469
 msgid "The contact changed. Reconnect and retry."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:445
+#: inc/class-vws-pro-installs.php:471
 msgid "The account changed. Reconnect and retry."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:453
+#: inc/class-vws-pro-installs.php:479
 msgid "This account is linked to a different domain. Select an account for this website or contact support."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:457
+#: inc/class-vws-pro-installs.php:483
 msgid "This account already manages another website on this domain. Choose a separate account or ask support to review a transfer."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:465
-#: inc/class-vws-pro-installs.php:644
+#: inc/class-vws-pro-installs.php:491
+#: inc/class-vws-pro-installs.php:693
 msgid "Invalid Pro preference."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:501
+#: inc/class-vws-pro-installs.php:533
 msgid "Pro status is temporarily unavailable. Retry later."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:602
+#: inc/class-vws-pro-installs.php:651
 #: inc/lifecycle/class-vws-lifecycle-store.php:264
 #: inc/server.php:551
 msgid "Account access denied."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:604
+#: inc/class-vws-pro-installs.php:653
 msgid "Invalid plugin."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:649
+#: inc/class-vws-pro-installs.php:698
 msgid "Pro install storage is not ready."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:675
+#: inc/class-vws-pro-installs.php:724
 msgid "Administrator permission is required."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:705
+#: inc/class-vws-pro-installs.php:754
 msgid "Pro install distribution"
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:707
+#: inc/class-vws-pro-installs.php:756
 msgid "Prepare storage first. Enable new managed website connections only after the updater migration review. This does not activate trial restrictions or billing changes."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:709
+#: inc/class-vws-pro-installs.php:758
 msgid "Enable managed Pro website connections"
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:709
-msgid "Each positive download Access property in an organization plan is the number of accounts allowed to run that plugin. Existing software keeps its current behavior until a new dependency-enforcing package is installed. Review legacy domains and allowances before publishing those packages."
+#: inc/class-vws-pro-installs.php:758
+msgid "A positive download Access property in an account plan includes that plugin on the account without using an organization slot. Otherwise, a positive organization-plan property sets the shared number of accounts allowed to run it. Existing software keeps its behavior until a dependency-enforcing package is installed. Review domains and allowances before rollout."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:709
+#: inc/class-vws-pro-installs.php:758
 msgid "Status refreshes daily. Existing verified grants have a maximum 72-hour offline lease; explicit disconnection or a received denial stops paid operation immediately. A released slot may remain usable by its previous offline website until that lease expires. Stored security protection and recovery must remain effective."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:709
+#: inc/class-vws-pro-installs.php:758
 msgid "Prepare storage and save"
 msgstr ""
 
 #. translators: 1: total accounts, 2: accounts with a stored domain, 3: accounts without a stored domain.
-#: inc/class-vws-pro-installs.php:723
+#: inc/class-vws-pro-installs.php:772
 msgid "Migration review"
 msgstr ""
 
 #. translators: 1: total accounts, 2: accounts with a stored domain, 3: accounts without a stored domain.
-#: inc/class-vws-pro-installs.php:723
+#: inc/class-vws-pro-installs.php:772
 #, php-format
 msgid "Accounts: %1$d. With a domain: %2$d. Awaiting verified domain linking: %3$d."
 msgstr ""
 
 #. translators: 1: total accounts, 2: accounts with a stored domain, 3: accounts without a stored domain.
-#: inc/class-vws-pro-installs.php:723
+#: inc/class-vws-pro-installs.php:772
 msgid "Unlinked accounts are linked only after a successful website proof. This review changes no account, plan, trial or grant. Keep existing Pro packages available until their replacement updater and website allowance have been verified."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:726
+#: inc/class-vws-pro-installs.php:775
 msgid "Current organization plugin allowances"
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:726
+#: inc/class-vws-pro-installs.php:775
 msgid "Accounts per plugin"
 msgstr ""
 
 #. translators: 1: plugin name, 2: number of permitted accounts.
-#: inc/class-vws-pro-installs.php:735
+#: inc/class-vws-pro-installs.php:784
 #, php-format
 msgid "%1$s: %2$d"
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:739
+#: inc/class-vws-pro-installs.php:788
 msgid "No managed Pro allowance"
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:743
+#: inc/class-vws-pro-installs.php:792
 msgid "Only the first 200 plans are shown. Review additional plans in Organization plans."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:746
+#: inc/class-vws-pro-installs.php:795
 msgid "The account storage inventory is unavailable. Review the existing account database connection before preparing managed installs."
 msgstr ""
 
 #: inc/class-vws-property-editor.php:89
-msgid "A positive value grants download access. For managed Pro plugins, this is also the number of accounts in the organization allowed to run that plugin. Zero denies access."
+msgid "A positive value includes this download and managed Pro plugin on each account using this plan, without consuming an organization slot. Zero uses the organization allowance, if available."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:89
+msgid "A positive value grants download access and sets the number of organization accounts allowed to run this managed Pro plugin. Accounts covered by their own account plan do not consume these slots. Zero provides no organization allowance."
 msgstr ""
 
 #: inc/class-vws-property-editor.php:91
@@ -3261,8 +3308,8 @@ msgstr ""
 
 #: inc/download-catalog.php:32
 #: inc/download-catalog.php:74
-#: inc/server.php:1073
-#: inc/server.php:1077
+#: inc/server.php:1090
+#: inc/server.php:1094
 msgid "Download not found."
 msgstr ""
 
@@ -3477,12 +3524,12 @@ msgid "Set these properties on the selected account plan or an organization ince
 msgstr ""
 
 #: inc/lifecycle/class-vws-lifecycle-admin.php:110
-#: inc/lifecycle/class-vws-lifecycle-customer.php:161
+#: inc/lifecycle/class-vws-lifecycle-customer.php:165
 msgid "Trial renewal request"
 msgstr ""
 
 #: inc/lifecycle/class-vws-lifecycle-admin.php:111
-#: inc/lifecycle/class-vws-lifecycle-customer.php:161
+#: inc/lifecycle/class-vws-lifecycle-customer.php:165
 msgid "Tell us what you are building and what would help you launch. Your submission opens a support conversation."
 msgstr ""
 
@@ -3565,6 +3612,10 @@ msgstr ""
 
 #: inc/lifecycle/class-vws-lifecycle-admin.php:169
 msgid "Reviewed account exception"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+msgid "Account ID"
 msgstr ""
 
 #: inc/lifecycle/class-vws-lifecycle-admin.php:169
@@ -3749,7 +3800,7 @@ msgstr ""
 #. translators: 1: used free projects, 2: allowed free projects.
 #. translators: 1: active free projects, 2: maximum active free projects.
 #: inc/lifecycle/class-vws-lifecycle-customer.php:50
-#: inc/lifecycle/class-vws-lifecycle-customer.php:91
+#: inc/lifecycle/class-vws-lifecycle-customer.php:95
 #, php-format
 msgid "You are using %1$d of %2$d active free project slot."
 msgid_plural "You are using %1$d of %2$d active free project slots."
@@ -3757,110 +3808,104 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: inc/lifecycle/class-vws-lifecycle-customer.php:53
-#: inc/lifecycle/class-vws-lifecycle-customer.php:96
+#: inc/lifecycle/class-vws-lifecycle-customer.php:100
 msgid "A renewal was recorded but its support conversation still needs completion. This action does not extend the trial again."
 msgstr ""
 
 #: inc/lifecycle/class-vws-lifecycle-customer.php:53
-#: inc/lifecycle/class-vws-lifecycle-customer.php:96
+#: inc/lifecycle/class-vws-lifecycle-customer.php:100
 msgid "Complete renewal conversation"
 msgstr ""
 
 #. translators: %s: localized account deadline.
 #. translators: %s: the localized trial deadline.
-#: inc/lifecycle/class-vws-lifecycle-customer.php:62
-#: inc/lifecycle/class-vws-lifecycle-customer.php:104
+#: inc/lifecycle/class-vws-lifecycle-customer.php:63
+#: inc/lifecycle/class-vws-lifecycle-customer.php:108
 #, php-format
 msgid "Next deadline: %s"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:64
-#: inc/lifecycle/class-vws-lifecycle-customer.php:106
+#: inc/lifecycle/class-vws-lifecycle-customer.php:68
+#: inc/lifecycle/class-vws-lifecycle-customer.php:110
 msgid "Renew trial"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:64
-#: inc/lifecycle/class-vws-lifecycle-customer.php:106
+#: inc/lifecycle/class-vws-lifecycle-customer.php:68
+#: inc/lifecycle/class-vws-lifecycle-customer.php:110
 msgid "Details / contact support"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:65
-#: inc/lifecycle/class-vws-lifecycle-customer.php:108
+#: inc/lifecycle/class-vws-lifecycle-customer.php:69
+#: inc/lifecycle/class-vws-lifecycle-customer.php:112
 msgid "Pause this project"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:66
-#: inc/lifecycle/class-vws-lifecycle-customer.php:110
+#: inc/lifecycle/class-vws-lifecycle-customer.php:70
+#: inc/lifecycle/class-vws-lifecycle-customer.php:114
 msgid "Resume trial"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:83
+#: inc/lifecycle/class-vws-lifecycle-customer.php:87
 msgid "Project access and trials"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:85
+#: inc/lifecycle/class-vws-lifecycle-customer.php:89
 msgid "Your request was saved. Review the current account status below. Service caches can take up to five minutes to apply a change."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:93
+#: inc/lifecycle/class-vws-lifecycle-customer.php:97
 msgid "To add a project, open the VideoWhisper connection screen on that website, sign in with this contact email, and choose Create account. Domain verification is required before a new trial can be used."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:108
+#: inc/lifecycle/class-vws-lifecycle-customer.php:112
 msgid "Pausing releases a free project slot. It does not cancel a subscription or a hosting service."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:138
+#: inc/lifecycle/class-vws-lifecycle-customer.php:142
 msgid "Organization trial ended; base plan applies"
 msgstr ""
 
 #. translators: %s: the localized organization trial expiry date.
-#: inc/lifecycle/class-vws-lifecycle-customer.php:140
+#: inc/lifecycle/class-vws-lifecycle-customer.php:144
 #, php-format
 msgid "Organization trial end date: %s"
 msgstr ""
 
 #. translators: %s: the localized organization trial expiry date.
-#: inc/lifecycle/class-vws-lifecycle-customer.php:140
+#: inc/lifecycle/class-vws-lifecycle-customer.php:144
 msgid "Contact support to review an organization incentive extension or a paid plan. Your streaming account plans remain independent."
 msgstr ""
 
-#. translators: %s: the localized organization trial expiry date.
-#: inc/lifecycle/class-vws-lifecycle-customer.php:140
-#: inc/lifecycle/class-vws-lifecycle-customer.php:176
-msgid "Contact support"
-msgstr ""
-
-#: inc/lifecycle/class-vws-lifecycle-customer.php:148
+#: inc/lifecycle/class-vws-lifecycle-customer.php:152
 msgid "Active trial"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:149
+#: inc/lifecycle/class-vws-lifecycle-customer.php:153
 msgid "Trial deadline approaching"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:151
+#: inc/lifecycle/class-vws-lifecycle-customer.php:155
 msgid "Domain verification required"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:152
+#: inc/lifecycle/class-vws-lifecycle-customer.php:156
 msgid "Plan changed; previous trial no longer applies"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:153
+#: inc/lifecycle/class-vws-lifecycle-customer.php:157
 msgid "Existing account; no trial restriction"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:154
+#: inc/lifecycle/class-vws-lifecycle-customer.php:158
 msgid "Status needs administrator review"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:163
+#: inc/lifecycle/class-vws-lifecycle-customer.php:167
 msgid "Save this account in the website plugin and use Verify domain in its connection screen. For other projects, contact support for DNS verification or an ownership review."
 msgstr ""
 
 #. translators: %d: number of days added by a renewal.
-#: inc/lifecycle/class-vws-lifecycle-customer.php:167
+#: inc/lifecycle/class-vws-lifecycle-customer.php:171
 #, php-format
 msgid "This renewal adds %d day."
 msgid_plural "This renewal adds %d days."
@@ -3868,56 +3913,56 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of automatic renewals still available.
-#: inc/lifecycle/class-vws-lifecycle-customer.php:169
+#: inc/lifecycle/class-vws-lifecycle-customer.php:173
 #, php-format
 msgid "You have %d automatic renewal remaining."
 msgid_plural "You have %d automatic renewals remaining."
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:170
+#: inc/lifecycle/class-vws-lifecycle-customer.php:174
 msgid "Why do you need more time?"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:173
+#: inc/lifecycle/class-vws-lifecycle-customer.php:177
 msgid "Project details and message (optional)"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:173
+#: inc/lifecycle/class-vws-lifecycle-customer.php:177
 msgid "Submit and renew trial"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:175
+#: inc/lifecycle/class-vws-lifecycle-customer.php:179
 msgid "Automatic renewal is not currently available. Upgrade or contact us about development help, student or nonprofit use, client demos, or a longer project."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:176
+#: inc/lifecycle/class-vws-lifecycle-customer.php:180
 msgid "Back to accounts"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:192
+#: inc/lifecycle/class-vws-lifecycle-customer.php:196
 msgid "Review the renewal reason and message before submitting."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:198
+#: inc/lifecycle/class-vws-lifecycle-customer.php:202
 msgid "Invalid renewal receipt."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:202
+#: inc/lifecycle/class-vws-lifecycle-customer.php:206
 msgid "Renewal receipt access denied."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:236
+#: inc/lifecycle/class-vws-lifecycle-customer.php:240
 msgid "Your renewal is recorded, but its conversation needs administrator database preparation. Retry this same submission after support resolves it."
 msgstr ""
 
 #. translators: 1: account ID, 2: renewal reason, 3: customer message.
-#: inc/lifecycle/class-vws-lifecycle-customer.php:271
+#: inc/lifecycle/class-vws-lifecycle-customer.php:275
 #, php-format
 msgid "Trial renewal for account #%1$d. Reason: %2$s. Message: %3$s"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-customer.php:303
+#: inc/lifecycle/class-vws-lifecycle-customer.php:307
 msgid "Your renewal is recorded. Retry this same submission to complete its support conversation without granting another extension."
 msgstr ""
 
@@ -5035,7 +5080,7 @@ msgid "Replace email and resend confirmation"
 msgstr ""
 
 #: inc/options.php:5092
-#: inc/server.php:5415
+#: inc/server.php:5435
 msgid "Created by"
 msgstr ""
 
@@ -5049,7 +5094,7 @@ msgid "Delete Selected"
 msgstr ""
 
 #: inc/options.php:5261
-#: inc/server.php:4129
+#: inc/server.php:4149
 msgid "All"
 msgstr ""
 
@@ -5229,12 +5274,12 @@ msgid "ID"
 msgstr ""
 
 #: inc/options.php:5550
-#: inc/server.php:4138
+#: inc/server.php:4158
 msgid "Created"
 msgstr ""
 
 #: inc/options.php:5551
-#: inc/server.php:4139
+#: inc/server.php:4159
 msgid "Updated"
 msgstr ""
 
@@ -5892,425 +5937,425 @@ msgstr ""
 msgid "Contact access is suspended."
 msgstr ""
 
-#: inc/server.php:919
+#: inc/server.php:936
 msgid "Download Error"
 msgstr ""
 
-#: inc/server.php:934
+#: inc/server.php:951
 msgid "Downloads rate limit exceeded. Please try again later."
 msgstr ""
 
-#: inc/server.php:958
+#: inc/server.php:975
 msgid "Authentication required."
 msgstr ""
 
-#: inc/server.php:1068
+#: inc/server.php:1085
 msgid "Missing download_id."
 msgstr ""
 
-#: inc/server.php:1086
+#: inc/server.php:1103
 msgid "Invalid or expired download token."
 msgstr ""
 
-#: inc/server.php:1105
+#: inc/server.php:1122
 msgid "Authentication required for download access."
 msgstr ""
 
-#: inc/server.php:1115
+#: inc/server.php:1132
 msgid "This download is not available for your plan."
 msgstr ""
 
-#: inc/server.php:1120
+#: inc/server.php:1137
 msgid "Download file not found."
 msgstr ""
 
-#: inc/server.php:2414
+#: inc/server.php:2434
 msgid "Login PIN"
 msgstr ""
 
-#: inc/server.php:2927
+#: inc/server.php:2947
 msgid "Account Reminder"
 msgstr ""
 
-#: inc/server.php:3344
-#: inc/server.php:4130
+#: inc/server.php:3364
+#: inc/server.php:4150
 #: inc/shortcodes.php:4229
 msgid "New"
 msgstr ""
 
-#: inc/server.php:3345
-#: inc/server.php:4132
+#: inc/server.php:3365
+#: inc/server.php:4152
 msgid "Answered"
 msgstr ""
 
-#: inc/server.php:3346
-#: inc/server.php:4134
+#: inc/server.php:3366
+#: inc/server.php:4154
 msgid "Closed"
 msgstr ""
 
-#: inc/server.php:3347
-#: inc/server.php:4135
+#: inc/server.php:3367
+#: inc/server.php:4155
 msgid "Public"
 msgstr ""
 
-#: inc/server.php:3348
-#: inc/server.php:4136
+#: inc/server.php:3368
+#: inc/server.php:4156
 msgid "Locked"
 msgstr ""
 
-#: inc/server.php:3350
-#: inc/server.php:4133
+#: inc/server.php:3370
+#: inc/server.php:4153
 msgid "Pending Answered"
 msgstr ""
 
-#: inc/server.php:3376
+#: inc/server.php:3396
 msgid "#NotFound"
 msgstr ""
 
-#: inc/server.php:3387
+#: inc/server.php:3407
 msgid "Never"
 msgstr ""
 
-#: inc/server.php:3741
+#: inc/server.php:3761
 msgid "Configure a valid Accounts API base URL in plugin settings."
 msgstr ""
 
-#: inc/server.php:3751
+#: inc/server.php:3771
 msgid "Accounts API request failed. Check the configured server URL and TLS settings."
 msgstr ""
 
 #. translators: %d: HTTP status code returned by the Accounts API.
-#: inc/server.php:3756
+#: inc/server.php:3776
 #, php-format
 msgid "Accounts API returned HTTP %d."
 msgstr ""
 
-#: inc/server.php:3913
+#: inc/server.php:3933
 msgid "The account could not be created. No account notification was sent. Please retry or contact support."
 msgstr ""
 
-#: inc/server.php:3961
+#: inc/server.php:3981
 msgid "An existing account uses this domain. Ask support to review ownership before linking it."
 msgstr ""
 
-#: inc/server.php:4109
+#: inc/server.php:4129
 msgid "Open Conversation"
 msgstr ""
 
-#: inc/server.php:4110
+#: inc/server.php:4130
 msgid "Add Contact"
 msgstr ""
 
-#: inc/server.php:4111
+#: inc/server.php:4131
 msgid "Remove Contact"
 msgstr ""
 
-#: inc/server.php:4112
+#: inc/server.php:4132
 msgid "Contact Name"
 msgstr ""
 
-#: inc/server.php:4114
+#: inc/server.php:4134
 msgid "Contact Type"
 msgstr ""
 
-#: inc/server.php:4115
+#: inc/server.php:4135
 #: inc/shortcodes.php:2185
 msgid "Email"
 msgstr ""
 
-#: inc/server.php:4116
+#: inc/server.php:4136
 msgid "Contact Role"
 msgstr ""
 
-#: inc/server.php:4117
+#: inc/server.php:4137
 msgid "Upload"
 msgstr ""
 
-#: inc/server.php:4118
+#: inc/server.php:4138
 msgid "Insert Recording"
 msgstr ""
 
-#: inc/server.php:4119
+#: inc/server.php:4139
 msgid "Unsupported email provider"
 msgstr ""
 
-#: inc/server.php:4120
+#: inc/server.php:4140
 msgid "Email address contains too many dots."
 msgstr ""
 
-#: inc/server.php:4121
+#: inc/server.php:4141
 msgid "Name contains a restricted word."
 msgstr ""
 
-#: inc/server.php:4124
+#: inc/server.php:4144
 msgid "Send"
 msgstr ""
 
-#: inc/server.php:4125
+#: inc/server.php:4145
 msgid "Send Message"
 msgstr ""
 
-#: inc/server.php:4126
+#: inc/server.php:4146
 msgid "Write your message here"
 msgstr ""
 
-#: inc/server.php:4127
+#: inc/server.php:4147
 msgid "Emoticons"
 msgstr ""
 
-#: inc/server.php:4128
+#: inc/server.php:4148
 msgid "Nevermind"
 msgstr ""
 
-#: inc/server.php:4264
+#: inc/server.php:4284
 msgid "My Language"
 msgstr ""
 
-#: inc/server.php:4265
+#: inc/server.php:4285
 msgid "Language you will be using in conversations and target for translations."
 msgstr ""
 
-#: inc/server.php:4343
+#: inc/server.php:4363
 msgid "Unsupported email provider."
 msgstr ""
 
 #. translators: %d: maximum allowed number of dots in email address
-#: inc/server.php:4350
+#: inc/server.php:4370
 #, php-format
 msgid "Email address contains too many dots. Maximum allowed: %d."
 msgstr ""
 
-#: inc/server.php:4674
-#: inc/server.php:8286
+#: inc/server.php:4694
+#: inc/server.php:8306
 msgid "The contact could not be saved. Please try again later."
 msgstr ""
 
-#: inc/server.php:5170
+#: inc/server.php:5190
 msgid "New support message"
 msgstr ""
 
-#: inc/server.php:5171
+#: inc/server.php:5191
 msgid "A new message was posted:"
 msgstr ""
 
-#: inc/server.php:5379
+#: inc/server.php:5399
 msgid "Other"
 msgstr ""
 
-#: inc/server.php:5385
+#: inc/server.php:5405
 msgid "(direct)"
 msgstr ""
 
-#: inc/server.php:5412
+#: inc/server.php:5432
 msgid "Remote created plugin"
 msgstr ""
 
-#: inc/server.php:5413
+#: inc/server.php:5433
 msgid "Created location"
 msgstr ""
 
-#: inc/server.php:5414
+#: inc/server.php:5434
 msgid "Connected plugins (remote tokens)"
 msgstr ""
 
-#: inc/server.php:5416
+#: inc/server.php:5436
 msgid "Lead form"
 msgstr ""
 
-#: inc/server.php:5417
+#: inc/server.php:5437
 msgid "Lead landing page"
 msgstr ""
 
-#: inc/server.php:5418
+#: inc/server.php:5438
 msgid "UTM source"
 msgstr ""
 
-#: inc/server.php:5421
+#: inc/server.php:5441
 msgid "Visitor device OS"
 msgstr ""
 
-#: inc/server.php:5422
+#: inc/server.php:5442
 msgid "Visitor from"
 msgstr ""
 
-#: inc/server.php:5423
+#: inc/server.php:5443
 msgid "Visitor landing page"
 msgstr ""
 
-#: inc/server.php:5935
+#: inc/server.php:5955
 msgid "No attachment was received."
 msgstr ""
 
-#: inc/server.php:5938
+#: inc/server.php:5958
 msgid "A recording must contain exactly one file."
 msgstr ""
 
-#: inc/server.php:5947
+#: inc/server.php:5967
 msgid "The attachment upload failed."
 msgstr ""
 
-#: inc/server.php:5951
+#: inc/server.php:5971
 msgid "This attachment type is not allowed."
 msgstr ""
 
-#: inc/server.php:5955
+#: inc/server.php:5975
 msgid "The attachment exceeds the configured size limit."
 msgstr ""
 
-#: inc/server.php:5975
+#: inc/server.php:5995
 msgid "The uploaded file could not be moved."
 msgstr ""
 
-#: inc/server.php:6353
+#: inc/server.php:6373
 msgid "Contact fields updated."
 msgstr ""
 
-#: inc/server.php:6917
+#: inc/server.php:6937
 msgid "Ticket access code required."
 msgstr ""
 
-#: inc/server.php:7005
+#: inc/server.php:7025
 msgid "Representative access denied."
 msgstr ""
 
-#: inc/server.php:7011
+#: inc/server.php:7031
 msgid "Choose either an attachment or a recording."
 msgstr ""
 
-#: inc/server.php:7014
+#: inc/server.php:7034
 msgid "Some attachments were not received. Please try again."
 msgstr ""
 
-#: inc/server.php:7017
+#: inc/server.php:7037
 msgid "Invalid recording type."
 msgstr ""
 
-#: inc/server.php:7071
+#: inc/server.php:7091
 msgid "Contact participated with messages in this conversation. Cannot remove."
 msgstr ""
 
-#: inc/server.php:7078
+#: inc/server.php:7098
 msgid "Contact was removed from conversation."
 msgstr ""
 
-#: inc/server.php:7093
+#: inc/server.php:7113
 msgid "Tag already exists."
 msgstr ""
 
-#: inc/server.php:7097
+#: inc/server.php:7117
 msgid "Conversation was tagged."
 msgstr ""
 
-#: inc/server.php:7099
+#: inc/server.php:7119
 msgid "Empty tag."
 msgstr ""
 
-#: inc/server.php:7110
+#: inc/server.php:7130
 msgid "Tag not found."
 msgstr ""
 
-#: inc/server.php:7114
+#: inc/server.php:7134
 msgid "Tag removed."
 msgstr ""
 
-#: inc/server.php:7123
+#: inc/server.php:7143
 msgid "Only admins can edit conversation departments."
 msgstr ""
 
-#: inc/server.php:7136
+#: inc/server.php:7156
 msgid "Selected department is not available for this conversation."
 msgstr ""
 
-#: inc/server.php:7155
+#: inc/server.php:7175
 msgid "Conversation department updated."
 msgstr ""
 
-#: inc/server.php:7180
+#: inc/server.php:7200
 msgid "Invalid email address."
 msgstr ""
 
-#: inc/server.php:7252
+#: inc/server.php:7272
 msgid "Contact was added to conversation."
 msgstr ""
 
-#: inc/server.php:7279
+#: inc/server.php:7299
 msgid "Only admins can edit messages."
 msgstr ""
 
-#: inc/server.php:7284
+#: inc/server.php:7304
 msgid "Message edit is empty."
 msgstr ""
 
-#: inc/server.php:7297
+#: inc/server.php:7317
 msgid "Message was not found."
 msgstr ""
 
-#: inc/server.php:7302
+#: inc/server.php:7322
 msgid "Only own messages can be edited."
 msgstr ""
 
 #. translators: 1: editor name, 2: editor contact id, 3: edit date/time
-#: inc/server.php:7323
+#: inc/server.php:7343
 #, php-format
 msgid "Last edited by %1$s (#%2$d) on %3$s."
 msgstr ""
 
-#: inc/server.php:7338
+#: inc/server.php:7358
 msgid "Message edit could not be saved."
 msgstr ""
 
-#: inc/server.php:7340
+#: inc/server.php:7360
 msgid "Message was edited."
 msgstr ""
 
-#: inc/server.php:7806
+#: inc/server.php:7826
 msgid "Cooldown: Please wait a bit before requesting another confirmation email."
 msgstr ""
 
-#: inc/server.php:7816
+#: inc/server.php:7836
 msgid "Contact is not available. Retry using the link from email notification or try registering with a different email provider!"
 msgstr ""
 
-#: inc/server.php:7817
-#: inc/server.php:7959
+#: inc/server.php:7837
+#: inc/server.php:7979
 msgid "This contact was already confirmed."
 msgstr ""
 
-#: inc/server.php:7833
+#: inc/server.php:7853
 msgid "Confirmation email resent. Please check your Inbox (and Spam/Updates folders)."
 msgstr ""
 
-#: inc/server.php:8058
+#: inc/server.php:8078
 msgid "Google reCAPTCHA is enabled but not fully configured."
 msgstr ""
 
-#: inc/server.php:8062
+#: inc/server.php:8082
 msgid "Google reCAPTCHA token is missing. Please retry with JavaScript enabled."
 msgstr ""
 
-#: inc/server.php:8078
+#: inc/server.php:8098
 msgid "Google reCAPTCHA verification request failed. Please retry."
 msgstr ""
 
-#: inc/server.php:8085
+#: inc/server.php:8105
 msgid "Google reCAPTCHA verification returned an invalid response."
 msgstr ""
 
-#: inc/server.php:8093
+#: inc/server.php:8113
 msgid "Google reCAPTCHA verification failed. Please retry."
 msgstr ""
 
-#: inc/server.php:8097
+#: inc/server.php:8117
 msgid "Google reCAPTCHA action mismatch. Please retry."
 msgstr ""
 
 #. translators: %s: score value returned by Google reCAPTCHA
-#: inc/server.php:8105
+#: inc/server.php:8125
 #, php-format
 msgid "Google reCAPTCHA v3 failed. Score: %s. Privacy shields or script blocking may prevent verification. Please retry with Google scripts allowed for this site."
 msgstr ""
 
-#: inc/server.php:8305
+#: inc/server.php:8325
 msgid "Please check your Inbox for confirmation email with link to proceed further. Check Spam folder if not found. Register with a different email if your current mail server does not receive notification for any reason."
 msgstr ""
 
@@ -6690,11 +6735,11 @@ msgid "Organization Plan:"
 msgstr ""
 
 #: inc/shortcodes.php:4056
-msgid "Public downloads are available. Plan-based items require an organization plan property."
+msgid "Public downloads are available. Plan-based items can be included by an owned account plan or your organization plan."
 msgstr ""
 
 #: inc/shortcodes.php:4060
-msgid "No downloads are currently available for your organization plan."
+msgid "No downloads are currently available for your account or organization plans."
 msgstr ""
 
 #: inc/shortcodes.php:4063
@@ -6987,22 +7032,22 @@ msgstr ""
 msgid "Searching..."
 msgstr ""
 
-#: live-support-tickets.php:494
+#: live-support-tickets.php:495
 msgid "Report"
 msgstr ""
 
-#: live-support-tickets.php:679
+#: live-support-tickets.php:680
 msgid "Contact Creator"
 msgstr ""
 
-#: live-support-tickets.php:833
+#: live-support-tickets.php:834
 msgid "Standard WordPress login is disabled. Please use the frontend support login page."
 msgstr ""
 
-#: live-support-tickets.php:835
+#: live-support-tickets.php:836
 msgid "Password recovery is disabled for regular users. Please use the frontend support login options."
 msgstr ""
 
-#: live-support-tickets.php:880
+#: live-support-tickets.php:881
 msgid "Password recovery is disabled for regular users."
 msgstr ""

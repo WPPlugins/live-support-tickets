@@ -4053,11 +4053,11 @@ static function videowhisper_support_downloads( $atts )
 	if ( $planName ) {
 		$htmlCode .= '<p><small>' . esc_html__( 'Organization Plan:', 'live-support-tickets' ) . ' ' . esc_html( $planName ) . '</small></p>';
 	} else {
-		$htmlCode .= '<p><small>' . esc_html__( 'Public downloads are available. Plan-based items require an organization plan property.', 'live-support-tickets' ) . '</small></p>';
+		$htmlCode .= '<p><small>' . esc_html__( 'Public downloads are available. Plan-based items can be included by an owned account plan or your organization plan.', 'live-support-tickets' ) . '</small></p>';
 	}
 
 	if ( empty( $allowedDownloads ) ) {
-		$htmlCode .= '<div class="ui message warning">' . esc_html__( 'No downloads are currently available for your organization plan.', 'live-support-tickets' ) . '</div>';
+		$htmlCode .= '<div class="ui message warning">' . esc_html__( 'No downloads are currently available for your account or organization plans.', 'live-support-tickets' ) . '</div>';
 	} else {
 		$htmlCode .= '<table class="ui celled striped table">';
 		$htmlCode .= '<thead><tr><th>' . esc_html__( 'Name', 'live-support-tickets' ) . '</th><th>' . esc_html__( 'Version', 'live-support-tickets' ) . '</th><th>' . esc_html__( 'Type', 'live-support-tickets' ) . '</th><th>' . esc_html__( 'Description', 'live-support-tickets' ) . '</th><th>' . esc_html__( 'File Size', 'live-support-tickets' ) . '</th><th>' . esc_html__( 'File Date', 'live-support-tickets' ) . '</th><th>' . esc_html__( 'Download', 'live-support-tickets' ) . '</th></tr></thead>';

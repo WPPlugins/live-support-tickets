@@ -518,10 +518,10 @@ class VWS_Billing_Customer {
 		);
 		wp_enqueue_style( 'vws-customer-accounts', plugins_url( 'static/css/customer-accounts.css', dirname( __DIR__, 2 ) . '/live-support-tickets.php' ), array(), VWLS_VERSION );
 		$tab  = isset( $_GET['vws_account_tab'] ) && is_string( $_GET['vws_account_tab'] ) ? sanitize_key( wp_unslash( $_GET['vws_account_tab'] ) ) : 'accounts';
+		if ( 'installs' === $tab ) { $tab = 'organization'; }
 		$tabs = array(
 			'accounts'     => __( 'Accounts', 'live-support-tickets' ),
 			'organization' => __( 'Organization', 'live-support-tickets' ),
-			'installs'     => __( 'Installs', 'live-support-tickets' ),
 		);
 		if ( self::active() ) {
 			$tabs['billing'] = __( 'Billing', 'live-support-tickets' ); }
@@ -535,7 +535,7 @@ class VWS_Billing_Customer {
 		if ( 'billing' === $tab ) {
 			$html .= self::render(); } elseif ( 'organization' === $tab ) {
 			$html .= VWS_Lifecycle_Customer::organization();
-			$html .= VWliveSupport::videowhisper_support_organization( array() ); } elseif ( 'installs' === $tab ) {
+			$html .= VWliveSupport::videowhisper_support_organization( array() );
 			$html .= VWS_Accounts_Portal::installs(); } else {
 			$html .= VWS_Accounts_Portal::accounts( $atts ); }
 			return $html . '</section></div>';

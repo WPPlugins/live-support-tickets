@@ -13,8 +13,11 @@
 .vws-customer-accounts .vws-account-actions { display: flex; flex-wrap: wrap; align-items: start; gap: .5rem; margin-block: .75rem; }
 .vws-customer-accounts .vws-account-actions .ui.button { margin: 0; }
 .vws-customer-accounts .vws-account-actions form { margin: 0; }
+.vws-customer-accounts .vws-account-actions:empty { display: none; }
 .vws-customer-accounts .vws-account-details { margin-block-start: 1rem; padding-block-start: .75rem; border-block-start: 1px solid #e7ebef; }
-.vws-customer-accounts .vws-account-details input { display: block; width: 100%; max-width: 36rem; }
+.vws-customer-accounts .vws-account-plan { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.vws-customer-accounts .vws-installed-plugins { display: flex; flex-wrap: wrap; gap: .4rem; margin-block: .8rem; }
+.vws-customer-accounts .vws-account-details td { overflow-wrap: anywhere; }
 .vws-customer-accounts .vws-account-pagination { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1rem; }
 @media (max-width: 600px) {
  .vws-customer-accounts .vws-accounts-tabs .item { flex: 1 1 auto; justify-content: center; padding-inline: .65rem; }
