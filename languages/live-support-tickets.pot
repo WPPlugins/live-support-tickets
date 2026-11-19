@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Contact Forms, Live Support, CRM, Video Messages 1.19.0\n"
+"Project-Id-Version: Contact Forms, Live Support, CRM, Video Messages 1.19.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/live-support-tickets\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-19T14:31:27+00:00\n"
+"POT-Creation-Date: 2026-11-19T15:05:53+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: live-support-tickets\n"
@@ -1493,7 +1493,7 @@ msgid "Billing response could not be read."
 msgstr ""
 
 #: inc/billing/class-vws-billing-customer.php:385
-#: inc/class-vws-property-editor.php:92
+#: inc/class-vws-property-editor.php:96
 msgid "Trial"
 msgstr ""
 
@@ -2991,7 +2991,7 @@ msgstr ""
 #: inc/options.php:75
 #: inc/server.php:4067
 #: inc/shortcodes.php:2410
-#: live-support-tickets.php:510
+#: live-support-tickets.php:511
 msgid "Contact"
 msgstr ""
 
@@ -3213,11 +3213,11 @@ msgstr ""
 msgid "The account storage inventory is unavailable. Review the existing account database connection before preparing managed installs."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:93
+#: inc/class-vws-property-editor.php:97
 msgid "Optional trial, renewal, inactivity and free-account policy. Opening this section does not enable restrictions or change a plan."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:97
+#: inc/class-vws-property-editor.php:101
 #: inc/options.php:167
 #: inc/options.php:313
 #: inc/options.php:5851
@@ -3225,135 +3225,139 @@ msgstr ""
 msgid "Downloads"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:98
+#: inc/class-vws-property-editor.php:102
 msgid "Select items included on each account using this plan, without consuming organization slots. Unchecked items can still use an available organization slot. Existing values are preserved until you change a checkbox."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:98
+#: inc/class-vws-property-editor.php:102
 msgid "Set the number of organization accounts allowed to use each item. Accounts covered by their own account plan do not consume these slots. Zero provides no organization allowance."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:102
+#: inc/class-vws-property-editor.php:106
 msgid "Streaming Server"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:103
+#: inc/class-vws-property-editor.php:107
 msgid "Streaming capabilities for accounts using this plan."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:107
+#: inc/class-vws-property-editor.php:111
 msgid "Site Manager Server"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:108
+#: inc/class-vws-property-editor.php:112
 msgid "Relay users, request rates, context and attachment capabilities. Server policy and reviewed site permissions still apply."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:112
+#: inc/class-vws-property-editor.php:116
 msgid "Other properties"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:113
+#: inc/class-vws-property-editor.php:117
 msgid "Additional configured fields, including organization account limits. Unlisted properties remain available in the manual JSON editor."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:167
-msgid "Shared organization pool for active free and trial accounts across all contacts. Suspended and non-trial premium accounts do not consume slots. Pro-plugin allowances are separate."
-msgstr ""
-
-#: inc/class-vws-property-editor.php:168
-msgid "Optional per-contact ceiling, from zero to 100, within the shared organization pool. It cannot increase the organization total."
-msgstr ""
-
-#: inc/class-vws-property-editor.php:168
-msgid "Per-contact trial-policy default when no organization project allowance is configured. Shared organization capacity and explicit per-contact overrides still apply."
-msgstr ""
-
-#: inc/class-vws-property-editor.php:169
-msgid "Optional agency trial: enrolled organizations return to the configured Default organization plan after expiry. Their account plans remain independent."
-msgstr ""
-
-#: inc/class-vws-property-editor.php:169
-msgid "Opt-in account trial: enrolled accounts pause on expiry. Accounts on this trial plan count toward free/trial project capacity even when the plan includes premium features."
-msgstr ""
-
-#: inc/class-vws-property-editor.php:170
-msgid "Organization trials use the configured Default organization plan. Account trials pause instead of switching plans. This legacy property does not override that behavior."
-msgstr ""
-
 #: inc/class-vws-property-editor.php:171
-msgid "Character allowance for the Promptaur user’s private cross-site text summary stored on the relay server. Uses the highest effective allowance among accessible accounts with advanced context enabled, with a 12,000-character minimum and 50,000-character maximum. Account overrides can change the effective value. This is not a workspace document or total-storage limit."
+msgid "Maximum frames per second. Legacy framerate is read for compatibility; conflicting positive limits use the lower value. Opening the editor preserves the original JSON. Changing this field writes frameRate and removes its legacy alias. Update the streaming server before migrating saved properties."
 msgstr ""
 
 #: inc/class-vws-property-editor.php:172
-msgid "Makes advanced context eligible for accounts on this plan. It does not grant tool permissions. The shared-text allowance only considers eligible accessible accounts."
+msgid "Shared organization pool for active free and trial accounts across all contacts. Suspended and non-trial premium accounts do not consume slots. Pro-plugin allowances are separate."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:173
+msgid "Optional per-contact ceiling, from zero to 100, within the shared organization pool. It cannot increase the organization total."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:173
+msgid "Per-contact trial-policy default when no organization project allowance is configured. Shared organization capacity and explicit per-contact overrides still apply."
 msgstr ""
 
 #: inc/class-vws-property-editor.php:174
-msgid "A positive value includes this download and managed Pro plugin on each account using this plan, without consuming an organization slot. Zero uses the organization allowance, if available."
+msgid "Optional agency trial: enrolled organizations return to the configured Default organization plan after expiry. Their account plans remain independent."
 msgstr ""
 
 #: inc/class-vws-property-editor.php:174
-msgid "A positive value grants download access and sets the number of organization accounts allowed to run this managed Pro plugin. Accounts covered by their own account plan do not consume these slots. Zero provides no organization allowance."
+msgid "Opt-in account trial: enrolled accounts pause on expiry. Accounts on this trial plan count toward free/trial project capacity even when the plan includes premium features."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:175
+msgid "Organization trials use the configured Default organization plan. Account trials pause instead of switching plans. This legacy property does not override that behavior."
 msgstr ""
 
 #: inc/class-vws-property-editor.php:176
+msgid "Character allowance for the Promptaur user’s private cross-site text summary stored on the relay server. Uses the highest effective allowance among accessible accounts with advanced context enabled, with a 12,000-character minimum and 50,000-character maximum. Account overrides can change the effective value. This is not a workspace document or total-storage limit."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:177
+msgid "Makes advanced context eligible for accounts on this plan. It does not grant tool permissions. The shared-text allowance only considers eligible accessible accounts."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:179
+msgid "A positive value includes this download and managed Pro plugin on each account using this plan, without consuming an organization slot. Zero uses the organization allowance, if available."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:179
+msgid "A positive value grants download access and sets the number of organization accounts allowed to run this managed Pro plugin. Accounts covered by their own account plan do not consume these slots. Zero provides no organization allowance."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:181
 #: inc/options.php:6584
 #: inc/options.php:8214
 msgid "Text"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:177
+#: inc/class-vws-property-editor.php:182
 msgid "Number"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:178
+#: inc/class-vws-property-editor.php:183
 msgid "True or false"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:179
+#: inc/class-vws-property-editor.php:184
 msgid "JSON value"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:181
+#: inc/class-vws-property-editor.php:186
 msgid "Structured editing requires a JSON object with unique property names. Correct the manual JSON first."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:182
+#: inc/class-vws-property-editor.php:187
 msgid "Correct the highlighted property value before continuing."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:183
-#: inc/class-vws-property-editor.php:186
+#: inc/class-vws-property-editor.php:188
+#: inc/class-vws-property-editor.php:191
 msgid "Not set"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:184
+#: inc/class-vws-property-editor.php:189
 msgid "True"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:185
+#: inc/class-vws-property-editor.php:190
 msgid "False"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:188
+#: inc/class-vws-property-editor.php:193
 #: inc/options.php:479
 msgid "Properties"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:191
+#: inc/class-vws-property-editor.php:196
 msgid "Edit common properties"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:192
+#: inc/class-vws-property-editor.php:197
 msgid "Only changed fields are applied. Clear a field to remove it. Other properties are preserved."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:193
+#: inc/class-vws-property-editor.php:198
 msgid "Changes to review before saving"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:194
+#: inc/class-vws-property-editor.php:199
 msgid "Configure property fields"
 msgstr ""
 
@@ -7170,22 +7174,22 @@ msgstr ""
 msgid "Searching..."
 msgstr ""
 
-#: live-support-tickets.php:496
+#: live-support-tickets.php:497
 msgid "Report"
 msgstr ""
 
-#: live-support-tickets.php:681
+#: live-support-tickets.php:682
 msgid "Contact Creator"
 msgstr ""
 
-#: live-support-tickets.php:835
+#: live-support-tickets.php:836
 msgid "Standard WordPress login is disabled. Please use the frontend support login page."
 msgstr ""
 
-#: live-support-tickets.php:837
+#: live-support-tickets.php:838
 msgid "Password recovery is disabled for regular users. Please use the frontend support login options."
 msgstr ""
 
-#: live-support-tickets.php:882
+#: live-support-tickets.php:883
 msgid "Password recovery is disabled for regular users."
 msgstr ""

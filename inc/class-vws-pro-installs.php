@@ -299,6 +299,69 @@ final class VWS_Pro_Installs {
 		return $version;
 	}
 	/**
+	 * Read bounded prerequisite metadata from the authorized stored plugin ZIP.
+	 * Headers describe installation readiness and never grant download access.
+	 *
+	 * @param array $item Catalog item.
+	 * @return array
+	 */
+	public static function plugin_dependencies( array $item ) {
+		$empty = array( 'requires_plugins' => array(), 'requires_any_plugins' => array() );
+		if ( ! in_array( $item['type'] ?? '', array( 'plugin', 'wp_plugin' ), true ) || ! class_exists( 'ZipArchive' ) ) {
+			return $empty;
+		}
+		$file = VWliveSupport::downloadResolvePath( $item );
+		if ( ! $file || ! is_readable( $file ) ) {
+			return $empty;
+		}
+		$key = 'vws_package_dependencies_' . hash( 'sha256', $file . '|' . filesize( $file ) . '|' . filemtime( $file ) . '|' . ( $item['package_sha256'] ?? '' ) );
+		$cached = get_transient( $key );
+		if ( is_array( $cached ) ) {
+			return $cached;
+		}
+		$zip = new ZipArchive();
+		$out = $empty;
+		if ( true === $zip->open( $file ) ) {
+			try {
+				$found = false;
+				if ( $zip->numFiles > 20000 ) {
+					$out['requires_plugins'] = false;
+				} else {
+					for ( $i = 0; $i < $zip->numFiles; ++$i ) {
+						$name = $zip->getNameIndex( $i );
+						if ( ! is_string( $name ) || ! preg_match( '~\A[a-z0-9][a-z0-9-]*/(?:trunk/)?[^/]+\.php\z~', $name ) ) {
+							continue;
+						}
+						$header = $zip->getFromIndex( $i, 8192 );
+						if ( ! is_string( $header ) || ! preg_match( '/^[ 	*#\/]*Plugin Name:/mi', $header ) ) {
+							continue;
+						}
+						if ( $found ) {
+							$out['requires_plugins'] = false;
+							break;
+						}
+						$found = true;
+						foreach ( array( 'Requires Plugins' => 'requires_plugins', 'Requires Any Plugins' => 'requires_any_plugins' ) as $label => $field ) {
+							if ( preg_match( '/^[ 	*#\/]*' . preg_quote( $label, '/' ) . ':[ 	]*([^\r\n]*)/mi', $header, $value ) ) {
+								$slugs = '' === trim( $value[1] ) ? array() : array_map( 'trim', explode( ',', $value[1] ) );
+								$valid = count( $slugs ) <= 20;
+								foreach ( $slugs as $slug ) {
+									$valid = $valid && strlen( $slug ) <= 100 && (bool) preg_match( '/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/', $slug );
+								}
+								$out[ $field ] = $valid ? array_values( array_unique( $slugs ) ) : false;
+							}
+						}
+					}
+				}
+			} finally {
+				$zip->close();
+			}
+		}
+		set_transient( $key, $out, DAY_IN_SECONDS );
+		return $out;
+	}
+
+	/**
 	 * Old/unmigrated clients never receive dependency-enforcing updates automatically.
 	 *
 	 * @param WP_REST_Request $r Untrusted REST request.

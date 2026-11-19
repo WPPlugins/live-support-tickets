@@ -15,7 +15,7 @@ class VWS_Property_Editor {
 	public static function defaults() {
 		return array(
 			'account'      => "loginURL|text\nstreamUrl|text\nstreamsUrl|text\nnotifyUrl|text\nrestreamURL|text\nbroadcastPin|text\nplaybackPin|text\nrestrictPublish|text\nsuspended|boolean\nschedule|number\nschedulePath|text\nrecord|number\nrecordUser|text\nrecordPath|text\nrecordClean|number",
-			'plan'         => "connections|number\ntotalBitrate|number\nbitrate|number\naudioBitrate|number\nwidth|number\nheight|number\nframeRate|number\nframerate|number\nstreamPlayers|number\nrecord|number\nrestream|number\nrestreamMax|number\nrestreamConcurrent|number\nschedule|number\nscheduleMax|number\nsite-manager-users|number\nsite-manager-rate-x|number\nsite-manager-context-advanced|number\nsite-manager-context-shared-max-chars|number\nsite-manager-attachment-types|json\nsite-manager-attachment-max-mb|number\nsite-manager-attachment-uploads-per-hour-user|number\nsite-manager-attachment-uploads-per-hour-server-user|number\nsite-manager-attachment-uploads-per-hour-account|number",
+			'plan'         => "connections|number\ntotalBitrate|number\nbitrate|number\naudioBitrate|number\nwidth|number\nheight|number\nframeRate|number\nstreamPlayers|number\nrecord|number\nrestream|number\nrestreamMax|number\nrestreamConcurrent|number\nschedule|number\nscheduleMax|number\nsite-manager-users|number\nsite-manager-rate-x|number\nsite-manager-context-advanced|number\nsite-manager-context-shared-max-chars|number\nsite-manager-attachment-types|json\nsite-manager-attachment-max-mb|number\nsite-manager-attachment-uploads-per-hour-user|number\nsite-manager-attachment-uploads-per-hour-server-user|number\nsite-manager-attachment-uploads-per-hour-account|number",
 			'organization' => 'accounts|number',
 		);
 	}
@@ -72,6 +72,10 @@ class VWS_Property_Editor {
 				}
 			}
 		}
+		if ( isset( $fields['framerate'] ) ) {
+			$fields['frameRate'] = $fields['frameRate'] ?? $fields['framerate'];
+			unset( $fields['framerate'] );
+		}
 		return $fields;
 	}
 
@@ -115,7 +119,7 @@ class VWS_Property_Editor {
 			),
 		);
 		$trial     = array( 'vws_trial_enabled', 'vws_trial_days', 'vws_trial_renew_days', 'vws_trial_renew_limit', 'vws_inactivity_days', 'vws_warning_days', 'vws_legacy_inactivity_days', 'vws_free_accounts', 'vws_domain_required', 'vws_trial_fallback_plan' );
-		$streaming = array( 'connections', 'totalBitrate', 'bitrate', 'audioBitrate', 'width', 'height', 'frameRate', 'framerate', 'streamPlayers', 'record', 'restream', 'restreamMax', 'restreamConcurrent', 'schedule', 'scheduleMax' );
+		$streaming = array( 'connections', 'totalBitrate', 'bitrate', 'audioBitrate', 'width', 'height', 'frameRate', 'streamPlayers', 'record', 'restream', 'restreamMax', 'restreamConcurrent', 'schedule', 'scheduleMax' );
 		foreach ( $fields as $key => $type ) {
 			if ( in_array( $key, $download_keys, true ) ) {
 				$group = 'downloads';
@@ -164,6 +168,7 @@ class VWS_Property_Editor {
 			'downloadNames'      => $download_names,
 			'downloadCheckboxes' => 'plan' === $kind,
 			'fieldHelp'          => array(
+				'frameRate'                             => __( 'Maximum frames per second. Legacy framerate is read for compatibility; conflicting positive limits use the lower value. Opening the editor preserves the original JSON. Changing this field writes frameRate and removes its legacy alias. Update the streaming server before migrating saved properties.', 'live-support-tickets' ),
 				'accounts'                              => __( 'Shared organization pool for active free and trial accounts across all contacts. Suspended and non-trial premium accounts do not consume slots. Pro-plugin allowances are separate.', 'live-support-tickets' ),
 				'vws_free_accounts'                     => 'organization' === $kind ? __( 'Optional per-contact ceiling, from zero to 100, within the shared organization pool. It cannot increase the organization total.', 'live-support-tickets' ) : __( 'Per-contact trial-policy default when no organization project allowance is configured. Shared organization capacity and explicit per-contact overrides still apply.', 'live-support-tickets' ),
 				'vws_trial_enabled'                     => 'organization' === $kind ? __( 'Optional agency trial: enrolled organizations return to the configured Default organization plan after expiry. Their account plans remain independent.', 'live-support-tickets' ) : __( 'Opt-in account trial: enrolled accounts pause on expiry. Accounts on this trial plan count toward free/trial project capacity even when the plan includes premium features.', 'live-support-tickets' ),

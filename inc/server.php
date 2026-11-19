@@ -978,6 +978,7 @@ trait Server {
 			}
 
 			$token = self::downloadTokenGenerate( $item_id, intval( $contact->id ), $token_ttl );
+			$dependencies = \VWS_Pro_Installs::plugin_dependencies( $item );
 
 			$available[] = array(
 				'id'           => $item_id,
@@ -992,6 +993,8 @@ trait Server {
 				'updated_time' => intval( $item['updated_time'] ?? 0 ),
 				'download_url' => self::downloadEndpointUrl( $item_id, $token ),
 				'requires_updater' => $minimum_updater,
+				'requires_plugins' => $dependencies['requires_plugins'],
+				'requires_any_plugins' => $dependencies['requires_any_plugins'],
 			);
 		}
 
@@ -2950,7 +2953,7 @@ trait Server {
 
 			$plan_props = array();
 			if ( ! empty( $row['plan_properties'] ) ) {
-				$plan_props = json_decode( $row['plan_properties'], true );
+				$plan_props = \VideoWhisper_Streaming_Properties_V1::normalize( json_decode( $row['plan_properties'], true ) );
 				if ( ! is_array( $plan_props ) ) $plan_props = array();
 			}
 
@@ -2961,7 +2964,7 @@ trait Server {
 				'plan_id'         => intval( $row['planId'] ),
 				'plan_name'       => $row['plan_name'] ?? '',
 				'lifecycle'       => \VWS_Lifecycle::summary( new \VWS_Lifecycle_Store( $mysqli ), ( new \VWS_Lifecycle_Store( $mysqli ) )->account( (int) $row['id'] ) ),
-				'plan_properties' => $plan_props,
+				'plan_properties' => \VideoWhisper_Streaming_Properties_V1::for_legacy_client( $plan_props ),
 				'created'         => intval( $row['created'] ),
 			);
 		}
@@ -3058,10 +3061,10 @@ trait Server {
 			$stmtP->close();
 
 			if ( $planRow ) {
-				$plan = json_decode( $planRow['properties'], true );
+				$plan = \VideoWhisper_Streaming_Properties_V1::normalize( json_decode( $planRow['properties'], true ) );
 				$settings['planName'] = $planRow['name'];
 				if ( is_array( $plan ) ) {
-					$settings['planProperties'] = wp_json_encode( $plan );
+					$settings['planProperties'] = wp_json_encode( \VideoWhisper_Streaming_Properties_V1::for_legacy_client( $plan ) );
 					// webrtc* keys for webcamapp
 					$planKeys = array( 'bitrate' => 'webrtcVideoBitrate', 'audioBitrate' => 'webrtcAudioBitrate', 'maxWidth' => 'webrtcVideoWidth', 'maxHeight' => 'webrtcVideoHeight', 'maxFramerate' => 'webrtcVideoFramerate', 'maxConnections' => 'maxConnections' );
 					foreach ( $planKeys as $pk => $sk ) {
@@ -3072,7 +3075,7 @@ trait Server {
 					if ( ! empty( $plan['audioBitrate'] ) )   $settings['maxAudioBitrate']  = $plan['audioBitrate'];
 					if ( ! empty( $plan['width'] ) )          $settings['maxWidth']          = $plan['width'];
 					if ( ! empty( $plan['height'] ) )         $settings['maxHeight']         = $plan['height'];
-					if ( ! empty( $plan['framerate'] ) )      $settings['maxFramerate']      = $plan['framerate'];
+					if ( ! empty( $plan['frameRate'] ) ) { $settings['maxFramerate'] = $plan['frameRate']; $settings['webrtcVideoFramerate'] = $plan['frameRate']; }
 					if ( ! empty( $plan['connections'] ) )    $settings['totalConnections']  = $plan['connections'];
 					if ( ! empty( $plan['totalBitrate'] ) )   $settings['totalBitrate']      = $plan['totalBitrate'];
 				}
@@ -3146,10 +3149,10 @@ trait Server {
 
 			if ( $planRow ) {
 				$info['plan_name'] = $planRow['name'];
-				$plan = json_decode( $planRow['properties'], true );
+				$plan = \VideoWhisper_Streaming_Properties_V1::normalize( json_decode( $planRow['properties'], true ) );
 				if ( is_array( $plan ) ) {
 					$info['plan'] = array();
-					$displayKeys = array( 'bitrate' => 'Video Bitrate (kbps)', 'audioBitrate' => 'Audio Bitrate (kbps)', 'width' => 'Max Width', 'height' => 'Max Height', 'framerate' => 'Max Framerate', 'connections' => 'Max Connections', 'totalBitrate' => 'Total Bitrate (kbps)' );
+					$displayKeys = array( 'bitrate' => 'Video Bitrate (kbps)', 'audioBitrate' => 'Audio Bitrate (kbps)', 'width' => 'Max Width', 'height' => 'Max Height', 'frameRate' => 'Max Framerate', 'connections' => 'Max Connections', 'totalBitrate' => 'Total Bitrate (kbps)' );
 					foreach ( $displayKeys as $pk => $label ) {
 						if ( ! empty( $plan[ $pk ] ) ) {
 							$info['plan'][ $label ] = $plan[ $pk ];

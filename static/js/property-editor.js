@@ -105,6 +105,7 @@
 			invalid = Array.from(fields.querySelectorAll('input, select')).some(el => !el.checkValidity());
 			status.textContent = invalid ? config.invalidValue : '';
 			if (input.validationMessage) return;
+			if (key === 'frameRate') entries = entries.filter(e => e.key !== 'framerate');
 			const index = entries.findIndex(e => e.key === key);
 			if (replacement === null) { if (index >= 0) entries.splice(index, 1); }
 			else if (index >= 0) entries[index].raw = replacement;
@@ -133,7 +134,12 @@
 				const input = document.createElement(type === 'boolean' ? 'select' : 'input');
 				input.id = 'vws-property-' + rootIndex + '-' + fieldIndex++;
 				label.htmlFor = input.id;
-				const current = entries.find(e => e.key === key);
+				let current = entries.find(e => e.key === key);
+				if (key === 'frameRate') {
+					const candidates = entries.filter(e => e.key === 'frameRate' || e.key === 'framerate');
+					const limits = candidates.filter(e => ['number', 'string'].includes(typeof JSON.parse(e.raw)) && Number.isFinite(Number(JSON.parse(e.raw))) && Number(JSON.parse(e.raw)) > 0);
+					current = limits.length ? limits.reduce((a,b) => Number(JSON.parse(a.raw)) <= Number(JSON.parse(b.raw)) ? a : b) : current || candidates[0];
+				}
 				if (checkbox) {
 					input.type = 'checkbox';
 					const parsed = current ? JSON.parse(current.raw) : null;

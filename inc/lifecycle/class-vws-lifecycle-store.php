@@ -264,7 +264,7 @@ class VWS_Lifecycle_Store {
 			throw new VWS_Lifecycle_Error( __( 'Account access denied.', 'live-support-tickets' ), 'lifecycle_owner', 403 );
 		}
 		$row['properties']      = json_decode( $row['properties'] ?: '{}', true );
-		$row['plan_properties'] = json_decode( $row['plan_properties'] ?: '{}', true );
+		$row['plan_properties'] = VideoWhisper_Streaming_Properties_V1::normalize( json_decode( $row['plan_properties'] ?: '{}', true ) );
 		if ( ! is_array( $row['properties'] ) || ! is_array( $row['plan_properties'] ) ) {
 			throw new VWS_Lifecycle_Error( __( 'Account properties need administrator review.', 'live-support-tickets' ), 'lifecycle_properties', 503 );
 		}

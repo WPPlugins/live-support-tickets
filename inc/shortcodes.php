@@ -2810,7 +2810,7 @@ $htmlCode .= '<br/></form>';
 						$restreams = isset($restreamsResponse['restreams'][$account['name']]) ? $restreamsResponse['restreams'][$account['name']] : array();
 						$status = $restreamsResponse['status'];
 						$processStats = isset($restreamsResponse['processStats']) ? $restreamsResponse['processStats'] : array();
-						$planInfo = isset($restreamsResponse['plan']) ? $restreamsResponse['plan'] : array();
+						$planInfo = \VideoWhisper_Streaming_Properties_V1::normalize( isset($restreamsResponse['plan']) ? $restreamsResponse['plan'] : array() );
 
 						$totalRestreams = count($restreams);
 						
@@ -3034,7 +3034,7 @@ $htmlCode .= '<br/></form>';
 							if (isset($planInfo['bitrate'])) $htmlCode .= '<div class="item"><i class="right triangle icon"></i> Max Bitrate: ' . intval($planInfo['bitrate']) . ' kbps</div>';
 							if (isset($planInfo['totalBitrate'])) $htmlCode .= '<div class="item"><i class="right triangle icon"></i> Total Bitrate: ' . intval($planInfo['totalBitrate']) . ' kbps</div>';
 							if (isset($planInfo['width']) && isset($planInfo['height'])) $htmlCode .= '<div class="item"><i class="right triangle icon"></i> Max Resolution: ' . intval($planInfo['width']) . 'x' . intval($planInfo['height']) . '</div>';
-							if (isset($planInfo['framerate'])) $htmlCode .= '<div class="item"><i class="right triangle icon"></i> Max Framerate: ' . intval($planInfo['framerate']) . ' fps</div>';
+							if (isset($planInfo['frameRate'])) $htmlCode .= '<div class="item"><i class="right triangle icon"></i> Max Framerate: ' . intval($planInfo['frameRate']) . ' fps</div>';
 							$htmlCode .= '</div>';
 							$htmlCode .= '</div>';
 						}
