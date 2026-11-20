@@ -132,7 +132,7 @@ final class VWS_Plan_Admin {
 			if ( 'replicate' === $op ) {
 				$column = $store->query( "SELECT CHARACTER_MAXIMUM_LENGTH AS max_name FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND COLUMN_NAME='name'", 's', array( $map['table'] ) )['rows'][0]['max_name'] ?? 0;
 				/* translators: %s: original plan name. */
-				$pattern = __( '%s Copy', 'live-support-tickets' );
+				$pattern = __( '%1$s Copy', 'live-support-tickets' );
 				$length  = (int) $column - mb_strlen( sprintf( $pattern, '' ) );
 				if ( $length < 1 ) {
 					throw new RuntimeException( 'Plan name column needs review.' );

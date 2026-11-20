@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Contact Forms, Live Support, CRM, Video Messages 1.20.0\n"
+"Project-Id-Version: Contact Forms, Live Support, CRM, Video Messages 1.20.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/live-support-tickets\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-20T11:31:01+00:00\n"
+"POT-Creation-Date: 2026-11-20T18:51:35+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: live-support-tickets\n"
@@ -3061,7 +3061,7 @@ msgstr ""
 #. translators: %s: original plan name.
 #: inc/class-vws-plan-admin.php:135
 #, php-format
-msgid "%s Copy"
+msgid "%1$s Copy"
 msgstr ""
 
 #: inc/class-vws-plan-admin.php:160
