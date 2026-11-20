@@ -219,6 +219,49 @@ final class VWS_Pro_Installs {
 		return $out;
 	}
 	/**
+	 * Publish only known numeric service limits and native catalog Access keys.
+	 * Arbitrary properties, private URLs, credentials and nested data stay server-side.
+	 *
+	 * @param mixed $properties Effective organization properties.
+	 * @param array $catalog Authorized native distribution catalog.
+	 * @return array
+	 */
+	public static function presentation_properties( $properties, array $catalog ) {
+		if ( ! is_array( $properties ) ) {
+			return array();
+		}
+		$keys = array( 'accounts', 'site-manager-pro', 'agentic-optimization-pro', 'security-audit-pro', 'media-pro', 'short-drama-pro', 'videochat-pro' );
+		$defaults = VWS_Property_Editor::defaults();
+		foreach ( explode( "\n", $defaults['plan'] ) as $line ) {
+			$pair = explode( '|', $line );
+			if ( in_array( $pair[1] ?? '', array( 'number', 'boolean' ), true ) ) {
+				$keys[] = $pair[0];
+			}
+		}
+		foreach ( array_slice( $catalog, 0, 100 ) as $item ) {
+			if ( is_string( $item['access'] ?? null ) && ! in_array( $item['access'], array( 'constructor', 'prototype', '__proto__' ), true ) && preg_match( '/\A[a-z0-9][a-z0-9-]{0,99}\z/', $item['access'] ) ) {
+				$keys[] = $item['access'];
+			}
+		}
+		$out = array();
+		foreach ( array_unique( $keys ) as $key ) {
+			$value = $properties[ $key ] ?? null;
+			if ( ! is_bool( $value ) && ! is_numeric( $value ) ) {
+				continue;
+			}
+			$value = is_bool( $value ) ? (int) $value : $value + 0;
+			if ( is_finite( (float) $value ) && abs( $value ) <= 1000000000000 ) {
+				$out[ $key ] = $value;
+			}
+			if ( count( $out ) >= 100 ) {
+				break;
+			}
+		}
+		ksort( $out );
+		return $out;
+	}
+
+	/**
 	 * Existing boolean download grants represent one managed account slot.
 	 *
 	 * @param mixed  $properties Properties.
@@ -677,6 +720,9 @@ final class VWS_Pro_Installs {
 				'remaining_seconds' => 0,
 			);
 		}
+		$organization = $c->organizationId ? ( $s->query( 'SELECT name FROM organizations WHERE id=? LIMIT 1', 'i', array( (int) $c->organizationId ) )['rows'][0] ?? array() ) : array();
+		$organization_name = sanitize_text_field( $organization['name'] ?? '' );
+		$organization_name = strlen( $organization_name ) <= 1024 ? $organization_name : '';
 		$refresh_at = min( $issued_at + DAY_IN_SECONDS, max( $issued_at, $valid_until - 5 * MINUTE_IN_SECONDS ) );
 		return array(
 			'contract'          => self::CONTRACT,
@@ -693,6 +739,12 @@ final class VWS_Pro_Installs {
 			'valid_until'       => $valid_until,
 			'trial'             => $trial,
 			'plugins'           => $out,
+			'plan_details'      => array(
+				'schema'                  => 1,
+				'organization_name'       => $organization_name,
+				'organization_plan_id'    => (int) ( $org['id'] ?? 0 ),
+				'organization_properties' => self::presentation_properties( $props, $catalog ),
+			),
 		);
 	}
 
