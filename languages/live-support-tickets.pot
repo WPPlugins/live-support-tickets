@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Contact Forms, Live Support, CRM, Video Messages 1.20.1\n"
+"Project-Id-Version: Contact Forms, Live Support, CRM, Video Messages 1.21.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/live-support-tickets\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-20T18:51:35+00:00\n"
+"POT-Creation-Date: 2026-11-20T20:38:57+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: live-support-tickets\n"
@@ -170,10 +170,10 @@ msgstr ""
 #: inc/options.php:2841
 #: inc/options.php:2984
 #: inc/options.php:3165
-#: inc/options.php:3605
-#: inc/options.php:4169
-#: inc/options.php:5051
-#: inc/options.php:5988
+#: inc/options.php:3606
+#: inc/options.php:4170
+#: inc/options.php:5052
+#: inc/options.php:5989
 #: inc/options.php:6554
 msgid "Administrator access required."
 msgstr ""
@@ -1336,7 +1336,7 @@ msgstr ""
 #: inc/billing/class-vws-billing-admin.php:1568
 #: inc/billing/class-vws-billing-review.php:490
 #: inc/options.php:419
-#: inc/server.php:5310
+#: inc/server.php:5326
 msgid "Unknown"
 msgstr ""
 
@@ -1493,7 +1493,7 @@ msgid "Billing response could not be read."
 msgstr ""
 
 #: inc/billing/class-vws-billing-customer.php:385
-#: inc/class-vws-property-editor.php:96
+#: inc/class-vws-property-editor.php:101
 msgid "Trial"
 msgstr ""
 
@@ -1523,6 +1523,7 @@ msgid "Paused"
 msgstr ""
 
 #: inc/billing/class-vws-billing-customer.php:392
+#: inc/class-vws-property-editor.php:176
 msgid "Paid"
 msgstr ""
 
@@ -2405,55 +2406,55 @@ msgid "A current CRM contact is required for project allowances."
 msgstr ""
 
 #: inc/class-vws-account-quota.php:74
-#: inc/class-vws-account-quota.php:291
-#: inc/lifecycle/class-vws-lifecycle-store.php:481
+#: inc/class-vws-account-quota.php:295
+#: inc/lifecycle/class-vws-lifecycle-store.php:484
 msgid "Organization membership changed. Reload before continuing."
 msgstr ""
 
-#: inc/class-vws-account-quota.php:111
+#: inc/class-vws-account-quota.php:115
 msgid "The project allowance needs administrator review."
 msgstr ""
 
-#: inc/class-vws-account-quota.php:145
+#: inc/class-vws-account-quota.php:149
 msgid "The organization plan needs administrator review."
 msgstr ""
 
-#: inc/class-vws-account-quota.php:149
+#: inc/class-vws-account-quota.php:153
 msgid "The organization allowance needs administrator review."
 msgstr ""
 
-#: inc/class-vws-account-quota.php:158
+#: inc/class-vws-account-quota.php:162
 msgid "Organization membership needs administrator review."
 msgstr ""
 
-#: inc/class-vws-account-quota.php:169
+#: inc/class-vws-account-quota.php:173
 msgid "The per-contact project allowance must be between zero and 100."
 msgstr ""
 
-#: inc/class-vws-account-quota.php:200
+#: inc/class-vws-account-quota.php:204
 msgid "The project inventory needs administrator review."
 msgstr ""
 
-#: inc/class-vws-account-quota.php:209
+#: inc/class-vws-account-quota.php:213
 #: inc/class-vws-accounts-portal.php:211
 #: inc/lifecycle/class-vws-lifecycle-store.php:269
 msgid "Account properties need administrator review."
 msgstr ""
 
-#: inc/class-vws-account-quota.php:262
+#: inc/class-vws-account-quota.php:266
 msgid "The active free or trial project allowance is full. Pause an unused project or upgrade it to a non-trial premium plan to release a slot. Organization slots are shared across its contacts."
 msgstr ""
 
-#: inc/class-vws-account-quota.php:288
+#: inc/class-vws-account-quota.php:292
 msgid "Registration policy changed. Reload before creating an account."
 msgstr ""
 
-#: inc/class-vws-account-quota.php:296
+#: inc/class-vws-account-quota.php:300
 #: inc/server.php:3916
 msgid "An existing account uses this domain. Ask support to review ownership before linking it."
 msgstr ""
 
-#: inc/class-vws-account-quota.php:306
+#: inc/class-vws-account-quota.php:310
 msgid "The default account plan needs administrator review."
 msgstr ""
 
@@ -2515,7 +2516,7 @@ msgstr ""
 
 #: inc/class-vws-accounts-portal.php:199
 #: inc/options.php:300
-#: inc/options.php:5767
+#: inc/options.php:5768
 msgid "My Accounts"
 msgstr ""
 
@@ -2985,7 +2986,7 @@ msgid "Organization contacts"
 msgstr ""
 
 #: inc/class-vws-organization-contacts.php:34
-#: inc/class-vws-plan-admin.php:260
+#: inc/class-vws-plan-admin.php:273
 #: inc/shortcodes.php:2411
 #: inc/shortcodes.php:4063
 msgid "Name"
@@ -3011,12 +3012,12 @@ msgid "You"
 msgstr ""
 
 #: inc/class-vws-organization-contacts.php:40
-#: inc/options.php:5526
+#: inc/options.php:5527
 msgid "Confirmed"
 msgstr ""
 
 #: inc/class-vws-organization-contacts.php:40
-#: inc/options.php:5526
+#: inc/options.php:5527
 msgid "Unconfirmed"
 msgstr ""
 
@@ -3043,6 +3044,7 @@ msgid "Next"
 msgstr ""
 
 #: inc/class-vws-plan-admin.php:111
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:500
 msgid "Live Support Tickets: A signed-in administrator POST is required."
 msgstr ""
 
@@ -3100,59 +3102,63 @@ msgstr ""
 msgid "Live Support Tickets: Plans could not be loaded. Check the account database connection."
 msgstr ""
 
-#: inc/class-vws-plan-admin.php:255
+#: inc/class-vws-plan-admin.php:268
 msgid "Default is used for new free account registrations and free-project capacity. Existing accounts keep their assigned plan. When trial enrollment is active, its reviewed free plan is used."
 msgstr ""
 
-#: inc/class-vws-plan-admin.php:255
+#: inc/class-vws-plan-admin.php:268
 msgid "Default is used for new organizations and as the fallback after an optional organization trial expires. Existing organizations keep their assigned plan."
 msgstr ""
 
-#: inc/class-vws-plan-admin.php:258
+#: inc/class-vws-plan-admin.php:271
 msgid "Live Support Tickets: Plan replicated. Review the copy above before making changes."
 msgstr ""
 
-#: inc/class-vws-plan-admin.php:258
+#: inc/class-vws-plan-admin.php:271
 msgid "Live Support Tickets: Default plan saved. Existing plan assignments are unchanged."
 msgstr ""
 
-#: inc/class-vws-plan-admin.php:260
-#: inc/options.php:5455
+#: inc/class-vws-plan-admin.php:273
+#: inc/options.php:5456
 msgid "ID"
 msgstr ""
 
-#: inc/class-vws-plan-admin.php:260
-#: inc/class-vws-property-editor.php:193
+#: inc/class-vws-plan-admin.php:273
+#: inc/class-vws-property-editor.php:208
 #: inc/options.php:479
 msgid "Properties"
 msgstr ""
 
-#: inc/class-vws-plan-admin.php:262
+#: inc/class-vws-plan-admin.php:275
 msgid "Organizations"
 msgstr ""
 
-#: inc/class-vws-plan-admin.php:264
+#: inc/class-vws-plan-admin.php:277
 msgid "Actions"
 msgstr ""
 
-#: inc/class-vws-plan-admin.php:269
+#: inc/class-vws-plan-admin.php:282
 msgid "Default"
 msgstr ""
 
-#: inc/class-vws-plan-admin.php:288
+#: inc/class-vws-plan-admin.php:284
+msgid "View properties"
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:301
 #: inc/shortcodes.php:2412
 msgid "Edit"
 msgstr ""
 
-#: inc/class-vws-plan-admin.php:306
+#: inc/class-vws-plan-admin.php:319
 msgid "Delete this plan?"
 msgstr ""
 
-#: inc/class-vws-plan-admin.php:306
+#: inc/class-vws-plan-admin.php:319
 msgid "Delete"
 msgstr ""
 
-#: inc/class-vws-plan-admin.php:311
+#: inc/class-vws-plan-admin.php:324
 msgid "No plans found."
 msgstr ""
 
@@ -3332,146 +3338,174 @@ msgstr ""
 msgid "The account storage inventory is unavailable. Review the existing account database connection before preparing managed installs."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:97
+#: inc/class-vws-property-editor.php:102
 msgid "Optional trial, renewal, inactivity and free-account policy. Opening this section does not enable restrictions or change a plan."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:101
+#: inc/class-vws-property-editor.php:106
 #: inc/options.php:167
 #: inc/options.php:313
-#: inc/options.php:5758
+#: inc/options.php:5759
 #: inc/shortcodes.php:4052
 msgid "Downloads"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:102
+#: inc/class-vws-property-editor.php:107
 msgid "Select items included on each account using this plan, without consuming organization slots. Unchecked items can still use an available organization slot. Existing values are preserved until you change a checkbox."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:102
+#: inc/class-vws-property-editor.php:107
 msgid "Set the number of organization accounts allowed to use each item. Accounts covered by their own account plan do not consume these slots. Zero provides no organization allowance."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:106
+#: inc/class-vws-property-editor.php:111
 msgid "Streaming Server"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:107
+#: inc/class-vws-property-editor.php:112
 msgid "Streaming capabilities for accounts using this plan."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:111
+#: inc/class-vws-property-editor.php:116
 msgid "Site Manager Server"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:112
+#: inc/class-vws-property-editor.php:117
 msgid "Relay users, request rates, context and attachment capabilities. Server policy and reviewed site permissions still apply."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:116
+#: inc/class-vws-property-editor.php:121
 msgid "Other properties"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:117
+#: inc/class-vws-property-editor.php:122
 msgid "Additional configured fields, including organization account limits. Unlisted properties remain available in the manual JSON editor."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:171
-msgid "Maximum frames per second. Legacy framerate is read for compatibility; conflicting positive limits use the lower value. Opening the editor preserves the original JSON. Changing this field writes frameRate and removes its legacy alias. Update the streaming server before migrating saved properties."
-msgstr ""
-
-#: inc/class-vws-property-editor.php:172
-msgid "Shared organization pool for active free and trial accounts across all contacts. Suspended and non-trial premium accounts do not consume slots. Pro-plugin allowances are separate."
-msgstr ""
-
-#: inc/class-vws-property-editor.php:173
-msgid "Optional per-contact ceiling, from zero to 100, within the shared organization pool. It cannot increase the organization total."
-msgstr ""
-
-#: inc/class-vws-property-editor.php:173
-msgid "Per-contact trial-policy default when no organization project allowance is configured. Shared organization capacity and explicit per-contact overrides still apply."
-msgstr ""
-
-#: inc/class-vws-property-editor.php:174
-msgid "Optional agency trial: enrolled organizations return to the configured Default organization plan after expiry. Their account plans remain independent."
-msgstr ""
-
-#: inc/class-vws-property-editor.php:174
-msgid "Opt-in account trial: enrolled accounts pause on expiry. Accounts on this trial plan count toward free/trial project capacity even when the plan includes premium features."
-msgstr ""
-
-#: inc/class-vws-property-editor.php:175
-msgid "Organization trials use the configured Default organization plan. Account trials pause instead of switching plans. This legacy property does not override that behavior."
-msgstr ""
-
 #: inc/class-vws-property-editor.php:176
-msgid "Character allowance for the Promptaur user’s private cross-site text summary stored on the relay server. Uses the highest effective allowance among accessible accounts with advanced context enabled, with a 12,000-character minimum and 50,000-character maximum. Account overrides can change the effective value. This is not a workspace document or total-storage limit."
+msgid "Free"
 msgstr ""
 
 #: inc/class-vws-property-editor.php:177
-msgid "Makes advanced context eligible for accounts on this plan. It does not grant tool permissions. The shared-text allowance only considers eligible accessible accounts."
+msgid "Suspend the account"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:179
-msgid "A positive value includes this download and managed Pro plugin on each account using this plan, without consuming an organization slot. Zero uses the organization allowance, if available."
+#: inc/class-vws-property-editor.php:177
+msgid "Return to a free plan"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:179
-msgid "A positive value grants download access and sets the number of organization accounts allowed to run this managed Pro plugin. Accounts covered by their own account plan do not consume these slots. Zero provides no organization allowance."
+#: inc/class-vws-property-editor.php:180
+msgid "Plan type"
 msgstr ""
 
 #: inc/class-vws-property-editor.php:181
+msgid "At the end of the trial"
+msgstr ""
+
+#: inc/class-vws-property-editor.php:182
+msgid "Free fallback plan ID"
+msgstr ""
+
+#: inc/class-vws-property-editor.php:185
+msgid "Maximum frames per second. Legacy framerate is read for compatibility; conflicting positive limits use the lower value. Opening the editor preserves the original JSON. Changing this field writes frameRate and removes its legacy alias. Update the streaming server before migrating saved properties."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:186
+msgid "Shared organization pool for active free and trial accounts across all contacts. Suspended and non-trial premium accounts do not consume slots. Pro-plugin allowances are separate."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:187
+msgid "Optional per-contact ceiling, from zero to 100, within the shared organization pool. It cannot increase the organization total."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:187
+msgid "Per-contact trial-policy default when no organization project allowance is configured. Shared organization capacity and explicit per-contact overrides still apply."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:188
+msgid "Optional agency trial: enrolled organizations return to the configured Default organization plan after expiry. Their account plans remain independent."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:188
+msgid "Enroll accounts in a timed trial when enforcement is enabled. Free trial accounts count toward project capacity."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:189
+msgid "Set to zero to disable renewals for this plan."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:190
+msgid "For regular account trials, leave blank to use the free registration plan. A connection bonus returns to the original free plan and resumes its remaining trial time."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:191
+msgid "Character allowance for the Promptaur user’s private cross-site text summary stored on the relay server. Uses the highest effective allowance among accessible accounts with advanced context enabled, with a 12,000-character minimum and 50,000-character maximum. Account overrides can change the effective value. This is not a workspace document or total-storage limit."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:192
+msgid "Makes advanced context eligible for accounts on this plan. It does not grant tool permissions. The shared-text allowance only considers eligible accessible accounts."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:194
+msgid "A positive value includes this download and managed Pro plugin on each account using this plan, without consuming an organization slot. Zero uses the organization allowance, if available."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:194
+msgid "A positive value grants download access and sets the number of organization accounts allowed to run this managed Pro plugin. Accounts covered by their own account plan do not consume these slots. Zero provides no organization allowance."
+msgstr ""
+
+#: inc/class-vws-property-editor.php:196
 #: inc/options.php:6492
 #: inc/options.php:8122
 msgid "Text"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:182
+#: inc/class-vws-property-editor.php:197
 msgid "Number"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:183
+#: inc/class-vws-property-editor.php:198
 msgid "True or false"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:184
+#: inc/class-vws-property-editor.php:199
 msgid "JSON value"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:186
+#: inc/class-vws-property-editor.php:201
 msgid "Structured editing requires a JSON object with unique property names. Correct the manual JSON first."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:187
+#: inc/class-vws-property-editor.php:202
 msgid "Correct the highlighted property value before continuing."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:188
-#: inc/class-vws-property-editor.php:191
+#: inc/class-vws-property-editor.php:203
+#: inc/class-vws-property-editor.php:206
 msgid "Not set"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:189
+#: inc/class-vws-property-editor.php:204
 msgid "True"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:190
+#: inc/class-vws-property-editor.php:205
 msgid "False"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:196
+#: inc/class-vws-property-editor.php:211
 msgid "Edit common properties"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:197
+#: inc/class-vws-property-editor.php:212
 msgid "Only changed fields are applied. Clear a field to remove it. Other properties are preserved."
 msgstr ""
 
-#: inc/class-vws-property-editor.php:198
+#: inc/class-vws-property-editor.php:213
 msgid "Changes to review before saving"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:199
+#: inc/class-vws-property-editor.php:214
 msgid "Configure property fields"
 msgstr ""
 
@@ -3615,7 +3649,7 @@ msgstr ""
 
 #: inc/lead-forms.php:142
 #: inc/lead-forms.php:395
-#: inc/options.php:5456
+#: inc/options.php:5457
 msgid "Department"
 msgstr ""
 
@@ -3771,7 +3805,7 @@ msgid "Plan property reference"
 msgstr ""
 
 #: inc/lifecycle/class-vws-lifecycle-admin.php:91
-msgid "Set these properties on the selected account plan or an organization incentive plan. Values are snapshots at enrollment; later plan edits do not silently rewrite existing trials. Account trials suspend on expiry. Organization trials are optional and return to the configured Default organization plan after expiry."
+msgid "Set these properties on the selected account plan or an organization incentive plan. Values are snapshots at enrollment; later plan edits do not silently rewrite existing trials. Account trials can suspend or return to a free plan on expiry. Organization trials are optional and return to the configured Default organization plan after expiry."
 msgstr ""
 
 #: inc/lifecycle/class-vws-lifecycle-admin.php:110
@@ -3866,6 +3900,7 @@ msgid "Reviewed account exception"
 msgstr ""
 
 #: inc/lifecycle/class-vws-lifecycle-admin.php:169
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:488
 msgid "Account ID"
 msgstr ""
 
@@ -3998,33 +4033,169 @@ msgstr ""
 msgid "Trial setting is outside its permitted range."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-connection.php:50
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:65
+msgid "The selected plan needs administrator review."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:75
+msgid "A bonus needs an explicitly Free trial plan with renewals disabled, separate from the registration plan."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:109
+msgid "Review the existing domain inventory before offering trials."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:119
+msgid "An existing account for this domain needs an ownership review."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:127
+msgid "More than one account uses this domain. Ask support to review the accounts."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:136
+msgid "This bonus plan has already been used for this account or domain."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:145
+msgid "Only an eligible free account or a current trial can switch to this bonus."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:152
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:157
+msgid "Verify this website before reviewing bonuses."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:165
+msgid "A bonus trial is currently unavailable for this connection."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:178
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:296
+msgid "The free registration plan needs review."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:240
+msgid "Review the current offer before approving the switch."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:252
+msgid "The site or offer changed. Review the current offer."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:278
+msgid "Bonus activation and trial enforcement must be enabled first."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:286
+msgid "The website account changed. Review the current account."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:311
+msgid "The original free plan needs administrator review."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:361
+msgid "Bonus history needs administrator review."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:375
+msgid "Account history needs administrator review."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:418
+msgid "The free fallback plan needs administrator review."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:422
+msgid "The free fallback policy needs administrator review."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:436
+msgid "The original trial needs administrator review."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:442
+msgid "The original plan became a trial during the bonus. Review it before restoring the plan."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:465
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:475
+msgid "Connect bonuses"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:476
+msgid "Map each product to an explicitly Free trial plan with zero renewals. Customers review and approve a switch after verifying their website. An enabled trial lifecycle and a compatible service rollout are required."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:480
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:489
+msgid "Bonus plan ID"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:482
+msgid "Enable reviewed bonus offers and administrator grants"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:483
+msgid "I reviewed service enforcement, expiry and the mapped plans."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:485
+msgid "Apply a bonus to an account"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:493
+msgid "Reason"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:494
+msgid "Apply reviewed bonus"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:517
+msgid "Activate the separately reviewed trial lifecycle and confirm rollout review first."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:544
+msgid "Supply the eligible account, bonus plan and a meaningful reason."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:560
+msgid "Enter a valid plan or account ID."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-connection.php:62
 msgid "This site connection expired or is invalid. Request a fresh email login code."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-connection.php:54
+#: inc/lifecycle/class-vws-lifecycle-connection.php:66
+msgid "The contact changed. Connect again with a fresh email code."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-connection.php:69
 msgid "This contact connection needs review."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-connection.php:111
-#: inc/lifecycle/class-vws-lifecycle.php:165
+#: inc/lifecycle/class-vws-lifecycle-connection.php:136
+#: inc/lifecycle/class-vws-lifecycle.php:168
 msgid "Update the website connection client and retry domain verification."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-connection.php:114
-#: inc/lifecycle/class-vws-lifecycle.php:171
+#: inc/lifecycle/class-vws-lifecycle-connection.php:139
+#: inc/lifecycle/class-vws-lifecycle.php:174
 msgid "Wait a minute before requesting another site verification."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-connection.php:128
+#: inc/lifecycle/class-vws-lifecycle-connection.php:153
 msgid "The connected site could not be verified."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-connection.php:134
+#: inc/lifecycle/class-vws-lifecycle-connection.php:159
 msgid "Ask the CRM administrator to prepare optional connection storage."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-connection.php:143
+#: inc/lifecycle/class-vws-lifecycle-connection.php:168
 msgid "This site connection needs an ownership review."
 msgstr ""
 
@@ -4263,41 +4434,58 @@ msgid ""
 "Support: {support_url}"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-policy.php:35
+#: inc/lifecycle/class-vws-lifecycle-notifications.php:156
+msgid "Your trial plan is ending soon"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-notifications.php:157
+msgid ""
+"Hello {name},\n"
+"\n"
+"The trial plan for {account} is scheduled to end on {deadline}. Your account will return to its free plan. Check My Accounts for plan and renewal options.\n"
+"\n"
+"{account_url}"
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-policy.php:36
 msgid "Trial plan properties must be a JSON object."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-policy.php:44
+#: inc/lifecycle/class-vws-lifecycle-policy.php:41
+msgid "Select a valid trial end action."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-policy.php:51
 msgid "Trial toggles must be true or false."
 msgstr ""
 
 #. translators: %s: a fixed trial-policy property key.
-#: inc/lifecycle/class-vws-lifecycle-policy.php:66
+#: inc/lifecycle/class-vws-lifecycle-policy.php:73
 #, php-format
 msgid "Invalid trial policy value for %s."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-policy.php:76
+#: inc/lifecycle/class-vws-lifecycle-policy.php:88
 msgid "Trial policy snapshot needs review."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-policy.php:92
+#: inc/lifecycle/class-vws-lifecycle-policy.php:104
 msgid "Trial policy snapshot is incomplete."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-policy.php:140
+#: inc/lifecycle/class-vws-lifecycle-policy.php:152
 msgid "Enter a public website domain or HTTPS site URL without credentials, a query or a custom port."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-policy.php:244
+#: inc/lifecycle/class-vws-lifecycle-policy.php:256
 msgid "This account is not eligible for an automatic trial renewal. Contact support or review upgrade options."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-policy.php:247
+#: inc/lifecycle/class-vws-lifecycle-policy.php:259
 msgid "Resolve the independent suspension or plan change before renewing this trial."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-policy.php:251
+#: inc/lifecycle/class-vws-lifecycle-policy.php:263
 msgid "Choose a renewal period between one and 3650 days."
 msgstr ""
 
@@ -4452,7 +4640,7 @@ msgid "Invalid lifecycle request. Reload the form."
 msgstr ""
 
 #: inc/lifecycle/class-vws-lifecycle-store.php:427
-#: inc/lifecycle/class-vws-lifecycle-store.php:670
+#: inc/lifecycle/class-vws-lifecycle-store.php:682
 msgid "This request identifier was already used for another change."
 msgstr ""
 
@@ -4460,127 +4648,135 @@ msgstr ""
 msgid "Trial actions are not enabled."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:443
+#: inc/lifecycle/class-vws-lifecycle-store.php:438
+msgid "Bonus plans are one-time offers and cannot be renewed."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:446
 msgid "This action cannot change an independent suspension or a paid plan."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:473
+#: inc/lifecycle/class-vws-lifecycle-store.php:476
 msgid "Trial registration is not active."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:486
+#: inc/lifecycle/class-vws-lifecycle-store.php:489
 msgid "This domain needs an ownership review. Contact support or use the existing account."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:490
+#: inc/lifecycle/class-vws-lifecycle-store.php:493
 msgid "This domain needs an administrator ownership review."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:495
+#: inc/lifecycle/class-vws-lifecycle-store.php:498
 msgid "An existing account may use this domain. Contact support to review it."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:500
+#: inc/lifecycle/class-vws-lifecycle-store.php:503
 msgid "Review and index legacy account domains before accepting more trial registrations."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:506
+#: inc/lifecycle/class-vws-lifecycle-store.php:509
 msgid "A legacy account may use this domain. Contact support to verify and reuse its history."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:529
+#: inc/lifecycle/class-vws-lifecycle-store.php:532
+msgid "Resolve active or suspended bonus enrollments before turning off trial enforcement."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-store.php:541
 msgid "Lifecycle settings changed. Reload and review before saving."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:554
+#: inc/lifecycle/class-vws-lifecycle-store.php:566
 msgid "Organization trial mapping is not ready."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:561
+#: inc/lifecycle/class-vws-lifecycle-store.php:573
 msgid "Organization trials must start from the configured non-trial Default organization plan."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:564
+#: inc/lifecycle/class-vws-lifecycle-store.php:576
 msgid "An organization incentive cannot replace an existing plan or restart trial history."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:568
+#: inc/lifecycle/class-vws-lifecycle-store.php:580
 msgid "The organization incentive plan must explicitly opt into trials."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:606
+#: inc/lifecycle/class-vws-lifecycle-store.php:618
 msgid "Default organization plan needs review"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:609
+#: inc/lifecycle/class-vws-lifecycle-store.php:621
 msgid "Organization trial needs review"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:632
+#: inc/lifecycle/class-vws-lifecycle-store.php:644
 msgid "Configure a non-trial Default organization plan before processing trial expiry."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:634
+#: inc/lifecycle/class-vws-lifecycle-store.php:646
 msgid "The organization plan changed. Retry after review."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:678
+#: inc/lifecycle/class-vws-lifecycle-store.php:690
 msgid "New account pauses are not enabled."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:681
-#: inc/lifecycle/class-vws-lifecycle-store.php:728
+#: inc/lifecycle/class-vws-lifecycle-store.php:693
+#: inc/lifecycle/class-vws-lifecycle-store.php:740
 msgid "Account ownership history needs administrator review."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle.php:17
+#: inc/lifecycle/class-vws-lifecycle.php:19
 msgid "Every 15 minutes"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle.php:46
-#: inc/lifecycle/class-vws-lifecycle.php:62
-#: inc/lifecycle/class-vws-lifecycle.php:76
+#: inc/lifecycle/class-vws-lifecycle.php:49
+#: inc/lifecycle/class-vws-lifecycle.php:65
+#: inc/lifecycle/class-vws-lifecycle.php:79
 msgid "Account authentication required."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle.php:68
+#: inc/lifecycle/class-vws-lifecycle.php:71
 msgid "A confirmed, active contact is required."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle.php:86
+#: inc/lifecycle/class-vws-lifecycle.php:89
 msgid "Trial storage requires administrator database preparation. No login code was accepted."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle.php:168
+#: inc/lifecycle/class-vws-lifecycle.php:171
 msgid "This site does not match the trial domain."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle.php:188
+#: inc/lifecycle/class-vws-lifecycle.php:191
 msgid "Site verification failed. Save this account in the website plugin first, then retry. DNS or administrator verification is available for other projects."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle.php:205
+#: inc/lifecycle/class-vws-lifecycle.php:208
 msgid "Site verification requires a public HTTPS destination and the cURL transport."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle.php:217
+#: inc/lifecycle/class-vws-lifecycle.php:220
 msgid "The website DNS could not be verified."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle.php:220
+#: inc/lifecycle/class-vws-lifecycle.php:223
 msgid "Site verification cannot access private or reserved network destinations."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle.php:231
+#: inc/lifecycle/class-vws-lifecycle.php:234
 msgid "The site-verification transport could not be secured."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle.php:273
+#: inc/lifecycle/class-vws-lifecycle.php:276
 msgid "The free trial plan needs administrator configuration."
 msgstr ""
 
 #. translators: %s: account name.
-#: inc/lifecycle/class-vws-lifecycle.php:286
+#: inc/lifecycle/class-vws-lifecycle.php:289
 #, php-format
 msgid "Account %s is ready for domain verification. Save its connection in your website plugin or contact support for an ownership review."
 msgstr ""
@@ -4603,7 +4799,7 @@ msgid "Conversations"
 msgstr ""
 
 #: inc/options.php:110
-#: inc/options.php:4121
+#: inc/options.php:4122
 msgid "Contacts"
 msgstr ""
 
@@ -4646,14 +4842,14 @@ msgid "Wiki"
 msgstr ""
 
 #: inc/options.php:276
-#: inc/options.php:5756
+#: inc/options.php:5757
 #: inc/shortcodes.php:4435
 #: template-support.php:59
 msgid "Support"
 msgstr ""
 
 #: inc/options.php:287
-#: inc/options.php:5757
+#: inc/options.php:5758
 #: inc/shortcodes.php:4229
 msgid "My Conversations"
 msgstr ""
@@ -4683,8 +4879,8 @@ msgid "%s must decode to a JSON object or array."
 msgstr ""
 
 #: inc/options.php:535
-#: inc/options.php:3948
-#: inc/options.php:5156
+#: inc/options.php:3949
+#: inc/options.php:5157
 msgid "You do not have permission to access this page."
 msgstr ""
 
@@ -4908,7 +5104,7 @@ msgstr ""
 
 #: inc/options.php:1381
 #: inc/options.php:1606
-#: inc/options.php:5461
+#: inc/options.php:5462
 msgid "Messages"
 msgstr ""
 
@@ -4982,19 +5178,19 @@ msgstr ""
 
 #: inc/options.php:2441
 #: inc/options.php:2826
-#: inc/options.php:3587
-#: inc/options.php:3774
-#: inc/options.php:5036
-#: inc/options.php:5594
+#: inc/options.php:3588
+#: inc/options.php:3775
+#: inc/options.php:5037
+#: inc/options.php:5595
 msgid "&laquo;"
 msgstr ""
 
 #: inc/options.php:2442
 #: inc/options.php:2827
-#: inc/options.php:3588
-#: inc/options.php:3775
-#: inc/options.php:5037
-#: inc/options.php:5595
+#: inc/options.php:3589
+#: inc/options.php:3776
+#: inc/options.php:5038
+#: inc/options.php:5596
 msgid "&raquo;"
 msgstr ""
 
@@ -5011,7 +5207,7 @@ msgstr ""
 #: inc/options.php:3053
 #: inc/options.php:3101
 #: inc/options.php:3270
-#: inc/options.php:3367
+#: inc/options.php:3368
 msgid "The changes could not be saved."
 msgstr ""
 
@@ -5062,349 +5258,353 @@ msgid "The name or contact ID changed. Update the token again if it should match
 msgstr ""
 
 #: inc/options.php:3245
-#: inc/options.php:3342
+#: inc/options.php:3343
 msgid "Properties must be submitted as text."
 msgstr ""
 
 #: inc/options.php:3283
+msgid "Review a bonus trial for this account"
+msgstr ""
+
+#: inc/options.php:3284
 msgid "Review billing and subscriptions"
 msgstr ""
 
-#: inc/options.php:3423
+#: inc/options.php:3424
 msgid "Account, token, contact name or email"
 msgstr ""
 
-#: inc/options.php:3447
+#: inc/options.php:3448
 msgid "Contact search could not be completed. Please retry."
 msgstr ""
 
-#: inc/options.php:3456
+#: inc/options.php:3457
 msgid "Account list could not be retrieved. Check the configured account database and retry."
 msgstr ""
 
-#: inc/options.php:3523
+#: inc/options.php:3524
 msgid "Edit contact"
 msgstr ""
 
 #. translators: %s: total.
-#: inc/options.php:3582
+#: inc/options.php:3583
 #, php-format
 msgid "%s item"
 msgid_plural "%s items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/options.php:3804
+#: inc/options.php:3805
 msgid "No valid contacts were selected."
 msgstr ""
 
-#: inc/options.php:3824
+#: inc/options.php:3825
 msgid "The selected contacts no longer exist."
 msgstr ""
 
-#: inc/options.php:3941
+#: inc/options.php:3942
 msgid "Unknown database error."
 msgstr ""
 
-#: inc/options.php:3983
+#: inc/options.php:3984
 msgid "Contact Analyst"
 msgstr ""
 
-#: inc/options.php:3984
+#: inc/options.php:3985
 msgid "Analyze common CRM contact metadata for contacts confirmed during the selected timeframe."
 msgstr ""
 
-#: inc/options.php:3992
+#: inc/options.php:3993
 msgid "Confirmation timeframe"
 msgstr ""
 
 #. translators: %d: number of days
-#: inc/options.php:4001
+#: inc/options.php:4002
 #, php-format
 msgid "Last %d days"
 msgstr ""
 
-#: inc/options.php:4012
+#: inc/options.php:4013
 msgid "Comparison"
 msgstr ""
 
-#: inc/options.php:4017
+#: inc/options.php:4018
 msgid "Compare with Previous Period"
 msgstr ""
 
-#: inc/options.php:4022
+#: inc/options.php:4023
 msgid "Metadata dimensions"
 msgstr ""
 
-#: inc/options.php:4033
+#: inc/options.php:4034
 msgid "Form fields"
 msgstr ""
 
-#: inc/options.php:4036
+#: inc/options.php:4037
 msgid "No form field metadata was found in this timeframe."
 msgstr ""
 
-#: inc/options.php:4052
+#: inc/options.php:4053
 msgid "Generate Analysis"
 msgstr ""
 
-#: inc/options.php:4056
+#: inc/options.php:4057
 msgid "Analysis Report"
 msgstr ""
 
-#: inc/options.php:4058
+#: inc/options.php:4059
 msgid "Confirmed contacts:"
 msgstr ""
 
-#: inc/options.php:4070
+#: inc/options.php:4071
 msgid "Period:"
 msgstr ""
 
-#: inc/options.php:4072
-#: inc/options.php:4078
+#: inc/options.php:4073
+#: inc/options.php:4079
 msgid "to"
 msgstr ""
 
-#: inc/options.php:4076
+#: inc/options.php:4077
 msgid "Previous period:"
 msgstr ""
 
-#: inc/options.php:4083
+#: inc/options.php:4084
 msgid "Tracked visitors:"
 msgstr ""
 
-#: inc/options.php:4095
+#: inc/options.php:4096
 msgid "Average time to action:"
 msgstr ""
 
-#: inc/options.php:4100
+#: inc/options.php:4101
 msgid "minutes"
 msgstr ""
 
-#: inc/options.php:4104
+#: inc/options.php:4105
 msgid "Only filled values are listed. Percentages use confirmed contacts as the denominator. Multi-value fields can contribute to more than one occurrence."
 msgstr ""
 
-#: inc/options.php:4107
+#: inc/options.php:4108
 msgid "Select at least one metadata dimension to generate occurrence counts."
 msgstr ""
 
-#: inc/options.php:4115
+#: inc/options.php:4116
 msgid "Value"
 msgstr ""
 
-#: inc/options.php:4120
+#: inc/options.php:4121
 msgid "Contacts (current / previous)"
 msgstr ""
 
-#: inc/options.php:4129
+#: inc/options.php:4130
 msgid "Percent (current / previous)"
 msgstr ""
 
-#: inc/options.php:4130
+#: inc/options.php:4131
 msgid "Percent"
 msgstr ""
 
-#: inc/options.php:4194
+#: inc/options.php:4195
 msgid "Contact not found."
 msgstr ""
 
-#: inc/options.php:4196
+#: inc/options.php:4197
 msgid "Only email contacts can be replaced with this action."
 msgstr ""
 
-#: inc/options.php:4198
+#: inc/options.php:4199
 msgid "Enter a valid replacement email address."
 msgstr ""
 
-#: inc/options.php:4200
+#: inc/options.php:4201
 msgid "The replacement email must be different from the current email."
 msgstr ""
 
 #. translators: %d: contact ID
-#: inc/options.php:4218
+#: inc/options.php:4219
 #, php-format
 msgid "That email already belongs to contact #%d. Merge contacts manually before replacing it."
 msgstr ""
 
-#: inc/options.php:4254
+#: inc/options.php:4255
 msgid "The contact could not be updated."
 msgstr ""
 
 #. translators: %s: notify error.
-#: inc/options.php:4278
+#: inc/options.php:4279
 #, php-format
 msgid "Email contact replaced and confirmation reset, but the notification could not be sent: %s"
 msgstr ""
 
 #. translators: %s: notify error.
-#: inc/options.php:4279
+#: inc/options.php:4280
 msgid "Email contact replaced. A new confirmation email was sent."
 msgstr ""
 
-#: inc/options.php:4340
+#: inc/options.php:4341
 msgid "Use the replacement action below to change an email contact. It will reset confirmation and send a new access email."
 msgstr ""
 
-#: inc/options.php:4356
+#: inc/options.php:4357
 msgid "Replace Email & Resend Confirmation"
 msgstr ""
 
-#: inc/options.php:4358
+#: inc/options.php:4359
 msgid "Replace Email Contact"
 msgstr ""
 
-#: inc/options.php:4359
+#: inc/options.php:4360
 msgid "This invalidates the current confirmation link, resets confirmation, and immediately sends a new confirmation email to the replacement address."
 msgstr ""
 
-#: inc/options.php:4363
+#: inc/options.php:4364
 msgid "New email address"
 msgstr ""
 
-#: inc/options.php:4364
+#: inc/options.php:4365
 msgid "Replace Email & Send Confirmation"
 msgstr ""
 
-#: inc/options.php:4364
+#: inc/options.php:4365
 #: inc/shortcodes.php:2406
 msgid "Cancel"
 msgstr ""
 
-#: inc/options.php:4533
+#: inc/options.php:4534
 msgid "This also deletes messages authored by this contact, owned canned responses/properties/tags, and conversations that have no other valid contacts."
 msgstr ""
 
 #. translators: 1: contact ID, 2: deleted tickets, 3: deleted messages
-#: inc/options.php:4557
+#: inc/options.php:4558
 #, php-format
 msgid "Contact #%1$d was deleted with %2$d contact-only conversation(s) and %3$d authored/dependent message(s)."
 msgstr ""
 
 #. translators: %s: database error
-#: inc/options.php:4569
-#: inc/options.php:4706
+#: inc/options.php:4570
+#: inc/options.php:4707
 #, php-format
 msgid "Contact deletion failed: %s"
 msgstr ""
 
-#: inc/options.php:4621
+#: inc/options.php:4622
 msgid "Reminder could not be sent."
 msgstr ""
 
-#: inc/options.php:4621
+#: inc/options.php:4622
 msgid "Reminder email was sent."
 msgstr ""
 
-#: inc/options.php:4626
+#: inc/options.php:4627
 msgid "Notification Message:"
 msgstr ""
 
-#: inc/options.php:4629
+#: inc/options.php:4630
 msgid "Contact meta"
 msgstr ""
 
-#: inc/options.php:4633
+#: inc/options.php:4634
 msgid "Contact not found to notify."
 msgstr ""
 
 #. translators: %d: to delete.
-#: inc/options.php:4649
+#: inc/options.php:4650
 #, php-format
 msgid "Confirm deletion of %d contact(s):"
 msgstr ""
 
-#: inc/options.php:4669
+#: inc/options.php:4670
 msgid "Deletion also removes messages authored by these contacts, owned canned responses/properties/tags, and conversations that have no other valid contacts."
 msgstr ""
 
 #. translators: %d: contact ids.
-#: inc/options.php:4678
+#: inc/options.php:4679
 #, php-format
 msgid "Yes, Delete %d Contact(s)"
 msgstr ""
 
 #. translators: 1: deleted contacts, 2: deleted tickets, 3: deleted messages
-#: inc/options.php:4694
+#: inc/options.php:4695
 #, php-format
 msgid "%1$d contact(s) deleted with %2$d contact-only conversation(s) and %3$d authored/dependent message(s)."
 msgstr ""
 
 #. translators: %d: reminded.
-#: inc/options.php:4756
+#: inc/options.php:4757
 #, php-format
 msgid "%d reminder email(s) sent."
 msgstr ""
 
-#: inc/options.php:4759
+#: inc/options.php:4760
 msgid "Some reminders could not be sent:"
 msgstr ""
 
-#: inc/options.php:4907
+#: inc/options.php:4908
 msgid "Select All"
 msgstr ""
 
-#: inc/options.php:4999
+#: inc/options.php:5000
 msgid "Replace email and resend confirmation"
 msgstr ""
 
-#: inc/options.php:4999
-#: inc/server.php:5372
+#: inc/options.php:5000
+#: inc/server.php:5388
 msgid "Created by"
 msgstr ""
 
-#: inc/options.php:5017
+#: inc/options.php:5018
 msgid "Remind Selected"
 msgstr ""
 
-#: inc/options.php:5022
-#: inc/options.php:5444
+#: inc/options.php:5023
+#: inc/options.php:5445
 msgid "Delete Selected"
 msgstr ""
 
-#: inc/options.php:5168
+#: inc/options.php:5169
 #: inc/server.php:4086
 msgid "All"
 msgstr ""
 
-#: inc/options.php:5169
+#: inc/options.php:5170
 msgid "With attachment files"
 msgstr ""
 
-#: inc/options.php:5170
+#: inc/options.php:5171
 msgid "No Participants"
 msgstr ""
 
-#: inc/options.php:5171
+#: inc/options.php:5172
 msgid "No Contacts"
 msgstr ""
 
-#: inc/options.php:5172
+#: inc/options.php:5173
 msgid "No Messages"
 msgstr ""
 
-#: inc/options.php:5173
+#: inc/options.php:5174
 msgid "Pending with confirmed contacts"
 msgstr ""
 
-#: inc/options.php:5196
+#: inc/options.php:5197
 msgid "Choose one ticket administration action at a time."
 msgstr ""
 
-#: inc/options.php:5202
+#: inc/options.php:5203
 msgid "Select between one and ten tickets for public-copy cleanup."
 msgstr ""
 
 #. translators: 1: ticket ID, 2: error message.
-#: inc/options.php:5209
-#: inc/options.php:5230
-#: inc/options.php:5250
+#: inc/options.php:5210
+#: inc/options.php:5231
+#: inc/options.php:5251
 #, php-format
 msgid "Ticket #%1$d: %2$s"
 msgstr ""
 
 #. translators: %d: file count.
-#: inc/options.php:5215
+#: inc/options.php:5216
 #, php-format
 msgid "%d verified public copy removed."
 msgid_plural "%d verified public copies removed."
@@ -5412,16 +5612,16 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: file count.
-#: inc/options.php:5216
+#: inc/options.php:5217
 msgid "Some public copies require manual review and were retained."
 msgstr ""
 
-#: inc/options.php:5223
+#: inc/options.php:5224
 msgid "Select between one and ten tickets for attachment removal."
 msgstr ""
 
 #. translators: %d: file count.
-#: inc/options.php:5236
+#: inc/options.php:5237
 #, php-format
 msgid "%d private attachment file removed."
 msgid_plural "%d private attachment files removed."
@@ -5429,28 +5629,28 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: file count.
-#: inc/options.php:5237
+#: inc/options.php:5238
 msgid "Some files were retained because they are referenced elsewhere or could not be removed."
 msgstr ""
 
-#: inc/options.php:5244
+#: inc/options.php:5245
 msgid "Select between one and ten tickets for migration."
 msgstr ""
 
 #. translators: %d: attachment count.
-#: inc/options.php:5255
+#: inc/options.php:5256
 #, php-format
 msgid "%d attachment migrated with a private backup."
 msgid_plural "%d attachments migrated with private backups."
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/options.php:5271
+#: inc/options.php:5272
 msgid "Select at least one ticket to delete."
 msgstr ""
 
 #. translators: %d: number of deleted tickets
-#: inc/options.php:5300
+#: inc/options.php:5301
 #, php-format
 msgid "%d ticket and its dependent data were deleted."
 msgid_plural "%d tickets and their dependent data were deleted."
@@ -5458,138 +5658,138 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: database error
-#: inc/options.php:5308
+#: inc/options.php:5309
 #, php-format
 msgid "Ticket deletion failed: %s"
 msgstr ""
 
-#: inc/options.php:5325
+#: inc/options.php:5326
 msgid "The attachment scan was incomplete or exceeded 5,000 tickets. The attachment filter cannot show reliable results."
 msgstr ""
 
-#: inc/options.php:5382
+#: inc/options.php:5383
 msgid "Ticket Admin"
 msgstr ""
 
-#: inc/options.php:5383
+#: inc/options.php:5384
 msgid "Raw ticket diagnostics. Deleting a ticket also deletes its messages, participant links, and conversation/message tag assignments."
 msgstr ""
 
-#: inc/options.php:5385
+#: inc/options.php:5386
 msgid "Find pending conversations with confirmed contacts"
 msgstr ""
 
-#: inc/options.php:5387
+#: inc/options.php:5388
 msgid "Select conversations to activate. Pending becomes New; Pending Answered becomes Answered. Only a confirmed nonrepresentative participant qualifies. Messages, access codes and notification history are preserved."
 msgstr ""
 
-#: inc/options.php:5398
+#: inc/options.php:5399
 msgid "Issue filter"
 msgstr ""
 
-#: inc/options.php:5406
+#: inc/options.php:5407
 #: inc/shortcodes.php:1176
 msgid "Filter"
 msgstr ""
 
 #. translators: %s: ticket count
-#: inc/options.php:5412
+#: inc/options.php:5413
 #, php-format
 msgid "%s matching tickets"
 msgstr ""
 
-#: inc/options.php:5428
+#: inc/options.php:5429
 msgid "Activate selected confirmed conversations"
 msgstr ""
 
-#: inc/options.php:5431
+#: inc/options.php:5432
 msgid "Move supported attachments from the selected tickets into private storage? Existing direct file links will stop working."
 msgstr ""
 
-#: inc/options.php:5432
+#: inc/options.php:5433
 msgid "Migrate Selected Attachments"
 msgstr ""
 
-#: inc/options.php:5435
+#: inc/options.php:5436
 msgid "Remove private attachments from the selected tickets? Legacy files must first be migrated. Private migration backups are retained."
 msgstr ""
 
-#: inc/options.php:5436
+#: inc/options.php:5437
 msgid "Remove Selected Attachments"
 msgstr ""
 
-#: inc/options.php:5439
+#: inc/options.php:5440
 msgid "Remove verified public copies left by migration? Private backups will be retained."
 msgstr ""
 
-#: inc/options.php:5440
+#: inc/options.php:5441
 msgid "Clean Up Migrated Public Copies"
 msgstr ""
 
-#: inc/options.php:5443
+#: inc/options.php:5444
 msgid "Select at least one ticket."
 msgstr ""
 
-#: inc/options.php:5443
+#: inc/options.php:5444
 msgid "Permanently delete the selected tickets and their dependent data?"
 msgstr ""
 
-#: inc/options.php:5452
+#: inc/options.php:5453
 msgid "Select all tickets on this page"
 msgstr ""
 
-#: inc/options.php:5457
+#: inc/options.php:5458
 #: inc/server.php:4095
 msgid "Created"
 msgstr ""
 
-#: inc/options.php:5458
+#: inc/options.php:5459
 #: inc/server.php:4096
 msgid "Updated"
 msgstr ""
 
-#: inc/options.php:5459
+#: inc/options.php:5460
 msgid "Meta"
 msgstr ""
 
-#: inc/options.php:5460
+#: inc/options.php:5461
 msgid "Participants"
 msgstr ""
 
-#: inc/options.php:5462
+#: inc/options.php:5463
 msgid "Attachment files"
 msgstr ""
 
-#: inc/options.php:5467
+#: inc/options.php:5468
 msgid "No matching tickets found."
 msgstr ""
 
-#: inc/options.php:5509
+#: inc/options.php:5510
 msgid "View meta"
 msgstr ""
 
-#: inc/options.php:5515
+#: inc/options.php:5516
 msgid "No participants"
 msgstr ""
 
-#: inc/options.php:5522
+#: inc/options.php:5523
 msgid "Missing contact"
 msgstr ""
 
-#: inc/options.php:5528
+#: inc/options.php:5529
 msgid "Representative"
 msgstr ""
 
-#: inc/options.php:5528
+#: inc/options.php:5529
 msgid "Participant"
 msgstr ""
 
-#: inc/options.php:5536
+#: inc/options.php:5537
 msgid "No messages"
 msgstr ""
 
 #. translators: %s: message count
-#: inc/options.php:5544
+#: inc/options.php:5545
 #, php-format
 msgid "%s message"
 msgid_plural "%s messages"
@@ -5597,17 +5797,17 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: message.
-#: inc/options.php:5553
+#: inc/options.php:5554
 #, php-format
 msgid "Missing contact #%d"
 msgstr ""
 
-#: inc/options.php:5558
+#: inc/options.php:5559
 msgid "Message meta"
 msgstr ""
 
 #. translators: 1: number of files, 2: total file size.
-#: inc/options.php:5570
+#: inc/options.php:5571
 #: inc/options.php:8625
 #, php-format
 msgid "%1$s file, %2$s total."
@@ -5615,155 +5815,155 @@ msgid_plural "%1$s files, %2$s total."
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/options.php:5572
+#: inc/options.php:5573
 msgid "Count incomplete."
 msgstr ""
 
-#: inc/options.php:5622
+#: inc/options.php:5623
 msgid "Conversations without participant links"
 msgstr ""
 
-#: inc/options.php:5623
+#: inc/options.php:5624
 msgid "Tickets with no rows in the ticket-contact relation table. These cannot appear in the representative conversation list."
 msgstr ""
 
-#: inc/options.php:5630
+#: inc/options.php:5631
 msgid "Conversations without valid contacts"
 msgstr ""
 
-#: inc/options.php:5631
+#: inc/options.php:5632
 msgid "Tickets with no participant link to an existing contact. This includes conversations without participant links."
 msgstr ""
 
-#: inc/options.php:5641
+#: inc/options.php:5642
 msgid "Messages without conversations"
 msgstr ""
 
-#: inc/options.php:5642
+#: inc/options.php:5643
 msgid "Messages whose referenced ticket no longer exists."
 msgstr ""
 
-#: inc/options.php:5649
+#: inc/options.php:5650
 msgid "Messages without contacts"
 msgstr ""
 
-#: inc/options.php:5650
+#: inc/options.php:5651
 msgid "Messages whose author contact no longer exists."
 msgstr ""
 
-#: inc/options.php:5657
+#: inc/options.php:5658
 msgid "Messages from unlinked contacts"
 msgstr ""
 
-#: inc/options.php:5658
+#: inc/options.php:5659
 msgid "Messages whose author is not currently linked as a participant in that conversation."
 msgstr ""
 
-#: inc/options.php:5666
+#: inc/options.php:5667
 msgid "Participant links without conversations"
 msgstr ""
 
-#: inc/options.php:5667
+#: inc/options.php:5668
 msgid "Ticket-contact relation rows whose referenced ticket no longer exists."
 msgstr ""
 
-#: inc/options.php:5674
+#: inc/options.php:5675
 msgid "Participant links without contacts"
 msgstr ""
 
-#: inc/options.php:5675
+#: inc/options.php:5676
 msgid "Ticket-contact relation rows whose referenced contact no longer exists."
 msgstr ""
 
-#: inc/options.php:5682
+#: inc/options.php:5683
 msgid "Canned responses without contacts"
 msgstr ""
 
-#: inc/options.php:5683
+#: inc/options.php:5684
 msgid "Private canned responses whose owner contact no longer exists."
 msgstr ""
 
-#: inc/options.php:5691
+#: inc/options.php:5692
 msgid "Properties without contacts"
 msgstr ""
 
-#: inc/options.php:5692
+#: inc/options.php:5693
 msgid "Contact-owned property rows whose referenced contact no longer exists."
 msgstr ""
 
-#: inc/options.php:5700
+#: inc/options.php:5701
 msgid "Tag assignments without tags"
 msgstr ""
 
-#: inc/options.php:5701
+#: inc/options.php:5702
 msgid "Tag assignment rows whose tag definition no longer exists."
 msgstr ""
 
-#: inc/options.php:5708
+#: inc/options.php:5709
 msgid "Conversation tags without conversations"
 msgstr ""
 
-#: inc/options.php:5709
+#: inc/options.php:5710
 msgid "Conversation tag assignments whose referenced ticket no longer exists."
 msgstr ""
 
-#: inc/options.php:5717
+#: inc/options.php:5718
 msgid "Contact tags without contacts"
 msgstr ""
 
-#: inc/options.php:5718
+#: inc/options.php:5719
 msgid "Contact tag assignments whose referenced contact no longer exists."
 msgstr ""
 
-#: inc/options.php:5726
+#: inc/options.php:5727
 msgid "Message tags without messages"
 msgstr ""
 
-#: inc/options.php:5727
+#: inc/options.php:5728
 msgid "Message tag assignments whose referenced message no longer exists."
 msgstr ""
 
-#: inc/options.php:5759
+#: inc/options.php:5760
 #: inc/shortcodes.php:4097
 msgid "Support Terms"
 msgstr ""
 
-#: inc/options.php:5760
+#: inc/options.php:5761
 #: inc/shortcodes.php:4095
 msgid "Terms of Use"
 msgstr ""
 
-#: inc/options.php:5761
+#: inc/options.php:5762
 #: inc/shortcodes.php:4096
 msgid "Privacy Policy"
 msgstr ""
 
-#: inc/options.php:5762
+#: inc/options.php:5763
 msgid "DASH Player"
 msgstr ""
 
-#: inc/options.php:5763
+#: inc/options.php:5764
 msgid "Restream Player"
 msgstr ""
 
-#: inc/options.php:5766
+#: inc/options.php:5767
 msgid "My Fees"
 msgstr ""
 
-#: inc/options.php:5769
+#: inc/options.php:5770
 #: inc/options.php:6452
 msgid "Contact Login"
 msgstr ""
 
-#: inc/options.php:5788
+#: inc/options.php:5789
 msgid "Terms of Use Template"
 msgstr ""
 
-#: inc/options.php:5792
+#: inc/options.php:5793
 msgid "Privacy Policy Template"
 msgstr ""
 
-#: inc/options.php:5796
+#: inc/options.php:5797
 msgid "Support Terms Template"
 msgstr ""
 
@@ -5812,7 +6012,7 @@ msgid "Account Creation"
 msgstr ""
 
 #: inc/options.php:6449
-msgid "Use {name}, {contact}, and account values added by the sender."
+msgid "Use {name} and {contact} for contact details, {item} for the account token, and {downloads_url} for the Downloads page."
 msgstr ""
 
 #: inc/options.php:6485
@@ -6387,236 +6587,244 @@ msgid "Email address contains too many dots. Maximum allowed: %d."
 msgstr ""
 
 #: inc/server.php:4631
-#: inc/server.php:8243
+#: inc/server.php:8259
 msgid "The contact could not be saved. Please try again later."
 msgstr ""
 
-#: inc/server.php:5127
+#: inc/server.php:4922
+msgid "Sign in to VideoWhisper Downloads to review and download VideoWhisper Updater. Install and connect the Updater on your site to access Pro plugins included with your plan or trial."
+msgstr ""
+
+#: inc/server.php:4923
+msgid "Open VideoWhisper Downloads"
+msgstr ""
+
+#: inc/server.php:5143
 msgid "New support message"
 msgstr ""
 
-#: inc/server.php:5128
+#: inc/server.php:5144
 msgid "A new message was posted:"
 msgstr ""
 
-#: inc/server.php:5336
+#: inc/server.php:5352
 msgid "Other"
 msgstr ""
 
-#: inc/server.php:5342
+#: inc/server.php:5358
 msgid "(direct)"
 msgstr ""
 
-#: inc/server.php:5369
+#: inc/server.php:5385
 msgid "Remote created plugin"
 msgstr ""
 
-#: inc/server.php:5370
+#: inc/server.php:5386
 msgid "Created location"
 msgstr ""
 
-#: inc/server.php:5371
+#: inc/server.php:5387
 msgid "Connected plugins (remote tokens)"
 msgstr ""
 
-#: inc/server.php:5373
+#: inc/server.php:5389
 msgid "Lead form"
 msgstr ""
 
-#: inc/server.php:5374
+#: inc/server.php:5390
 msgid "Lead landing page"
 msgstr ""
 
-#: inc/server.php:5375
+#: inc/server.php:5391
 msgid "UTM source"
 msgstr ""
 
-#: inc/server.php:5378
+#: inc/server.php:5394
 msgid "Visitor device OS"
 msgstr ""
 
-#: inc/server.php:5379
+#: inc/server.php:5395
 msgid "Visitor from"
 msgstr ""
 
-#: inc/server.php:5380
+#: inc/server.php:5396
 msgid "Visitor landing page"
 msgstr ""
 
-#: inc/server.php:5892
+#: inc/server.php:5908
 msgid "No attachment was received."
 msgstr ""
 
-#: inc/server.php:5895
+#: inc/server.php:5911
 msgid "A recording must contain exactly one file."
 msgstr ""
 
-#: inc/server.php:5904
+#: inc/server.php:5920
 msgid "The attachment upload failed."
 msgstr ""
 
-#: inc/server.php:5908
+#: inc/server.php:5924
 msgid "This attachment type is not allowed."
 msgstr ""
 
-#: inc/server.php:5912
+#: inc/server.php:5928
 msgid "The attachment exceeds the configured size limit."
 msgstr ""
 
-#: inc/server.php:5932
+#: inc/server.php:5948
 msgid "The uploaded file could not be moved."
 msgstr ""
 
-#: inc/server.php:6310
+#: inc/server.php:6326
 msgid "Contact fields updated."
 msgstr ""
 
-#: inc/server.php:6874
+#: inc/server.php:6890
 msgid "Ticket access code required."
 msgstr ""
 
-#: inc/server.php:6962
+#: inc/server.php:6978
 msgid "Representative access denied."
 msgstr ""
 
-#: inc/server.php:6968
+#: inc/server.php:6984
 msgid "Choose either an attachment or a recording."
 msgstr ""
 
-#: inc/server.php:6971
+#: inc/server.php:6987
 msgid "Some attachments were not received. Please try again."
 msgstr ""
 
-#: inc/server.php:6974
+#: inc/server.php:6990
 msgid "Invalid recording type."
 msgstr ""
 
-#: inc/server.php:7028
+#: inc/server.php:7044
 msgid "Contact participated with messages in this conversation. Cannot remove."
 msgstr ""
 
-#: inc/server.php:7035
+#: inc/server.php:7051
 msgid "Contact was removed from conversation."
 msgstr ""
 
-#: inc/server.php:7050
+#: inc/server.php:7066
 msgid "Tag already exists."
 msgstr ""
 
-#: inc/server.php:7054
+#: inc/server.php:7070
 msgid "Conversation was tagged."
 msgstr ""
 
-#: inc/server.php:7056
+#: inc/server.php:7072
 msgid "Empty tag."
 msgstr ""
 
-#: inc/server.php:7067
+#: inc/server.php:7083
 msgid "Tag not found."
 msgstr ""
 
-#: inc/server.php:7071
+#: inc/server.php:7087
 msgid "Tag removed."
 msgstr ""
 
-#: inc/server.php:7080
+#: inc/server.php:7096
 msgid "Only admins can edit conversation departments."
 msgstr ""
 
-#: inc/server.php:7093
+#: inc/server.php:7109
 msgid "Selected department is not available for this conversation."
 msgstr ""
 
-#: inc/server.php:7112
+#: inc/server.php:7128
 msgid "Conversation department updated."
 msgstr ""
 
-#: inc/server.php:7137
+#: inc/server.php:7153
 msgid "Invalid email address."
 msgstr ""
 
-#: inc/server.php:7209
+#: inc/server.php:7225
 msgid "Contact was added to conversation."
 msgstr ""
 
-#: inc/server.php:7236
+#: inc/server.php:7252
 msgid "Only admins can edit messages."
 msgstr ""
 
-#: inc/server.php:7241
+#: inc/server.php:7257
 msgid "Message edit is empty."
 msgstr ""
 
-#: inc/server.php:7254
+#: inc/server.php:7270
 msgid "Message was not found."
 msgstr ""
 
-#: inc/server.php:7259
+#: inc/server.php:7275
 msgid "Only own messages can be edited."
 msgstr ""
 
 #. translators: 1: editor name, 2: editor contact id, 3: edit date/time
-#: inc/server.php:7280
+#: inc/server.php:7296
 #, php-format
 msgid "Last edited by %1$s (#%2$d) on %3$s."
 msgstr ""
 
-#: inc/server.php:7295
+#: inc/server.php:7311
 msgid "Message edit could not be saved."
 msgstr ""
 
-#: inc/server.php:7297
+#: inc/server.php:7313
 msgid "Message was edited."
 msgstr ""
 
-#: inc/server.php:7763
+#: inc/server.php:7779
 msgid "Cooldown: Please wait a bit before requesting another confirmation email."
 msgstr ""
 
-#: inc/server.php:7773
+#: inc/server.php:7789
 msgid "Contact is not available. Retry using the link from email notification or try registering with a different email provider!"
 msgstr ""
 
-#: inc/server.php:7774
-#: inc/server.php:7916
+#: inc/server.php:7790
+#: inc/server.php:7932
 msgid "This contact was already confirmed."
 msgstr ""
 
-#: inc/server.php:7790
+#: inc/server.php:7806
 msgid "Confirmation email resent. Please check your Inbox (and Spam/Updates folders)."
 msgstr ""
 
-#: inc/server.php:8015
+#: inc/server.php:8031
 msgid "Google reCAPTCHA is enabled but not fully configured."
 msgstr ""
 
-#: inc/server.php:8019
+#: inc/server.php:8035
 msgid "Google reCAPTCHA token is missing. Please retry with JavaScript enabled."
 msgstr ""
 
-#: inc/server.php:8035
+#: inc/server.php:8051
 msgid "Google reCAPTCHA verification request failed. Please retry."
 msgstr ""
 
-#: inc/server.php:8042
+#: inc/server.php:8058
 msgid "Google reCAPTCHA verification returned an invalid response."
 msgstr ""
 
-#: inc/server.php:8050
+#: inc/server.php:8066
 msgid "Google reCAPTCHA verification failed. Please retry."
 msgstr ""
 
-#: inc/server.php:8054
+#: inc/server.php:8070
 msgid "Google reCAPTCHA action mismatch. Please retry."
 msgstr ""
 
 #. translators: %s: score value returned by Google reCAPTCHA
-#: inc/server.php:8062
+#: inc/server.php:8078
 #, php-format
 msgid "Google reCAPTCHA v3 failed. Score: %s. Privacy shields or script blocking may prevent verification. Please retry with Google scripts allowed for this site."
 msgstr ""
 
-#: inc/server.php:8262
+#: inc/server.php:8278
 msgid "Please check your Inbox for confirmation email with link to proceed further. Check Spam folder if not found. Register with a different email if your current mail server does not receive notification for any reason."
 msgstr ""
 

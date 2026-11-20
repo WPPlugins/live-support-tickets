@@ -251,24 +251,37 @@ final class VWS_Plan_Admin {
 			echo '<div class="notice notice-error"><p>' . esc_html__( 'Live Support Tickets: Plans could not be loaded. Check the account database connection.', 'live-support-tickets' ) . '</p></div>';
 			return;
 		}
-		echo '<style>.vws-plan-action{display:inline-block;margin:0}.vws-plan-actions{display:flex;flex-wrap:wrap;gap:5px}.vws-plan-default{display:inline-block;margin-inline-start:6px;padding:2px 7px;background:#e7f2e8;color:#145523;border-radius:3px;font-weight:600}.vws-plan-list .vws-plan-properties{white-space:pre-wrap;overflow-wrap:anywhere}.vws-plan-list td{vertical-align:top}</style>';
+		echo '<style>
+			.vws-plan-list{table-layout:fixed;width:100%}
+			.vws-plan-list :is(th,td){vertical-align:top;overflow-wrap:anywhere}
+			.vws-plan-list .vws-plan-id{width:9%}
+			.vws-plan-list .vws-plan-name{width:22%}
+			.vws-plan-list .vws-plan-count{width:13%}
+			.vws-plan-list .vws-plan-controls{width:32%}
+			.vws-plan-properties summary{cursor:pointer}
+			.vws-plan-properties pre{margin:6px 0 0;max-height:15rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+			.vws-plan-action{display:inline-block;margin:0;max-width:100%}
+			.vws-plan-actions{display:flex;flex-wrap:wrap;gap:5px}
+			.vws-plan-actions .button{box-sizing:border-box;height:auto;max-width:100%;white-space:normal}
+			.vws-plan-default{display:inline-block;margin-inline-start:6px;padding:2px 7px;background:#e7f2e8;color:#145523;border-radius:3px;font-weight:600}
+		</style>';
 		echo '<p>' . ( 'account' === $kind ? esc_html__( 'Default is used for new free account registrations and free-project capacity. Existing accounts keep their assigned plan. When trial enrollment is active, its reviewed free plan is used.', 'live-support-tickets' ) : esc_html__( 'Default is used for new organizations and as the fallback after an optional organization trial expires. Existing organizations keep their assigned plan.', 'live-support-tickets' ) ) . '</p>';
 		$result = isset( $_GET['vws_plan_result'] ) && is_string( $_GET['vws_plan_result'] ) ? sanitize_key( wp_unslash( $_GET['vws_plan_result'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Allowlisted display-only result; never a permission or mutation.
 		if ( in_array( $result, array( 'replicate', 'default' ), true ) ) {
 			echo '<div class="notice notice-success"><p>' . ( 'replicate' === $result ? esc_html__( 'Live Support Tickets: Plan replicated. Review the copy above before making changes.', 'live-support-tickets' ) : esc_html__( 'Live Support Tickets: Default plan saved. Existing plan assignments are unchanged.', 'live-support-tickets' ) ) . '</p></div>';
 		}
-		echo '<table class="wp-list-table widefat striped vws-plan-list"><thead><tr><th>' . esc_html__( 'ID', 'live-support-tickets' ) . '</th><th>' . esc_html__( 'Name', 'live-support-tickets' ) . '</th><th>' . esc_html__( 'Properties', 'live-support-tickets' ) . '</th>';
+		echo '<table class="wp-list-table widefat striped vws-plan-list"><thead><tr><th scope="col" class="vws-plan-id">' . esc_html__( 'ID', 'live-support-tickets' ) . '</th><th scope="col" class="vws-plan-name">' . esc_html__( 'Name', 'live-support-tickets' ) . '</th><th scope="col">' . esc_html__( 'Properties', 'live-support-tickets' ) . '</th>';
 		if ( 'organization' === $kind ) {
-			echo '<th>' . esc_html__( 'Organizations', 'live-support-tickets' ) . '</th>';
+			echo '<th scope="col" class="vws-plan-count">' . esc_html__( 'Organizations', 'live-support-tickets' ) . '</th>';
 		}
-		echo '<th>' . esc_html__( 'Actions', 'live-support-tickets' ) . '</th></tr></thead><tbody>';
+		echo '<th scope="col" class="vws-plan-controls">' . esc_html__( 'Actions', 'live-support-tickets' ) . '</th></tr></thead><tbody>';
 		foreach ( $rows as $row ) {
 			$id = (int) $row['id'];
 			echo '<tr><td>' . (int) $id . '</td><td>' . esc_html( $row['name'] );
 			if ( $id === $default ) {
 				echo ' <span class="vws-plan-default">' . esc_html__( 'Default', 'live-support-tickets' ) . '</span>';
 			}
-			echo '</td><td class="vws-plan-properties"><small>' . esc_html( $row['properties'] ) . '</small></td>';
+			echo '</td><td class="vws-plan-properties"><details><summary>' . esc_html__( 'View properties', 'live-support-tickets' ) . '</summary><pre>' . esc_html( $row['properties'] ) . '</pre></details></td>';
 			if ( 'organization' === $kind ) {
 				$count = $store->query( 'SELECT COUNT(*) AS total FROM organizations WHERE organizationPlanId=?', 'i', array( $id ) )['rows'][0]['total'] ?? 0;
 				echo '<td>' . (int) $count . '</td>';

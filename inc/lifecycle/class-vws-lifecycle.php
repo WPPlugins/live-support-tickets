@@ -9,6 +9,8 @@ class VWS_Lifecycle {
 	const HOOK = 'vws_lifecycle_tick';
 	public static function boot() {
 		VWS_Lifecycle_Portal::boot();
+		VWS_Lifecycle_Bonus::boot();
+		VWS_Lifecycle_Connection_Support::boot();
 		add_filter(
 			'cron_schedules',
 			static function ( $schedules ) {
@@ -27,6 +29,7 @@ class VWS_Lifecycle {
 	}
 	public static function routes() {
 		VWS_Lifecycle_Connection::routes();
+		VWS_Lifecycle_Bonus::routes();
 		foreach ( array( 'status', 'verify' ) as $action ) {
 			register_rest_route(
 				'video-live-support/v1',

@@ -25,6 +25,7 @@ class VWS_Lifecycle_Policy {
 			'legacy_inactive_days' => 90,
 			'free_limit'           => 3,
 			'fallback_plan'        => 0,
+			'end_action'           => 'suspend',
 			'require_domain'       => true,
 		);
 	}
@@ -35,6 +36,12 @@ class VWS_Lifecycle_Policy {
 			return new WP_Error( 'vws_trial_policy', __( 'Trial plan properties must be a JSON object.', 'live-support-tickets' ) );
 		}
 		$policy = self::defaults();
+		if ( array_key_exists( 'vws_trial_end', $properties ) ) {
+			if ( ! in_array( $properties['vws_trial_end'], array( 'suspend', 'free_plan' ), true ) ) {
+				return new WP_Error( 'vws_trial_policy', __( 'Select a valid trial end action.', 'live-support-tickets' ) );
+			}
+			$policy['end_action'] = $properties['vws_trial_end'];
+		}
 		foreach ( array(
 			'vws_trial_enabled'   => 'enabled',
 			'vws_domain_required' => 'require_domain',
@@ -48,7 +55,7 @@ class VWS_Lifecycle_Policy {
 		}
 		$numbers = array(
 			'vws_trial_days'             => array( 'initial_days', 1, 3650 ),
-			'vws_trial_renew_days'       => array( 'renewal_days', 1, 3650 ),
+			'vws_trial_renew_days'       => array( 'renewal_days', 0, 3650 ),
 			'vws_trial_renew_limit'      => array( 'renewal_limit', 0, 100 ),
 			'vws_inactivity_days'        => array( 'inactive_days', 0, 3650 ),
 			'vws_warning_days'           => array( 'warning_days', 0, 365 ),
@@ -66,6 +73,11 @@ class VWS_Lifecycle_Policy {
 				return new WP_Error( 'vws_trial_policy', sprintf( __( 'Invalid trial policy value for %s.', 'live-support-tickets' ), $key ) );
 			}
 			$policy[ $spec[0] ] = (int) $value;
+		}
+		if ( 0 === $policy['renewal_days'] ) {
+			// Keep the v1 snapshot readable by the existing streaming runtime.
+			$policy['renewal_days'] = self::defaults()['renewal_days'];
+			$policy['renewal_limit'] = 0;
 		}
 		return $policy;
 	}
@@ -86,7 +98,7 @@ class VWS_Lifecycle_Policy {
 			'free_limit'           => 'vws_free_accounts',
 			'fallback_plan'        => 'vws_trial_fallback_plan',
 		);
-		$properties = array();
+		$properties = array( 'vws_trial_end' => $policy['end_action'] ?? 'suspend' );
 		foreach ( $map as $key => $property ) {
 			if ( ! array_key_exists( $key, $policy ) ) {
 				return new WP_Error( 'vws_trial_policy', __( 'Trial policy snapshot is incomplete.', 'live-support-tickets' ) );

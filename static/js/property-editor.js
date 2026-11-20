@@ -130,8 +130,9 @@
 				row.className = 'vws-properties-field';
 				row.dataset.propertyKey = key;
 				const label = document.createElement('label');
-				label.textContent = config.downloadNames && config.downloadNames[key] ? config.downloadNames[key] : key;
-				const input = document.createElement(type === 'boolean' ? 'select' : 'input');
+				label.textContent = config.downloadNames?.[key] || config.fieldLabels?.[key] || key;
+				const choices = config.fieldChoices?.[key];
+				const input = document.createElement(type === 'boolean' || choices ? 'select' : 'input');
 				input.id = 'vws-property-' + rootIndex + '-' + fieldIndex++;
 				label.htmlFor = input.id;
 				let current = entries.find(e => e.key === key);
@@ -140,7 +141,14 @@
 					const limits = candidates.filter(e => ['number', 'string'].includes(typeof JSON.parse(e.raw)) && Number.isFinite(Number(JSON.parse(e.raw))) && Number(JSON.parse(e.raw)) > 0);
 					current = limits.length ? limits.reduce((a,b) => Number(JSON.parse(a.raw)) <= Number(JSON.parse(b.raw)) ? a : b) : current || candidates[0];
 				}
-				if (checkbox) {
+				if (choices) {
+					input.append(new Option(config.notSet, ''));
+					for (const [value, label] of Object.entries(choices)) {
+						input.append(new Option(label, value));
+					}
+					const stored = current ? JSON.parse(current.raw) : '';
+					input.value = Object.hasOwn(choices, stored) ? stored : '';
+				} else if (checkbox) {
 					input.type = 'checkbox';
 					const parsed = current ? JSON.parse(current.raw) : null;
 					input.checked = parsed === true || (typeof parsed === 'number' && Number.isFinite(parsed) && Number.isInteger(parsed) && parsed > 0) || (typeof parsed === 'string' && /^\d+$/.test(parsed) && Number(parsed) > 0);

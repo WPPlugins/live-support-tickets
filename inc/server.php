@@ -3874,8 +3874,8 @@ trait Server {
 				else self::log( 'formAccount: account created for contact #' . intval( $contact_id ), 4, $options);
 
 				// Notify after the shared quota check and successful account insert.
-				$accountHtml = self::notificationHtmlContent( 'notifyAccountMessage', $options, array( '{item}' => $token ) );
-				self::notifyContact($contact_id, $options['notifyAccountSubject'] . ' ' . $domain , $options['notifyAccountMessage'] . ' ' . $token, $options, true, 0, $accountHtml, 'account' );
+				list( $account_text, $account_html ) = self::accountNotificationContent( $options, $token );
+				self::notifyContact( $contact_id, $options['notifyAccountSubject'] . ' ' . $domain, $account_text, $options, true, 0, $account_html, 'account' );
 				
 				//get updated list of accounts for this contact_id from sql
 				$sqlS = "SELECT * FROM `accounts` WHERE `contactId` = '$contact_id'";
@@ -4913,6 +4913,22 @@ trait Server {
 		}
 
 		return true;
+	}
+
+	/** Render the two account notification bodies. Older text templates append the token. */
+	public static function accountNotificationContent( array $options, string $token ): array {
+		$downloads_url = \VWS_Lifecycle_Connection_Support::downloads_url();
+		$copy          = array(
+			'Sign in to VideoWhisper Downloads to review and download VideoWhisper Updater. Install and connect the Updater on your site to access Pro plugins included with your plan or trial.' => __( 'Sign in to VideoWhisper Downloads to review and download VideoWhisper Updater. Install and connect the Updater on your site to access Pro plugins included with your plan or trial.', 'live-support-tickets' ),
+			'Open VideoWhisper Downloads' => __( 'Open VideoWhisper Downloads', 'live-support-tickets' ),
+		);
+		$template      = (string) $options['notifyAccountMessage'];
+		$text          = strtr( $template, $copy + array( '{item}' => $token, '{downloads_url}' => esc_url_raw( $downloads_url ) ) );
+		if ( ! str_contains( $template, '{item}' ) ) {
+			$text .= ' ' . $token;
+		}
+		$html = self::notificationHtmlContent( 'notifyAccountMessage', $options, array_map( 'esc_html', $copy ) + array( '{item}' => esc_html( $token ), '{downloads_url}' => esc_url( $downloads_url ) ) );
+		return array( $text, $html );
 	}
 
 	static function notificationHtmlContent( $message_key, $options, $replace = array(), $fallback_url = '' )

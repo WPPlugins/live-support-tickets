@@ -84,6 +84,10 @@ final class VWS_Account_Quota {
 	 * @return bool
 	 */
 	public static function non_premium( array $account, int $free_plan, ?array $record = null ) {
+		$type = $account['plan_properties']['vws_plan_type'] ?? '';
+		if ( in_array( $type, array( 'free', 'paid' ), true ) ) {
+			return 'free' === $type;
+		}
 		if ( (int) $account['planId'] === $free_plan || ( isset( $account['native_plan_id'] ) && ! $account['native_plan_id'] ) ) {
 			return true;
 		}

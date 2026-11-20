@@ -434,6 +434,9 @@ class VWS_Lifecycle_Store {
 						if ( ! $this->config()['enabled'] ) {
 							throw new VWS_Lifecycle_Error( __( 'Trial actions are not enabled.', 'live-support-tickets' ), 'lifecycle_disabled', 409 ); }
 						$r = $this->record( 'account', $account_id, true );
+						if ( ! empty( $r['details']['connect_bonus'] ) ) {
+							throw new VWS_Lifecycle_Error( __( 'Bonus plans are one-time offers and cannot be renewed.', 'live-support-tickets' ), 'lifecycle_bonus_renew', 409 );
+						}
 						if ( ! $r || $r['contact_id'] !== $contact_id || $r['plan_id'] !== (int) $a['planId'] || $this->self_paused( $account_id, $contact_id ) || VWliveSupport::accountIsSuspended(
 							array(
 								'properties' => wp_json_encode( $a['properties'] ),
@@ -524,6 +527,15 @@ class VWS_Lifecycle_Store {
 
 	/** Settings use an explicit revision precondition; preparing/upgrading never enables them. */
 	public function configure( array $settings, int $revision, bool $enabled ) {
+		return $this->locks( array( 'bonus-policy' ), function () use ( $settings, $revision, $enabled ) {
+			if ( ! $enabled && $this->query( 'SELECT r.object_id FROM vws_lifecycle_records r INNER JOIN accounts a ON a.id=r.object_id AND a.planId=r.plan_id WHERE r.object_kind="account" AND CASE WHEN JSON_VALID(r.details) THEN JSON_EXTRACT(r.details,\'$.connect_bonus\') IS NOT NULL ELSE FALSE END LIMIT 1' )['rows'] ) {
+				throw new VWS_Lifecycle_Error( __( 'Resolve active or suspended bonus enrollments before turning off trial enforcement.', 'live-support-tickets' ), 'lifecycle_bonus_disable', 409 );
+			}
+			return $this->configure_reviewed( $settings, $revision, $enabled );
+		} );
+	}
+
+	private function configure_reviewed( array $settings, int $revision, bool $enabled ) {
 		$change = $this->query( 'UPDATE vws_lifecycle_config SET settings=?,enabled=?,cutover=IF(cutover=0 AND ?=1,UNIX_TIMESTAMP(),cutover),revision=revision+1,updated=UNIX_TIMESTAMP() WHERE id=1 AND revision=?', 'siii', array( wp_json_encode( $settings ), (int) $enabled, (int) $enabled, $revision ) );
 		if ( 1 !== $change['affected'] ) {
 			throw new VWS_Lifecycle_Error( __( 'Lifecycle settings changed. Reload and review before saving.', 'live-support-tickets' ), 'lifecycle_conflict', 409 ); }
@@ -644,10 +656,10 @@ class VWS_Lifecycle_Store {
 	}
 
 	/** Notify only existing reviewed service adapters after an external DB commit. Periodic refresh remains the fallback. */
-	public function notify_services( int $account_id ) {
+	public function notify_services( int $account_id, array $before = array( 'keys' => array() ) ) {
 		if ( ! $this->config()['prepared'] ) {
 			return; }
-		VWS_Service_Notifications::emit_account( $this->db, $account_id, array( 'keys' => array() ) );
+		VWS_Service_Notifications::emit_account( $this->db, $account_id, $before );
 		if ( VWS_Service_Notifications::legacy_streaming_create( $this->db, $account_id ) ) {
 			VWliveSupport::updateAccountsAPI(); }
 	}   /** Explicit owner pause is independent of trial clocks, manual/billing reasons and later paid upgrades. */

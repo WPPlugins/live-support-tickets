@@ -3280,6 +3280,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'add-account') {
 				return;
 			}
 			echo '<h2>Edit Account</h2>';
+			echo '<p><a class="button" href="' . esc_url( add_query_arg( array( 'page' => 'vws-connect-bonus', 'account' => $id ), admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Review a bonus trial for this account', 'live-support-tickets' ) . '</a></p>';
 			echo '<p><a class="button" href="' . esc_url( \VWS_Billing_Admin::url( 'live', 'issues', array( 'contact' => intval( $account['contactId'] ) ) ) ) . '">' . esc_html__( 'Review billing and subscriptions', 'live-support-tickets' ) . '</a></p>';
 			echo '<form method="post" action="' . esc_url( wp_nonce_url( admin_url('admin.php?page=vw-support-accounts&action=update-account&id=' . $id . '&s=' . (isset($_GET['s']) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['s'] ?? '' ) ) ) : '')  ), 'update_account') ) . '">';
 			echo '<table class="form-table">';
@@ -6251,9 +6252,8 @@ static function adminDocumentation()
 			You have been invited to a conversation. Access this URL to access and participate:',
 			'notifyAddMessageHtml' => '<p>Hello {name},</p><p>You have been invited to a conversation. Access this URL to participate:</p><p><a href="{url}">{url}</a></p>',
 			'notifyAccountSubject' => 'Hi {name}, Your New Account is Ready:',
-			'notifyAccountMessage' => 'Hello {name}, 
-			Your new account token:',
-			'notifyAccountMessageHtml' => '<p>Hello {name},</p><p>Your new account token:</p><p>{item}</p>',
+			'notifyAccountMessage' => "Hello {name},\n\nYour new account token:\n{item}\n\nSign in to VideoWhisper Downloads to review and download VideoWhisper Updater. Install and connect the Updater on your site to access Pro plugins included with your plan or trial.\n{downloads_url}",
+			'notifyAccountMessageHtml' => '<p>Hello {name},</p><p>Your new account token:</p><p>{item}</p><p>Sign in to VideoWhisper Downloads to review and download VideoWhisper Updater. Install and connect the Updater on your site to access Pro plugins included with your plan or trial.</p><p><a href="{downloads_url}">Open VideoWhisper Downloads</a></p>',
 			'notifyConfirmSubject' => 'Hi {name}, Confirm Contact To Continue',
 			'notifyConfirmMessage' => 'Hello {name}, 
 			Your confirmation code:
@@ -6446,7 +6446,7 @@ static function notificationTemplateDefinitions()
 			'subject' => 'notifyAccountSubject',
 			'text' => 'notifyAccountMessage',
 			'html' => 'notifyAccountMessageHtml',
-			'help' => __( 'Use {name}, {contact}, and account values added by the sender.', 'live-support-tickets' ),
+			'help' => __( 'Use {name} and {contact} for contact details, {item} for the account token, and {downloads_url} for the Downloads page.', 'live-support-tickets' ),
 		),
 		array(
 			'label' => __( 'Contact Login', 'live-support-tickets' ),

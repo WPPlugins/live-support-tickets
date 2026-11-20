@@ -44,28 +44,38 @@ class VWS_Lifecycle_Notifications {
 						$id     = (int) $row['object_id'];
 						$cursor = $id;
 						try {
-							$s->locks(
+							$changed = $s->locks(
 								array( 'account:' . $id ),
-								function () use ( $s, $id ) {
-									$s->transaction(
-										function () use ( $s, $id ) {
-											$a      = $s->account( $id, 0, true );
-											$r      = $s->record( 'account', $id, true );
+								static function () use ( $s, $id ) {
+									return $s->transaction(
+										static function () use ( $s, $id ) {
+											$a = $s->account( $id, 0, true );
+											$r = $s->record( 'account', $id, true );
+											if ( VWS_Lifecycle_Bonus::expire( $s, $a, $r ) ) {
+												return array( 'keys' => array_keys( $a['plan_properties'] ) );
+											}
 											$status = $s->status( $a, $r );
 											if ( ! in_array( $status['state'], array( 'warning', 'paused' ), true ) || in_array( $status['reason'], array( 'self_paused', 'other_suspension' ), true ) ) {
-												return; }
+												return null;
+											}
 											if ( $r['state'] !== $status['state'] || $r['pause_reason'] !== $status['reason'] ) {
 												$r['state']        = $status['state'];
 												$r['pause_reason'] = $status['reason'];
-												$r                 = $s->save_record( $r, $r['revision'] ); }
+												$r                 = $s->save_record( $r, $r['revision'] );
+											}
 											$s->queue( $r, 'warning' === $status['state'] ? 'warning' : 'suspension', $status['due_at'] );
+											return null;
 										}
 									);
 								}
 							);
+							if ( $changed ) {
+								$s->notify_services( $id, $changed );
+							}
 						} catch ( VWS_Lifecycle_Error $e ) {
 							if ( ! in_array( $e->reason, array( 'lifecycle_owner', 'lifecycle_record', 'lifecycle_properties' ), true ) ) {
-								throw $e; }
+								throw $e;
+							}
 							$review[] = $id;
 						}
 					}
@@ -140,7 +150,13 @@ class VWS_Lifecycle_Notifications {
 				'{support_url}' => $links['support_url'],
 			);
 			$prefix    = 'warning' === $event['kind'] ? 'warning' : 'suspension';
-			$error     = VWliveSupport::notifyContact( (int) $contact->id, strtr( $templates[ $prefix . '_subject' ], $vars ), strtr( $templates[ $prefix . '_message' ], $vars ), $options, true, 0, '', 'account' );
+			$subject = $templates[ $prefix . '_subject' ];
+			$message = $templates[ $prefix . '_message' ];
+			if ( 'warning' === $prefix && $r['expires_at'] === $status['due_at'] && 'free_plan' === ( $r['policy']['end_action'] ?? '' ) ) {
+				$subject = __( 'Your trial plan is ending soon', 'live-support-tickets' );
+				$message = __( "Hello {name},\n\nThe trial plan for {account} is scheduled to end on {deadline}. Your account will return to its free plan. Check My Accounts for plan and renewal options.\n\n{account_url}", 'live-support-tickets' );
+			}
+			$error     = VWliveSupport::notifyContact( (int) $contact->id, strtr( $subject, $vars ), strtr( $message, $vars ), $options, true, 0, '', 'account' );
 			$s->query( 'UPDATE vws_lifecycle_outbox SET state=?,sent_at=IF(?="sent",UNIX_TIMESTAMP(),0) WHERE event_key=? AND state="sending"', 'sss', array( $error ? 'failed' : 'sent', $error ? 'failed' : 'sent', $event['event_key'] ) );
 		}
 	}

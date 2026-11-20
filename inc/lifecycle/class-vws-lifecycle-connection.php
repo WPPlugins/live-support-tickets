@@ -3,7 +3,7 @@
 defined( 'ABSPATH' ) || exit;
 class VWS_Lifecycle_Connection {
 	public static function requested( array $params ) {
-		return in_array( $params['connection_only'] ?? 0, array( 1, '1' ), true ) && in_array( $params['client_plugin'] ?? '', array( 'picture-gallery', 'video-share-vod', 'paid-membership' ), true );
+		return in_array( $params['connection_only'] ?? 0, array( 1, '1' ), true ) && is_string( $params['client_plugin'] ?? null ) && isset( VWS_Lifecycle_Bonus::PLUGINS[ $params['client_plugin'] ] );
 	}
 	public static function issue( object $contact, array $params ) {
 		$site = VWS_Lifecycle_Policy::site( $params['client_site_url'] ?? '' );
@@ -14,7 +14,8 @@ class VWS_Lifecycle_Connection {
 		set_transient(
 			'vws_connection_' . hash( 'sha256', $token ),
 			array(
-				'contact_id' => (int) $contact->id,
+				'contact_id'   => (int) $contact->id,
+				'contact_hash' => hash( 'sha256', strtolower( $contact->contact ) ),
 				'site'       => $site,
 				'plugin'     => $params['client_plugin'],
 				'expires'    => $expires,
@@ -32,6 +33,17 @@ class VWS_Lifecycle_Connection {
 		);
 	}
 	public static function routes() {
+		register_rest_route(
+			'video-live-support/v1',
+			'/connection/capabilities',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => '__return_true',
+				'callback'            => static function () {
+					return array( 'kind' => 'contact_only', 'products' => array_keys( VWS_Lifecycle_Bonus::PLUGINS ) );
+				},
+			)
+		);
 		foreach ( array( 'status', 'verify', 'disconnect' ) as $action ) {
 			register_rest_route(
 				'video-live-support/v1',
@@ -46,10 +58,13 @@ class VWS_Lifecycle_Connection {
 	public static function permission( WP_REST_Request $request ) {
 		$token   = $request->get_param( 'connection_token' );
 		$session = is_string( $token ) && preg_match( '/\Avwc_[a-f0-9]{64}\z/', $token ) ? get_transient( 'vws_connection_' . hash( 'sha256', $token ) ) : null;
-		if ( ! is_array( $session ) || $session['expires'] < time() || empty( VWliveSupport::getOptions()['remoteConnectEnabled'] ) || $session['site'] !== $request->get_param( 'site' ) || $session['plugin'] !== $request->get_param( 'plugin' ) ) {
+		if ( ! is_array( $session ) || ! is_int( $session['expires'] ?? null ) || ! is_int( $session['contact_id'] ?? null ) || $session['expires'] < time() || empty( VWliveSupport::getOptions()['remoteConnectEnabled'] ) || $session['site'] !== $request->get_param( 'site' ) || $session['plugin'] !== $request->get_param( 'plugin' ) ) {
 			return new WP_Error( 'vws_connection_auth', __( 'This site connection expired or is invalid. Request a fresh email login code.', 'live-support-tickets' ), array( 'status' => 403 ) ); }
 		try {
-			VWS_Lifecycle::contact( $session['contact_id'] );
+			$contact = VWS_Lifecycle::contact( $session['contact_id'] );
+			if ( isset( $session['contact_hash'] ) && ! hash_equals( $session['contact_hash'], hash( 'sha256', strtolower( $contact->contact ) ) ) ) {
+				return new WP_Error( 'vws_connection_auth', __( 'The contact changed. Connect again with a fresh email code.', 'live-support-tickets' ), array( 'status' => 403 ) );
+			}
 		} catch ( VWS_Lifecycle_Error $e ) {
 			return new WP_Error( 'vws_connection_auth', __( 'This contact connection needs review.', 'live-support-tickets' ), array( 'status' => 403 ) ); }
 		$request->set_param( '_vws_connection', $session );
@@ -63,9 +78,11 @@ class VWS_Lifecycle_Connection {
 		$authorized = self::permission( $request );
 		if ( is_wp_error( $authorized ) ) {
 			return $authorized; }
+		$session = $request->get_param( '_vws_connection' );
+		$links = array_replace( VWS_Lifecycle::links(), VWS_Lifecycle_Connection_Support::links( $session ) );
+		unset( $links['renew_url'] );
 		try {
 			$s = VWS_Lifecycle_Store::connect(); try {
-				$session = $request->get_param( '_vws_connection' );
 				$c       = VWS_Lifecycle::contact( $session['contact_id'] );
 				$config  = $s->config();
 				$r       = $config['enabled'] && $c->organizationId ? $s->record( 'organization', (int) $c->organizationId ) : null;
@@ -78,8 +95,9 @@ class VWS_Lifecycle_Connection {
 				);
 				if ( 'paused' === $state['state'] ) {
 					$state['state'] = 'trial_ended'; }
-				$links = VWS_Lifecycle::links();
-				unset( $links['renew_url'] );
+				$offer = VWS_Lifecycle_Bonus::offer( $s, $session, $request->get_param( 'connection_token' ) );
+				$account = VWS_Lifecycle_Bonus::connected_account( $s, $session, $request->get_param( 'connection_token' ) );
+
 				return new WP_REST_Response(
 					array_merge(
 						$state,
@@ -89,6 +107,8 @@ class VWS_Lifecycle_Connection {
 							'scope'             => 'site_connection.read',
 							'organization_plan' => $plan['name'] ?? '',
 							'checked_at'        => $s->now(),
+							'bonus_offer'       => $offer,
+							'site_account'      => $account,
 						)
 					),
 					200,
@@ -97,7 +117,12 @@ class VWS_Lifecycle_Connection {
 			} finally {
 				$s->close(); }
 		} catch ( VWS_Lifecycle_Error $e ) {
-			return new WP_Error( $e->reason, $e->getMessage(), array( 'status' => $e->getCode() ) ); }
+			// The support connection is independent of the optional account database.
+			return new WP_REST_Response(
+				$links + array( 'contract' => 1, 'scope' => 'site_connection.read', 'state' => 'unavailable', 'checked_at' => time() ),
+				200,
+				array( 'Cache-Control' => 'private, no-store' )
+			); }
 	}
 	public static function verify( WP_REST_Request $request ) {
 		$authorized = self::permission( $request );
@@ -135,14 +160,20 @@ class VWS_Lifecycle_Connection {
 				$domain = VWS_Lifecycle_Policy::domain( $session['site'] );
 				$s->locks(
 					array( 'contact:' . $session['contact_id'], 'domain:' . $domain ),
-					function () use ( $s, $domain, $session ) {
+					function () use ( $s, $domain, $session, $token ) {
 						$s->transaction(
-							function () use ( $s, $domain, $session ) {
+							function () use ( $s, $domain, $session, $token ) {
 								$prior = $s->query( 'SELECT * FROM vws_lifecycle_sites WHERE domain=? AND plugin=? FOR UPDATE', 'ss', array( $domain, $session['plugin'] ) )['rows'][0] ?? null;
 								if ( $prior && (int) $prior['contact_id'] !== $session['contact_id'] ) {
 									throw new VWS_Lifecycle_Error( __( 'This site connection needs an ownership review.', 'live-support-tickets' ), 'lifecycle_owner', 409 ); }
+								$meta = $prior ? json_decode( $prior['meta'], true ) : array();
+								$meta = is_array( $meta ) ? $meta : array();
+								$meta['bonus_proof'] = hash( 'sha256', $token );
 								if ( ! $prior ) {
-									$s->query( 'INSERT INTO vws_lifecycle_sites (domain,contact_id,plugin,site_url,consented_at,verified_at,meta) VALUES (?,?,?,?,UNIX_TIMESTAMP(),UNIX_TIMESTAMP(),"{}")', 'siss', array( $domain, $session['contact_id'], $session['plugin'], $session['site'] ) ); }
+									$s->query( 'INSERT INTO vws_lifecycle_sites (domain,contact_id,plugin,site_url,consented_at,verified_at,meta) VALUES (?,?,?,?,UNIX_TIMESTAMP(),UNIX_TIMESTAMP(),?)', 'sisss', array( $domain, $session['contact_id'], $session['plugin'], $session['site'], wp_json_encode( $meta ) ) );
+								} else {
+									$s->query( 'UPDATE vws_lifecycle_sites SET site_url=?,verified_at=UNIX_TIMESTAMP(),meta=? WHERE domain=? AND plugin=? AND contact_id=?', 'ssssi', array( $session['site'], wp_json_encode( $meta ), $domain, $session['plugin'], $session['contact_id'] ) );
+								}
 							}
 						);
 					}

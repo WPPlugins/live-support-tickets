@@ -72,6 +72,11 @@ class VWS_Property_Editor {
 				}
 			}
 		}
+		if ( 'plan' === $kind ) {
+			$fields['vws_plan_type'] = 'text';
+			$fields['vws_trial_end'] = 'text';
+			$fields['vws_trial_fallback_plan'] = 'number';
+		}
 		if ( isset( $fields['framerate'] ) ) {
 			$fields['frameRate'] = $fields['frameRate'] ?? $fields['framerate'];
 			unset( $fields['framerate'] );
@@ -118,7 +123,7 @@ class VWS_Property_Editor {
 				'keys'  => array(),
 			),
 		);
-		$trial     = array( 'vws_trial_enabled', 'vws_trial_days', 'vws_trial_renew_days', 'vws_trial_renew_limit', 'vws_inactivity_days', 'vws_warning_days', 'vws_legacy_inactivity_days', 'vws_free_accounts', 'vws_domain_required', 'vws_trial_fallback_plan' );
+		$trial     = array( 'vws_plan_type', 'vws_trial_end', 'vws_trial_enabled', 'vws_trial_days', 'vws_trial_renew_days', 'vws_trial_renew_limit', 'vws_inactivity_days', 'vws_warning_days', 'vws_legacy_inactivity_days', 'vws_free_accounts', 'vws_domain_required', 'vws_trial_fallback_plan' );
 		$streaming = array( 'connections', 'totalBitrate', 'bitrate', 'audioBitrate', 'width', 'height', 'frameRate', 'streamPlayers', 'record', 'restream', 'restreamMax', 'restreamConcurrent', 'schedule', 'scheduleMax' );
 		foreach ( $fields as $key => $type ) {
 			if ( in_array( $key, $download_keys, true ) ) {
@@ -167,12 +172,22 @@ class VWS_Property_Editor {
 			'downloadKeys'       => $download_keys,
 			'downloadNames'      => $download_names,
 			'downloadCheckboxes' => 'plan' === $kind,
+			'fieldChoices'       => 'plan' === $kind ? array(
+				'vws_plan_type' => array( 'free' => __( 'Free', 'live-support-tickets' ), 'paid' => __( 'Paid', 'live-support-tickets' ) ),
+				'vws_trial_end' => array( 'suspend' => __( 'Suspend the account', 'live-support-tickets' ), 'free_plan' => __( 'Return to a free plan', 'live-support-tickets' ) ),
+			) : array(),
+			'fieldLabels'        => array(
+				'vws_plan_type' => __( 'Plan type', 'live-support-tickets' ),
+				'vws_trial_end' => __( 'At the end of the trial', 'live-support-tickets' ),
+				'vws_trial_fallback_plan' => __( 'Free fallback plan ID', 'live-support-tickets' ),
+			),
 			'fieldHelp'          => array(
 				'frameRate'                             => __( 'Maximum frames per second. Legacy framerate is read for compatibility; conflicting positive limits use the lower value. Opening the editor preserves the original JSON. Changing this field writes frameRate and removes its legacy alias. Update the streaming server before migrating saved properties.', 'live-support-tickets' ),
 				'accounts'                              => __( 'Shared organization pool for active free and trial accounts across all contacts. Suspended and non-trial premium accounts do not consume slots. Pro-plugin allowances are separate.', 'live-support-tickets' ),
 				'vws_free_accounts'                     => 'organization' === $kind ? __( 'Optional per-contact ceiling, from zero to 100, within the shared organization pool. It cannot increase the organization total.', 'live-support-tickets' ) : __( 'Per-contact trial-policy default when no organization project allowance is configured. Shared organization capacity and explicit per-contact overrides still apply.', 'live-support-tickets' ),
-				'vws_trial_enabled'                     => 'organization' === $kind ? __( 'Optional agency trial: enrolled organizations return to the configured Default organization plan after expiry. Their account plans remain independent.', 'live-support-tickets' ) : __( 'Opt-in account trial: enrolled accounts pause on expiry. Accounts on this trial plan count toward free/trial project capacity even when the plan includes premium features.', 'live-support-tickets' ),
-				'vws_trial_fallback_plan'               => __( 'Organization trials use the configured Default organization plan. Account trials pause instead of switching plans. This legacy property does not override that behavior.', 'live-support-tickets' ),
+				'vws_trial_enabled'                     => 'organization' === $kind ? __( 'Optional agency trial: enrolled organizations return to the configured Default organization plan after expiry. Their account plans remain independent.', 'live-support-tickets' ) : __( 'Enroll accounts in a timed trial when enforcement is enabled. Free trial accounts count toward project capacity.', 'live-support-tickets' ),
+				'vws_trial_renew_days'                  => __( 'Set to zero to disable renewals for this plan.', 'live-support-tickets' ),
+				'vws_trial_fallback_plan'               => __( 'For regular account trials, leave blank to use the free registration plan. A connection bonus returns to the original free plan and resumes its remaining trial time.', 'live-support-tickets' ),
 				'site-manager-context-shared-max-chars' => __( 'Character allowance for the Promptaur user’s private cross-site text summary stored on the relay server. Uses the highest effective allowance among accessible accounts with advanced context enabled, with a 12,000-character minimum and 50,000-character maximum. Account overrides can change the effective value. This is not a workspace document or total-storage limit.', 'live-support-tickets' ),
 				'site-manager-context-advanced'         => __( 'Makes advanced context eligible for accounts on this plan. It does not grant tool permissions. The shared-text allowance only considers eligible accessible accounts.', 'live-support-tickets' ),
 			),
