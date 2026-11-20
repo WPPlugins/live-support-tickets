@@ -2963,62 +2963,16 @@ static function adminOrganizationPlans()
 			die('Security check failed');
 		}
 		$id = intval($_GET['id']);
+		if ( $id === \VWS_Plan_Admin::default_id( 'organization', new \VWS_Lifecycle_Store( $mysqli ) ) ) {
+			echo '<div class="notice notice-error"><p>' . esc_html__( 'Live Support Tickets: Set another Default before deleting this plan.', 'live-support-tickets' ) . '</p></div>';
+			$mysqli->close();
+			return;
+		}
 		$mysqli->query("DELETE FROM organizationPlans WHERE id = $id");
 		echo '<p>Organization Plan deleted.</p>';
 	}
 
-	// Pagination
-	$page = isset($_GET['paged']) ? (int)$_GET['paged'] : 1;
-	$perPage = 10;
-	$start = ($page > 1) ? ($page * $perPage) - $perPage : 0;
-
-	$data = $mysqli->query("SELECT * FROM organizationPlans ORDER BY id ASC LIMIT $start, $perPage");
-	$total = 0;
-	$totalResult = $mysqli->query("SELECT COUNT(*) as total FROM organizationPlans");
-	if ($totalResult) $total = $totalResult->fetch_assoc()['total'];
-	$pages = ceil(max($total, 1) / $perPage);
-
-	echo '<table class="wp-list-table widefat fixed striped posts">';
-	echo '<thead><tr>';
-	echo '<th>ID</th>';
-	echo '<th>Name</th>';
-	echo '<th>Properties</th>';
-	echo '<th>Organizations</th>';
-	echo '<th>Actions</th>';
-	echo '</tr></thead>';
-	echo '<tbody>';
-	if ($data) while ($row = $data->fetch_assoc()) {
-		$orgCount = 0;
-		$ocResult = $mysqli->query("SELECT COUNT(*) as cnt FROM organizations WHERE organizationPlanId = " . intval($row['id']));
-		if ($ocResult) $orgCount = $ocResult->fetch_assoc()['cnt'];
-
-		echo '<tr>';
-		echo '<td>' . esc_html($row['id']) . '</td>';
-		echo '<td>' . esc_html($row['name']) . '</td>';
-		echo '<td><small>' . esc_html($row['properties']) . '</small></td>';
-		echo '<td>' . intval($orgCount) . '</td>';
-		echo '<td>';
-		echo '<a href="' . esc_url( wp_nonce_url(admin_url('admin.php?page=vw-support-organization-plans&action=edit-org-plan&id=' . $row['id']), 'edit_org_plan') ) . '" class="button">Edit</a> ';
-		echo '<a href="' . esc_url( wp_nonce_url(admin_url('admin.php?page=vw-support-organization-plans&action=delete-org-plan&id=' . $row['id']), 'delete_org_plan') ) . '" class="button" onclick="return confirm(\'Are you sure you want to delete this organization plan?\');">Delete</a>';
-		echo '</td>';
-		echo '</tr>';
-	}
-	echo '</tbody></table>';
-
-	// Pagination links
-	if ($pages > 1) {
-		echo '<div class="tablenav bottom"><div class="tablenav-pages"><span class="pagination-links">';
-		if ($page > 1) {
-			echo '<a class="first-page" href="' . esc_url( admin_url('admin.php?page=vw-support-organization-plans&paged=1') ) . '">&laquo;</a>';
-			echo '<a class="prev-page" href="' . esc_url( admin_url('admin.php?page=vw-support-organization-plans&paged=' . ($page - 1)) ) . '">&lsaquo;</a>';
-		}
-		echo '<span class="paging-input">' . esc_html($page) . ' of ' . esc_html($pages) . '</span>';
-		if ($page < $pages) {
-			echo '<a class="next-page" href="' . esc_url( admin_url('admin.php?page=vw-support-organization-plans&paged=' . esc_attr($page + 1)) ) . '">&rsaquo;</a>';
-			echo '<a class="last-page" href="' . esc_url( admin_url('admin.php?page=vw-support-organization-plans&paged=' . esc_attr($pages)) ) . '">&raquo;</a>';
-		}
-		echo '</span></div></div>';
-	}
+	\VWS_Plan_Admin::render_list( $mysqli, 'organization' );
 
 	$mysqli->close();
 }
@@ -3155,65 +3109,17 @@ static function adminPlans()
 			die('Security check failed');
 		}
 		$id = intval( $_GET['id'] );
+		if ( $id === \VWS_Plan_Admin::default_id( 'account', new \VWS_Lifecycle_Store( $mysqli ) ) ) {
+			echo '<div class="notice notice-error"><p>' . esc_html__( 'Live Support Tickets: Set another Default before deleting this plan.', 'live-support-tickets' ) . '</p></div>';
+			$mysqli->close();
+			return;
+		}
 		$vws_before = \VWS_Service_Notifications::plan_snapshot( $mysqli, $id );
 		if ( $mysqli->query("DELETE FROM plans WHERE id = $id") ) { \VWS_Service_Notifications::emit_plan( $mysqli, $id, $vws_before ); }
 		echo '<p>Plan deleted.</p>';
 	}
 
-	// Set up pagination
-	$page = isset($_GET['paged']) ? (int)$_GET['paged'] : 1;
-	$perPage = 10;
-	$start = ($page > 1) ? ($page * $perPage) - $perPage : 0;
-
-	// Retrieve the plans data from the remote table with pagination
-	$data = $mysqli->query("SELECT * FROM plans ORDER by id ASC LIMIT $start, $perPage");
-	$total = $mysqli->query("SELECT COUNT(*) as total FROM plans")->fetch_assoc()['total'];
-	$pages = ceil($total / $perPage);
-
-	// Output the plans data in a table
-	echo '<table class="wp-list-table widefat fixed striped posts">';
-	echo '<thead>';
-	echo '<tr>';
-	echo '<th>ID</th>';
-	echo '<th>Name</th>';
-	echo '<th>Properties</th>';
-	echo '<th>Actions</th>';
-	echo '</tr>';
-	echo '</thead>';
-	echo '<tbody>';
-	while ($row = $data->fetch_assoc()) {
-		echo '<tr>';
-		echo '<td>' . esc_html($row['id']) . '</td>';
-		echo '<td>' . esc_html($row['name']) . '</td>';
-		echo '<td><small>' . esc_html($row['properties']) . '</small></td>';
-		echo '<td>';
-		echo '<a href="' . esc_url( wp_nonce_url(admin_url('admin.php?page=vw-support-plans&action=edit-plan&id=' . $row['id']), 'edit_plan') ) . '" class="button">Edit</a>';
-		echo ' ';
-		echo '<a href="' . esc_url( wp_nonce_url(admin_url('admin.php?page=vw-support-plans&action=delete-plan&id=' . $row['id']), 'delete_plan') ) . '" class="button" onclick="return confirm(\'Are you sure you want to delete this plan?\');">Delete</a>';
-		echo '</td>';
-		echo '</tr>';
-	}
-	echo '</tbody>';
-	echo '</table>';
-
-	// Output pagination
-	if ($pages > 1) {
-		echo '<div class="tablenav bottom">';
-		echo '<div class="tablenav-pages">';
-		echo '<span class="pagination-links">';
-		if ($page > 1) {
-			echo '<a class="first-page" href="' . esc_url( admin_url('admin.php?page=vw-support-plans&paged=1') ) . '">&laquo;</a>';
-			echo '<a class="prev-page" href="' . esc_url( admin_url('admin.php?page=vw-support-plans&paged=' . ($page - 1)) ) . '">&lsaquo;</a>';
-		}
-		echo '<span class="paging-input">' . esc_html( $page ) . ' of ' . esc_html( $pages ) . '</span>';
-		if ($page < $pages) {
-			echo '<a class="next-page" href="' . esc_url( admin_url('admin.php?page=vw-support-plans&paged=' . esc_attr( $page + 1 )) ) . '">&rsaquo;</a>';
-			echo '<a class="last-page" href="' . esc_url( admin_url('admin.php?page=vw-support-plans&paged=' . esc_attr( $pages )) ) . '">&raquo;</a>';
-		}
-		echo '</span>';
-		echo '</div>';
-		echo '</div>';
-	}
+	\VWS_Plan_Admin::render_list( $mysqli, 'account' );
 
 	$mysqli->close();
 }
@@ -3548,7 +3454,8 @@ if (isset($_GET['action']) && $_GET['action'] == 'add-account') {
 	$total = $listing['total'];
 	if ( ! $data ) {
 		echo '<div class="notice notice-error"><p>' . esc_html__( 'Account list could not be retrieved. Check the configured account database and retry.', 'live-support-tickets' ) . '</p></div>';
-		$mysqli->close();
+		\VWS_Service_Notifications::setup_link();
+	$mysqli->close();
 		return;
 	}
 
@@ -6194,6 +6101,7 @@ static function adminDocumentation()
 			'planPropertyFields' => \VWS_Property_Editor::defaults()['plan'],
 			'organizationPlanPropertyFields' => \VWS_Property_Editor::defaults()['organization'],
 			'accountsLimit' => 3, //max accounts per user (0: unlimited)
+			'defaultAccountPlanId' => 1, // Default for new free registrations while trial enrollment is off.
 			'defaultOrganizationPlanId' => 1, //default organization plan id for new organizations
 			'accounts_host'           => 'localhost',
 			'accounts_port'           => '3306',
@@ -7547,7 +7455,7 @@ static function adminOptions()
 				case 'accounts':
 				?>
 				<h3>Accounts</h3>
-				<p>Registration form: Form action 'account' will create an account, with name field based on domain from Website form field (max 32 chars), a generated token string, planId 1, contactId field with contact id, created field with creation time. All form fields will be included in meta.</p>
+				<p>Registration form: Form action 'account' will create an account, with name field based on domain from Website form field (max 32 chars), a generated token string, the Default account plan selected on the Plans page, contactId field with contact id, created field with creation time. All form fields will be included in meta.</p>
 
 				<?php
 					if ($_GET['apitest'] ?? false) {

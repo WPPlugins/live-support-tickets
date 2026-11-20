@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 /** Capacity is independent of billing proof, Pro seats and trial activation. */
 final class VWS_Account_Quota {
 	/**
-	 * The live registration plan remains plan 1 until trial rollout selects another.
+	 * Use the explicit free-registration default; active trials retain their reviewed plan.
 	 *
 	 * @param VWS_Lifecycle_Store $store Native account store.
 	 * @param ?array              $config Current rollout configuration.
@@ -20,8 +20,9 @@ final class VWS_Account_Quota {
 	 * @throws VWS_Lifecycle_Error When the registration policy needs review.
 	 */
 	public static function free_plan( VWS_Lifecycle_Store $store, ?array $config = null ) {
-		$config = $config ?? $store->config();
-		$value  = $config['enabled'] ? ( $config['settings']['free_plan'] ?? 0 ) : 1;
+		$config  = $config ?? $store->config();
+		$options = VWliveSupport::getOptions();
+		$value   = $config['enabled'] ? ( $config['settings']['free_plan'] ?? 0 ) : ( $options['defaultAccountPlanId'] ?? 1 );
 		if ( ! ( is_int( $value ) || ( is_string( $value ) && ctype_digit( $value ) ) ) || (int) $value < 1 || (int) $value > 2147483647 ) {
 			throw new VWS_Lifecycle_Error( __( 'Configure the free registration plan before enforcing project allowances.', 'live-support-tickets' ), 'lifecycle_quota', 409 ); }
 		return (int) $value;
@@ -300,7 +301,11 @@ final class VWS_Account_Quota {
 						);
 					}
 					self::admit( $store, $contact_id );
-					$created = $store->query( 'INSERT INTO accounts (name,token,properties,planId,meta,contactId,organizationId,created) VALUES (?, ?,"{}",1,?,?,?,?)', 'sssiii', array( $domain, $token, $meta, $contact_id, $organization_id, $store->now() ) );
+					$plan_id = self::free_plan( $store );
+					if ( ! $store->query( 'SELECT id FROM plans WHERE id=? LIMIT 1', 'i', array( $plan_id ) )['rows'] ) {
+						throw new VWS_Lifecycle_Error( __( 'The default account plan needs administrator review.', 'live-support-tickets' ), 'lifecycle_plan', 409 );
+					}
+					$created = $store->query( 'INSERT INTO accounts (name,token,properties,planId,meta,contactId,organizationId,created) VALUES (?, ?,"{}",?,?,?,?,?)', 'ssisiii', array( $domain, $token, $plan_id, $meta, $contact_id, $organization_id, $store->now() ) );
 					return array(
 						'created' => true,
 						'account' => array(
@@ -308,7 +313,7 @@ final class VWS_Account_Quota {
 							'name'      => $domain,
 							'token'     => $token,
 							'contactId' => $contact_id,
-							'planId'    => 1,
+							'planId'    => $plan_id,
 						),
 					);
 				};

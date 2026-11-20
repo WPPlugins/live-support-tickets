@@ -22,7 +22,6 @@ class VWS_Service_Notifications {
 		add_action( 'vws_crm_plan_changed_v1', array( __CLASS__, 'plan_changed' ), 10, 3 );
 		add_action( self::HOOK, array( __CLASS__, 'work' ) );
 		add_action( 'init', array( __CLASS__, 'schedule' ) );
-		add_action( 'admin_notices', array( __CLASS__, 'setup_link' ) );
 	}
 
 	/** Independent streaming adapter; other plugins may register additional providers. */
@@ -335,8 +334,8 @@ class VWS_Service_Notifications {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return; }
 		$page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-		if ( in_array( $page, array( 'vw-support-accounts', 'vw-support-plans' ), true ) ) {
-			echo '<p><a href="' . esc_url( admin_url( 'admin.php?page=vws-server-sync' ) ) . '">' . esc_html__( 'Server sync: configure account and plan change notifications', 'live-support-tickets' ) . '</a></p>';
+		if ( in_array( $page, array( 'vw-support-accounts', 'vw-support-plans', 'vw-support-organization-plans' ), true ) ) {
+			echo '<p class="vws-server-sync-help">' . esc_html__( 'Connected servers can receive notifications when accounts or account plans change.', 'live-support-tickets' ) . ' <a href="' . esc_url( admin_url( 'admin.php?page=vws-server-sync' ) ) . '">' . esc_html__( 'Configure server sync notifications', 'live-support-tickets' ) . '</a></p>';
 		}
 	}
 

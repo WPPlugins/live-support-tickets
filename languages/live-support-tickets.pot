@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Contact Forms, Live Support, CRM, Video Messages 1.19.1\n"
+"Project-Id-Version: Contact Forms, Live Support, CRM, Video Messages 1.20.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/live-support-tickets\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-19T15:05:53+00:00\n"
+"POT-Creation-Date: 2026-11-20T11:31:01+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: live-support-tickets\n"
@@ -168,13 +168,13 @@ msgstr ""
 #: inc/options.php:2465
 #: inc/options.php:2486
 #: inc/options.php:2841
-#: inc/options.php:3030
-#: inc/options.php:3259
-#: inc/options.php:3698
-#: inc/options.php:4262
-#: inc/options.php:5144
-#: inc/options.php:6081
-#: inc/options.php:6646
+#: inc/options.php:2984
+#: inc/options.php:3165
+#: inc/options.php:3605
+#: inc/options.php:4169
+#: inc/options.php:5051
+#: inc/options.php:5988
+#: inc/options.php:6554
 msgid "Administrator access required."
 msgstr ""
 
@@ -746,7 +746,7 @@ msgstr ""
 
 #: inc/billing/class-vws-billing-admin.php:1001
 #: inc/billing/class-vws-billing-admin.php:1111
-#: inc/class-vws-pro-installs.php:775
+#: inc/class-vws-pro-installs.php:890
 msgid "Organization plan"
 msgstr ""
 
@@ -1292,8 +1292,8 @@ msgstr ""
 
 #: inc/billing/class-vws-billing-admin.php:1544
 #: inc/billing/class-vws-billing-customer.php:399
-#: inc/server.php:3327
-#: inc/server.php:4085
+#: inc/server.php:3330
+#: inc/server.php:4088
 msgid "Pending"
 msgstr ""
 
@@ -1336,7 +1336,7 @@ msgstr ""
 #: inc/billing/class-vws-billing-admin.php:1568
 #: inc/billing/class-vws-billing-review.php:490
 #: inc/options.php:419
-#: inc/server.php:5307
+#: inc/server.php:5310
 msgid "Unknown"
 msgstr ""
 
@@ -1443,8 +1443,8 @@ msgid "Customer-facing environment"
 msgstr ""
 
 #: inc/billing/class-vws-billing-customer.php:155
-#: inc/options.php:8088
-#: inc/options.php:8120
+#: inc/options.php:7996
+#: inc/options.php:8028
 msgid "Test"
 msgstr ""
 
@@ -2396,61 +2396,65 @@ msgstr ""
 msgid "Complete provisioning first."
 msgstr ""
 
-#: inc/class-vws-account-quota.php:26
+#: inc/class-vws-account-quota.php:27
 msgid "Configure the free registration plan before enforcing project allowances."
 msgstr ""
 
-#: inc/class-vws-account-quota.php:42
+#: inc/class-vws-account-quota.php:43
 msgid "A current CRM contact is required for project allowances."
 msgstr ""
 
-#: inc/class-vws-account-quota.php:73
-#: inc/class-vws-account-quota.php:290
+#: inc/class-vws-account-quota.php:74
+#: inc/class-vws-account-quota.php:291
 #: inc/lifecycle/class-vws-lifecycle-store.php:481
 msgid "Organization membership changed. Reload before continuing."
 msgstr ""
 
-#: inc/class-vws-account-quota.php:110
+#: inc/class-vws-account-quota.php:111
 msgid "The project allowance needs administrator review."
 msgstr ""
 
-#: inc/class-vws-account-quota.php:144
+#: inc/class-vws-account-quota.php:145
 msgid "The organization plan needs administrator review."
 msgstr ""
 
-#: inc/class-vws-account-quota.php:148
+#: inc/class-vws-account-quota.php:149
 msgid "The organization allowance needs administrator review."
 msgstr ""
 
-#: inc/class-vws-account-quota.php:157
+#: inc/class-vws-account-quota.php:158
 msgid "Organization membership needs administrator review."
 msgstr ""
 
-#: inc/class-vws-account-quota.php:168
+#: inc/class-vws-account-quota.php:169
 msgid "The per-contact project allowance must be between zero and 100."
 msgstr ""
 
-#: inc/class-vws-account-quota.php:199
+#: inc/class-vws-account-quota.php:200
 msgid "The project inventory needs administrator review."
 msgstr ""
 
-#: inc/class-vws-account-quota.php:208
+#: inc/class-vws-account-quota.php:209
 #: inc/class-vws-accounts-portal.php:211
 #: inc/lifecycle/class-vws-lifecycle-store.php:269
 msgid "Account properties need administrator review."
 msgstr ""
 
-#: inc/class-vws-account-quota.php:261
+#: inc/class-vws-account-quota.php:262
 msgid "The active free or trial project allowance is full. Pause an unused project or upgrade it to a non-trial premium plan to release a slot. Organization slots are shared across its contacts."
 msgstr ""
 
-#: inc/class-vws-account-quota.php:287
+#: inc/class-vws-account-quota.php:288
 msgid "Registration policy changed. Reload before creating an account."
 msgstr ""
 
-#: inc/class-vws-account-quota.php:295
-#: inc/server.php:3913
+#: inc/class-vws-account-quota.php:296
+#: inc/server.php:3916
 msgid "An existing account uses this domain. Ask support to review ownership before linking it."
+msgstr ""
+
+#: inc/class-vws-account-quota.php:306
+msgid "The default account plan needs administrator review."
 msgstr ""
 
 #: inc/class-vws-accounts-portal.php:26
@@ -2511,7 +2515,7 @@ msgstr ""
 
 #: inc/class-vws-accounts-portal.php:199
 #: inc/options.php:300
-#: inc/options.php:5860
+#: inc/options.php:5767
 msgid "My Accounts"
 msgstr ""
 
@@ -2981,6 +2985,7 @@ msgid "Organization contacts"
 msgstr ""
 
 #: inc/class-vws-organization-contacts.php:34
+#: inc/class-vws-plan-admin.php:260
 #: inc/shortcodes.php:2411
 #: inc/shortcodes.php:4063
 msgid "Name"
@@ -2989,15 +2994,15 @@ msgstr ""
 #: inc/class-vws-organization-contacts.php:34
 #: inc/lead-forms.php:138
 #: inc/options.php:75
-#: inc/server.php:4067
+#: inc/server.php:4070
 #: inc/shortcodes.php:2410
-#: live-support-tickets.php:511
+#: live-support-tickets.php:513
 msgid "Contact"
 msgstr ""
 
 #: inc/class-vws-organization-contacts.php:34
-#: inc/class-vws-service-notifications.php:410
-#: inc/server.php:4091
+#: inc/class-vws-service-notifications.php:409
+#: inc/server.php:4094
 msgid "Status"
 msgstr ""
 
@@ -3006,12 +3011,12 @@ msgid "You"
 msgstr ""
 
 #: inc/class-vws-organization-contacts.php:40
-#: inc/options.php:5619
+#: inc/options.php:5526
 msgid "Confirmed"
 msgstr ""
 
 #: inc/class-vws-organization-contacts.php:40
-#: inc/options.php:5619
+#: inc/options.php:5526
 msgid "Unconfirmed"
 msgstr ""
 
@@ -3035,6 +3040,120 @@ msgstr ""
 #: inc/lifecycle/class-vws-lifecycle-customer.php:128
 #: inc/shortcodes.php:1442
 msgid "Next"
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:111
+msgid "Live Support Tickets: A signed-in administrator POST is required."
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:118
+msgid "Live Support Tickets: Invalid plan action."
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:122
+msgid "Live Support Tickets: The plan action expired. Reload the page and retry."
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:130
+msgid "Live Support Tickets: Plan not found."
+msgstr ""
+
+#. translators: %s: original plan name.
+#: inc/class-vws-plan-admin.php:135
+#, php-format
+msgid "%s Copy"
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:160
+msgid "Live Support Tickets: The default changed. Reload and review before saving."
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:164
+msgid "Live Support Tickets: Select a valid nontrial Default organization plan; review malformed plan properties before changing a default."
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:171
+msgid "Live Support Tickets: Trial enrollment is active. Choose an explicitly configured trial plan and reload the current policy before changing its default."
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:177
+msgid "Live Support Tickets: Settings changed. Reload and review before saving."
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:181
+msgid "Live Support Tickets: The plan action could not be completed. Reload and review the current configuration."
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:183
+msgid "Live Support Tickets: The plan action could not be completed. Check the account database connection and retry."
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:226
+msgid "Replicate"
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:226
+msgid "Set Default"
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:251
+msgid "Live Support Tickets: Plans could not be loaded. Check the account database connection."
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:255
+msgid "Default is used for new free account registrations and free-project capacity. Existing accounts keep their assigned plan. When trial enrollment is active, its reviewed free plan is used."
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:255
+msgid "Default is used for new organizations and as the fallback after an optional organization trial expires. Existing organizations keep their assigned plan."
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:258
+msgid "Live Support Tickets: Plan replicated. Review the copy above before making changes."
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:258
+msgid "Live Support Tickets: Default plan saved. Existing plan assignments are unchanged."
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:260
+#: inc/options.php:5455
+msgid "ID"
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:260
+#: inc/class-vws-property-editor.php:193
+#: inc/options.php:479
+msgid "Properties"
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:262
+msgid "Organizations"
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:264
+msgid "Actions"
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:269
+msgid "Default"
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:288
+#: inc/shortcodes.php:2412
+msgid "Edit"
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:306
+msgid "Delete this plan?"
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:306
+msgid "Delete"
+msgstr ""
+
+#: inc/class-vws-plan-admin.php:311
+msgid "No plans found."
 msgstr ""
 
 #: inc/class-vws-pro-installs.php:77
@@ -3069,147 +3188,147 @@ msgstr ""
 msgid "Invalid plugin inventory."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:398
+#: inc/class-vws-pro-installs.php:504
 msgid "Too many Pro status requests. Retry shortly."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:407
+#: inc/class-vws-pro-installs.php:513
 msgid "Invalid site credential."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:413
+#: inc/class-vws-pro-installs.php:519
 msgid "Too many connection attempts. Retry later."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:419
-#: inc/class-vws-pro-installs.php:426
+#: inc/class-vws-pro-installs.php:525
+#: inc/class-vws-pro-installs.php:532
 msgid "The account connection could not be verified."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:430
+#: inc/class-vws-pro-installs.php:536
 msgid "Wait a minute before verifying this account again."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:444
+#: inc/class-vws-pro-installs.php:550
 msgid "The connected website could not be verified. Keep the updater active and retry."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:448
-#: inc/class-vws-pro-installs.php:459
+#: inc/class-vws-pro-installs.php:554
+#: inc/class-vws-pro-installs.php:565
 msgid "Reconnect with current account credentials."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:455
-#: inc/class-vws-pro-installs.php:475
+#: inc/class-vws-pro-installs.php:561
+#: inc/class-vws-pro-installs.php:581
 msgid "Reconnect this website to its account."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:469
+#: inc/class-vws-pro-installs.php:575
 msgid "The contact changed. Reconnect and retry."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:471
+#: inc/class-vws-pro-installs.php:577
 msgid "The account changed. Reconnect and retry."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:479
+#: inc/class-vws-pro-installs.php:585
 msgid "This account is linked to a different domain. Select an account for this website or contact support."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:483
+#: inc/class-vws-pro-installs.php:589
 msgid "This account already manages another website on this domain. Choose a separate account or ask support to review a transfer."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:491
-#: inc/class-vws-pro-installs.php:693
+#: inc/class-vws-pro-installs.php:597
+#: inc/class-vws-pro-installs.php:808
 msgid "Invalid Pro preference."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:533
+#: inc/class-vws-pro-installs.php:639
 msgid "Pro status is temporarily unavailable. Retry later."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:651
+#: inc/class-vws-pro-installs.php:766
 #: inc/lifecycle/class-vws-lifecycle-store.php:264
 #: inc/server.php:551
 msgid "Account access denied."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:653
+#: inc/class-vws-pro-installs.php:768
 msgid "Invalid plugin."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:698
+#: inc/class-vws-pro-installs.php:813
 msgid "Pro install storage is not ready."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:724
+#: inc/class-vws-pro-installs.php:839
 msgid "Administrator permission is required."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:754
+#: inc/class-vws-pro-installs.php:869
 msgid "Pro install distribution"
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:756
+#: inc/class-vws-pro-installs.php:871
 msgid "Prepare storage first. Enable new managed website connections only after the updater migration review. This does not activate trial restrictions or billing changes."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:758
+#: inc/class-vws-pro-installs.php:873
 msgid "Enable managed Pro website connections"
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:758
+#: inc/class-vws-pro-installs.php:873
 msgid "A positive download Access property in an account plan includes that plugin on the account without using an organization slot. Otherwise, a positive organization-plan property sets the shared number of accounts allowed to run it. Existing software keeps its behavior until a dependency-enforcing package is installed. Review domains and allowances before rollout."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:758
+#: inc/class-vws-pro-installs.php:873
 msgid "Status refreshes daily. Existing verified grants have a maximum 72-hour offline lease; explicit disconnection or a received denial stops paid operation immediately. A released slot may remain usable by its previous offline website until that lease expires. Stored security protection and recovery must remain effective."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:758
+#: inc/class-vws-pro-installs.php:873
 msgid "Prepare storage and save"
 msgstr ""
 
 #. translators: 1: total accounts, 2: accounts with a stored domain, 3: accounts without a stored domain.
-#: inc/class-vws-pro-installs.php:772
+#: inc/class-vws-pro-installs.php:887
 msgid "Migration review"
 msgstr ""
 
 #. translators: 1: total accounts, 2: accounts with a stored domain, 3: accounts without a stored domain.
-#: inc/class-vws-pro-installs.php:772
+#: inc/class-vws-pro-installs.php:887
 #, php-format
 msgid "Accounts: %1$d. With a domain: %2$d. Awaiting verified domain linking: %3$d."
 msgstr ""
 
 #. translators: 1: total accounts, 2: accounts with a stored domain, 3: accounts without a stored domain.
-#: inc/class-vws-pro-installs.php:772
+#: inc/class-vws-pro-installs.php:887
 msgid "Unlinked accounts are linked only after a successful website proof. This review changes no account, plan, trial or grant. Keep existing Pro packages available until their replacement updater and website allowance have been verified."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:775
+#: inc/class-vws-pro-installs.php:890
 msgid "Current organization plugin allowances"
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:775
+#: inc/class-vws-pro-installs.php:890
 msgid "Accounts per plugin"
 msgstr ""
 
 #. translators: 1: plugin name, 2: number of permitted accounts.
-#: inc/class-vws-pro-installs.php:784
+#: inc/class-vws-pro-installs.php:899
 #, php-format
 msgid "%1$s: %2$d"
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:788
+#: inc/class-vws-pro-installs.php:903
 msgid "No managed Pro allowance"
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:792
+#: inc/class-vws-pro-installs.php:907
 msgid "Only the first 200 plans are shown. Review additional plans in Organization plans."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:795
+#: inc/class-vws-pro-installs.php:910
 msgid "The account storage inventory is unavailable. Review the existing account database connection before preparing managed installs."
 msgstr ""
 
@@ -3220,7 +3339,7 @@ msgstr ""
 #: inc/class-vws-property-editor.php:101
 #: inc/options.php:167
 #: inc/options.php:313
-#: inc/options.php:5851
+#: inc/options.php:5758
 #: inc/shortcodes.php:4052
 msgid "Downloads"
 msgstr ""
@@ -3302,8 +3421,8 @@ msgid "A positive value grants download access and sets the number of organizati
 msgstr ""
 
 #: inc/class-vws-property-editor.php:181
-#: inc/options.php:6584
-#: inc/options.php:8214
+#: inc/options.php:6492
+#: inc/options.php:8122
 msgid "Text"
 msgstr ""
 
@@ -3340,11 +3459,6 @@ msgstr ""
 msgid "False"
 msgstr ""
 
-#: inc/class-vws-property-editor.php:193
-#: inc/options.php:479
-msgid "Properties"
-msgstr ""
-
 #: inc/class-vws-property-editor.php:196
 msgid "Edit common properties"
 msgstr ""
@@ -3361,77 +3475,81 @@ msgstr ""
 msgid "Configure property fields"
 msgstr ""
 
-#: inc/class-vws-service-notifications.php:34
+#: inc/class-vws-service-notifications.php:33
 msgid "Streaming server"
 msgstr ""
 
-#: inc/class-vws-service-notifications.php:339
-msgid "Server sync: configure account and plan change notifications"
+#: inc/class-vws-service-notifications.php:338
+msgid "Connected servers can receive notifications when accounts or account plans change."
 msgstr ""
 
-#: inc/class-vws-service-notifications.php:345
-#: inc/class-vws-service-notifications.php:392
+#: inc/class-vws-service-notifications.php:338
+msgid "Configure server sync notifications"
+msgstr ""
+
+#: inc/class-vws-service-notifications.php:344
+#: inc/class-vws-service-notifications.php:391
 msgid "Server sync"
 msgstr ""
 
-#: inc/class-vws-service-notifications.php:350
-#: inc/class-vws-service-notifications.php:379
+#: inc/class-vws-service-notifications.php:349
+#: inc/class-vws-service-notifications.php:378
 msgid "Native administrator POST is required."
 msgstr ""
 
-#: inc/class-vws-service-notifications.php:392
+#: inc/class-vws-service-notifications.php:391
 msgid "Notify connected services after an account or plan changes. Each service retrieves its own current configuration; customer tokens and plan values are not included in change notices. Nothing is polled for inactive accounts."
 msgstr ""
 
-#: inc/class-vws-service-notifications.php:396
+#: inc/class-vws-service-notifications.php:395
 msgid "No connected service was detected. Configure an Accounts API or register this CRM site through Site Manager to add a relay connection."
 msgstr ""
 
-#: inc/class-vws-service-notifications.php:398
+#: inc/class-vws-service-notifications.php:397
 msgid "Connection settings"
 msgstr ""
 
-#: inc/class-vws-service-notifications.php:399
+#: inc/class-vws-service-notifications.php:398
 msgid "Service property rules"
 msgstr ""
 
-#: inc/class-vws-service-notifications.php:399
+#: inc/class-vws-service-notifications.php:398
 msgid "Notify this service when either the previous or current plan contains a matching property name. A final * matches a prefix. Both services may match a mixed plan. These rules select notifications only; they never change customer entitlements."
 msgstr ""
 
-#: inc/class-vws-service-notifications.php:401
+#: inc/class-vws-service-notifications.php:400
 msgid "Save server sync"
 msgstr ""
 
-#: inc/class-vws-service-notifications.php:402
+#: inc/class-vws-service-notifications.php:401
 msgid "Delivery status"
 msgstr ""
 
 #. translators: %d: queued change notices.
-#: inc/class-vws-service-notifications.php:404
+#: inc/class-vws-service-notifications.php:403
 #, php-format
 msgid "%d notice is queued."
 msgid_plural "%d notices are queued."
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/class-vws-service-notifications.php:407
+#: inc/class-vws-service-notifications.php:406
 msgid "Send pending notices"
 msgstr ""
 
-#: inc/class-vws-service-notifications.php:409
+#: inc/class-vws-service-notifications.php:408
 msgid "WordPress cron sends at most two notices per short slice, coalesces repeated changes, and retries failures up to three times. Configure hosting cron for predictable delivery. Streaming currently supports a full account reload; relay notices target the changed account or plan. The existing streaming-registration reload remains available when queued streaming notices are off. Accepted means the server accepted the notice, not that its refresh has completed."
 msgstr ""
 
-#: inc/class-vws-service-notifications.php:410
+#: inc/class-vws-service-notifications.php:409
 msgid "Service"
 msgstr ""
 
-#: inc/class-vws-service-notifications.php:410
+#: inc/class-vws-service-notifications.php:409
 msgid "Change"
 msgstr ""
 
-#: inc/class-vws-service-notifications.php:410
+#: inc/class-vws-service-notifications.php:409
 msgid "Time (UTC)"
 msgstr ""
 
@@ -3441,8 +3559,8 @@ msgstr ""
 
 #: inc/download-catalog.php:32
 #: inc/download-catalog.php:74
-#: inc/server.php:1045
-#: inc/server.php:1049
+#: inc/server.php:1048
+#: inc/server.php:1052
 msgid "Download not found."
 msgstr ""
 
@@ -3497,7 +3615,7 @@ msgstr ""
 
 #: inc/lead-forms.php:142
 #: inc/lead-forms.php:395
-#: inc/options.php:5549
+#: inc/options.php:5456
 msgid "Department"
 msgstr ""
 
@@ -4485,7 +4603,7 @@ msgid "Conversations"
 msgstr ""
 
 #: inc/options.php:110
-#: inc/options.php:4214
+#: inc/options.php:4121
 msgid "Contacts"
 msgstr ""
 
@@ -4495,12 +4613,12 @@ msgid "New Conversation"
 msgstr ""
 
 #: inc/options.php:128
-#: inc/options.php:6523
+#: inc/options.php:6431
 msgid "Invite"
 msgstr ""
 
 #: inc/options.php:137
-#: inc/options.php:6530
+#: inc/options.php:6438
 msgid "Form Invite"
 msgstr ""
 
@@ -4528,14 +4646,14 @@ msgid "Wiki"
 msgstr ""
 
 #: inc/options.php:276
-#: inc/options.php:5849
+#: inc/options.php:5756
 #: inc/shortcodes.php:4435
 #: template-support.php:59
 msgid "Support"
 msgstr ""
 
 #: inc/options.php:287
-#: inc/options.php:5850
+#: inc/options.php:5757
 #: inc/shortcodes.php:4229
 msgid "My Conversations"
 msgstr ""
@@ -4565,8 +4683,8 @@ msgid "%s must decode to a JSON object or array."
 msgstr ""
 
 #: inc/options.php:535
-#: inc/options.php:4041
-#: inc/options.php:5249
+#: inc/options.php:3948
+#: inc/options.php:5156
 msgid "You do not have permission to access this page."
 msgstr ""
 
@@ -4790,7 +4908,7 @@ msgstr ""
 
 #: inc/options.php:1381
 #: inc/options.php:1606
-#: inc/options.php:5554
+#: inc/options.php:5461
 msgid "Messages"
 msgstr ""
 
@@ -4864,19 +4982,19 @@ msgstr ""
 
 #: inc/options.php:2441
 #: inc/options.php:2826
-#: inc/options.php:3680
-#: inc/options.php:3867
-#: inc/options.php:5129
-#: inc/options.php:5687
+#: inc/options.php:3587
+#: inc/options.php:3774
+#: inc/options.php:5036
+#: inc/options.php:5594
 msgid "&laquo;"
 msgstr ""
 
 #: inc/options.php:2442
 #: inc/options.php:2827
-#: inc/options.php:3681
-#: inc/options.php:3868
-#: inc/options.php:5130
-#: inc/options.php:5688
+#: inc/options.php:3588
+#: inc/options.php:3775
+#: inc/options.php:5037
+#: inc/options.php:5595
 msgid "&raquo;"
 msgstr ""
 
@@ -4890,398 +5008,403 @@ msgstr ""
 
 #: inc/options.php:2910
 #: inc/options.php:2955
-#: inc/options.php:3099
-#: inc/options.php:3147
-#: inc/options.php:3364
-#: inc/options.php:3461
+#: inc/options.php:3053
+#: inc/options.php:3101
+#: inc/options.php:3270
+#: inc/options.php:3367
 msgid "The changes could not be saved."
 msgstr ""
 
 #: inc/options.php:2944
-#: inc/options.php:3133
+#: inc/options.php:3087
 msgid "Plan name is required."
 msgstr ""
 
-#: inc/options.php:3297
+#: inc/options.php:2967
+#: inc/options.php:3113
+msgid "Live Support Tickets: Set another Default before deleting this plan."
+msgstr ""
+
+#: inc/options.php:3203
 msgid "Update"
 msgstr ""
 
-#: inc/options.php:3297
+#: inc/options.php:3203
 msgid "Generate a new token using the account name and contact ID. The token name uses letters, numbers, dots, hyphens and underscores."
 msgstr ""
 
-#: inc/options.php:3309
+#: inc/options.php:3215
 msgid "Search contacts by name or email"
 msgstr ""
 
-#: inc/options.php:3319
+#: inc/options.php:3225
 msgid "Enter at least two characters."
 msgstr ""
 
-#: inc/options.php:3320
+#: inc/options.php:3226
 msgid "No contacts found."
 msgstr ""
 
-#: inc/options.php:3321
+#: inc/options.php:3227
 msgid "The request failed. Please try again."
 msgstr ""
 
-#: inc/options.php:3322
+#: inc/options.php:3228
 msgid "Enter an account name and a valid contact ID first."
 msgstr ""
 
-#: inc/options.php:3323
+#: inc/options.php:3229
 msgid "Token updated. Save the account to use it."
 msgstr ""
 
-#: inc/options.php:3324
+#: inc/options.php:3230
 msgid "The name or contact ID changed. Update the token again if it should match."
 msgstr ""
 
-#: inc/options.php:3339
-#: inc/options.php:3436
+#: inc/options.php:3245
+#: inc/options.php:3342
 msgid "Properties must be submitted as text."
 msgstr ""
 
-#: inc/options.php:3377
+#: inc/options.php:3283
 msgid "Review billing and subscriptions"
 msgstr ""
 
-#: inc/options.php:3517
+#: inc/options.php:3423
 msgid "Account, token, contact name or email"
 msgstr ""
 
-#: inc/options.php:3541
+#: inc/options.php:3447
 msgid "Contact search could not be completed. Please retry."
 msgstr ""
 
-#: inc/options.php:3550
+#: inc/options.php:3456
 msgid "Account list could not be retrieved. Check the configured account database and retry."
 msgstr ""
 
-#: inc/options.php:3616
+#: inc/options.php:3523
 msgid "Edit contact"
 msgstr ""
 
 #. translators: %s: total.
-#: inc/options.php:3675
+#: inc/options.php:3582
 #, php-format
 msgid "%s item"
 msgid_plural "%s items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/options.php:3897
+#: inc/options.php:3804
 msgid "No valid contacts were selected."
 msgstr ""
 
-#: inc/options.php:3917
+#: inc/options.php:3824
 msgid "The selected contacts no longer exist."
 msgstr ""
 
-#: inc/options.php:4034
+#: inc/options.php:3941
 msgid "Unknown database error."
 msgstr ""
 
-#: inc/options.php:4076
+#: inc/options.php:3983
 msgid "Contact Analyst"
 msgstr ""
 
-#: inc/options.php:4077
+#: inc/options.php:3984
 msgid "Analyze common CRM contact metadata for contacts confirmed during the selected timeframe."
 msgstr ""
 
-#: inc/options.php:4085
+#: inc/options.php:3992
 msgid "Confirmation timeframe"
 msgstr ""
 
 #. translators: %d: number of days
-#: inc/options.php:4094
+#: inc/options.php:4001
 #, php-format
 msgid "Last %d days"
 msgstr ""
 
-#: inc/options.php:4105
+#: inc/options.php:4012
 msgid "Comparison"
 msgstr ""
 
-#: inc/options.php:4110
+#: inc/options.php:4017
 msgid "Compare with Previous Period"
 msgstr ""
 
-#: inc/options.php:4115
+#: inc/options.php:4022
 msgid "Metadata dimensions"
 msgstr ""
 
-#: inc/options.php:4126
+#: inc/options.php:4033
 msgid "Form fields"
 msgstr ""
 
-#: inc/options.php:4129
+#: inc/options.php:4036
 msgid "No form field metadata was found in this timeframe."
 msgstr ""
 
-#: inc/options.php:4145
+#: inc/options.php:4052
 msgid "Generate Analysis"
 msgstr ""
 
-#: inc/options.php:4149
+#: inc/options.php:4056
 msgid "Analysis Report"
 msgstr ""
 
-#: inc/options.php:4151
+#: inc/options.php:4058
 msgid "Confirmed contacts:"
 msgstr ""
 
-#: inc/options.php:4163
+#: inc/options.php:4070
 msgid "Period:"
 msgstr ""
 
-#: inc/options.php:4165
-#: inc/options.php:4171
+#: inc/options.php:4072
+#: inc/options.php:4078
 msgid "to"
 msgstr ""
 
-#: inc/options.php:4169
+#: inc/options.php:4076
 msgid "Previous period:"
 msgstr ""
 
-#: inc/options.php:4176
+#: inc/options.php:4083
 msgid "Tracked visitors:"
 msgstr ""
 
-#: inc/options.php:4188
+#: inc/options.php:4095
 msgid "Average time to action:"
 msgstr ""
 
-#: inc/options.php:4193
+#: inc/options.php:4100
 msgid "minutes"
 msgstr ""
 
-#: inc/options.php:4197
+#: inc/options.php:4104
 msgid "Only filled values are listed. Percentages use confirmed contacts as the denominator. Multi-value fields can contribute to more than one occurrence."
 msgstr ""
 
-#: inc/options.php:4200
+#: inc/options.php:4107
 msgid "Select at least one metadata dimension to generate occurrence counts."
 msgstr ""
 
-#: inc/options.php:4208
+#: inc/options.php:4115
 msgid "Value"
 msgstr ""
 
-#: inc/options.php:4213
+#: inc/options.php:4120
 msgid "Contacts (current / previous)"
 msgstr ""
 
-#: inc/options.php:4222
+#: inc/options.php:4129
 msgid "Percent (current / previous)"
 msgstr ""
 
-#: inc/options.php:4223
+#: inc/options.php:4130
 msgid "Percent"
 msgstr ""
 
-#: inc/options.php:4287
+#: inc/options.php:4194
 msgid "Contact not found."
 msgstr ""
 
-#: inc/options.php:4289
+#: inc/options.php:4196
 msgid "Only email contacts can be replaced with this action."
 msgstr ""
 
-#: inc/options.php:4291
+#: inc/options.php:4198
 msgid "Enter a valid replacement email address."
 msgstr ""
 
-#: inc/options.php:4293
+#: inc/options.php:4200
 msgid "The replacement email must be different from the current email."
 msgstr ""
 
 #. translators: %d: contact ID
-#: inc/options.php:4311
+#: inc/options.php:4218
 #, php-format
 msgid "That email already belongs to contact #%d. Merge contacts manually before replacing it."
 msgstr ""
 
-#: inc/options.php:4347
+#: inc/options.php:4254
 msgid "The contact could not be updated."
 msgstr ""
 
 #. translators: %s: notify error.
-#: inc/options.php:4371
+#: inc/options.php:4278
 #, php-format
 msgid "Email contact replaced and confirmation reset, but the notification could not be sent: %s"
 msgstr ""
 
 #. translators: %s: notify error.
-#: inc/options.php:4372
+#: inc/options.php:4279
 msgid "Email contact replaced. A new confirmation email was sent."
 msgstr ""
 
-#: inc/options.php:4433
+#: inc/options.php:4340
 msgid "Use the replacement action below to change an email contact. It will reset confirmation and send a new access email."
 msgstr ""
 
-#: inc/options.php:4449
+#: inc/options.php:4356
 msgid "Replace Email & Resend Confirmation"
 msgstr ""
 
-#: inc/options.php:4451
+#: inc/options.php:4358
 msgid "Replace Email Contact"
 msgstr ""
 
-#: inc/options.php:4452
+#: inc/options.php:4359
 msgid "This invalidates the current confirmation link, resets confirmation, and immediately sends a new confirmation email to the replacement address."
 msgstr ""
 
-#: inc/options.php:4456
+#: inc/options.php:4363
 msgid "New email address"
 msgstr ""
 
-#: inc/options.php:4457
+#: inc/options.php:4364
 msgid "Replace Email & Send Confirmation"
 msgstr ""
 
-#: inc/options.php:4457
+#: inc/options.php:4364
 #: inc/shortcodes.php:2406
 msgid "Cancel"
 msgstr ""
 
-#: inc/options.php:4626
+#: inc/options.php:4533
 msgid "This also deletes messages authored by this contact, owned canned responses/properties/tags, and conversations that have no other valid contacts."
 msgstr ""
 
 #. translators: 1: contact ID, 2: deleted tickets, 3: deleted messages
-#: inc/options.php:4650
+#: inc/options.php:4557
 #, php-format
 msgid "Contact #%1$d was deleted with %2$d contact-only conversation(s) and %3$d authored/dependent message(s)."
 msgstr ""
 
 #. translators: %s: database error
-#: inc/options.php:4662
-#: inc/options.php:4799
+#: inc/options.php:4569
+#: inc/options.php:4706
 #, php-format
 msgid "Contact deletion failed: %s"
 msgstr ""
 
-#: inc/options.php:4714
+#: inc/options.php:4621
 msgid "Reminder could not be sent."
 msgstr ""
 
-#: inc/options.php:4714
+#: inc/options.php:4621
 msgid "Reminder email was sent."
 msgstr ""
 
-#: inc/options.php:4719
+#: inc/options.php:4626
 msgid "Notification Message:"
 msgstr ""
 
-#: inc/options.php:4722
+#: inc/options.php:4629
 msgid "Contact meta"
 msgstr ""
 
-#: inc/options.php:4726
+#: inc/options.php:4633
 msgid "Contact not found to notify."
 msgstr ""
 
 #. translators: %d: to delete.
-#: inc/options.php:4742
+#: inc/options.php:4649
 #, php-format
 msgid "Confirm deletion of %d contact(s):"
 msgstr ""
 
-#: inc/options.php:4762
+#: inc/options.php:4669
 msgid "Deletion also removes messages authored by these contacts, owned canned responses/properties/tags, and conversations that have no other valid contacts."
 msgstr ""
 
 #. translators: %d: contact ids.
-#: inc/options.php:4771
+#: inc/options.php:4678
 #, php-format
 msgid "Yes, Delete %d Contact(s)"
 msgstr ""
 
 #. translators: 1: deleted contacts, 2: deleted tickets, 3: deleted messages
-#: inc/options.php:4787
+#: inc/options.php:4694
 #, php-format
 msgid "%1$d contact(s) deleted with %2$d contact-only conversation(s) and %3$d authored/dependent message(s)."
 msgstr ""
 
 #. translators: %d: reminded.
-#: inc/options.php:4849
+#: inc/options.php:4756
 #, php-format
 msgid "%d reminder email(s) sent."
 msgstr ""
 
-#: inc/options.php:4852
+#: inc/options.php:4759
 msgid "Some reminders could not be sent:"
 msgstr ""
 
-#: inc/options.php:5000
+#: inc/options.php:4907
 msgid "Select All"
 msgstr ""
 
-#: inc/options.php:5092
+#: inc/options.php:4999
 msgid "Replace email and resend confirmation"
 msgstr ""
 
-#: inc/options.php:5092
-#: inc/server.php:5369
+#: inc/options.php:4999
+#: inc/server.php:5372
 msgid "Created by"
 msgstr ""
 
-#: inc/options.php:5110
+#: inc/options.php:5017
 msgid "Remind Selected"
 msgstr ""
 
-#: inc/options.php:5115
-#: inc/options.php:5537
+#: inc/options.php:5022
+#: inc/options.php:5444
 msgid "Delete Selected"
 msgstr ""
 
-#: inc/options.php:5261
-#: inc/server.php:4083
+#: inc/options.php:5168
+#: inc/server.php:4086
 msgid "All"
 msgstr ""
 
-#: inc/options.php:5262
+#: inc/options.php:5169
 msgid "With attachment files"
 msgstr ""
 
-#: inc/options.php:5263
+#: inc/options.php:5170
 msgid "No Participants"
 msgstr ""
 
-#: inc/options.php:5264
+#: inc/options.php:5171
 msgid "No Contacts"
 msgstr ""
 
-#: inc/options.php:5265
+#: inc/options.php:5172
 msgid "No Messages"
 msgstr ""
 
-#: inc/options.php:5266
+#: inc/options.php:5173
 msgid "Pending with confirmed contacts"
 msgstr ""
 
-#: inc/options.php:5289
+#: inc/options.php:5196
 msgid "Choose one ticket administration action at a time."
 msgstr ""
 
-#: inc/options.php:5295
+#: inc/options.php:5202
 msgid "Select between one and ten tickets for public-copy cleanup."
 msgstr ""
 
 #. translators: 1: ticket ID, 2: error message.
-#: inc/options.php:5302
-#: inc/options.php:5323
-#: inc/options.php:5343
+#: inc/options.php:5209
+#: inc/options.php:5230
+#: inc/options.php:5250
 #, php-format
 msgid "Ticket #%1$d: %2$s"
 msgstr ""
 
 #. translators: %d: file count.
-#: inc/options.php:5308
+#: inc/options.php:5215
 #, php-format
 msgid "%d verified public copy removed."
 msgid_plural "%d verified public copies removed."
@@ -5289,16 +5412,16 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: file count.
-#: inc/options.php:5309
+#: inc/options.php:5216
 msgid "Some public copies require manual review and were retained."
 msgstr ""
 
-#: inc/options.php:5316
+#: inc/options.php:5223
 msgid "Select between one and ten tickets for attachment removal."
 msgstr ""
 
 #. translators: %d: file count.
-#: inc/options.php:5329
+#: inc/options.php:5236
 #, php-format
 msgid "%d private attachment file removed."
 msgid_plural "%d private attachment files removed."
@@ -5306,28 +5429,28 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: file count.
-#: inc/options.php:5330
+#: inc/options.php:5237
 msgid "Some files were retained because they are referenced elsewhere or could not be removed."
 msgstr ""
 
-#: inc/options.php:5337
+#: inc/options.php:5244
 msgid "Select between one and ten tickets for migration."
 msgstr ""
 
 #. translators: %d: attachment count.
-#: inc/options.php:5348
+#: inc/options.php:5255
 #, php-format
 msgid "%d attachment migrated with a private backup."
 msgid_plural "%d attachments migrated with private backups."
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/options.php:5364
+#: inc/options.php:5271
 msgid "Select at least one ticket to delete."
 msgstr ""
 
 #. translators: %d: number of deleted tickets
-#: inc/options.php:5393
+#: inc/options.php:5300
 #, php-format
 msgid "%d ticket and its dependent data were deleted."
 msgid_plural "%d tickets and their dependent data were deleted."
@@ -5335,142 +5458,138 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: database error
-#: inc/options.php:5401
+#: inc/options.php:5308
 #, php-format
 msgid "Ticket deletion failed: %s"
 msgstr ""
 
-#: inc/options.php:5418
+#: inc/options.php:5325
 msgid "The attachment scan was incomplete or exceeded 5,000 tickets. The attachment filter cannot show reliable results."
 msgstr ""
 
-#: inc/options.php:5475
+#: inc/options.php:5382
 msgid "Ticket Admin"
 msgstr ""
 
-#: inc/options.php:5476
+#: inc/options.php:5383
 msgid "Raw ticket diagnostics. Deleting a ticket also deletes its messages, participant links, and conversation/message tag assignments."
 msgstr ""
 
-#: inc/options.php:5478
+#: inc/options.php:5385
 msgid "Find pending conversations with confirmed contacts"
 msgstr ""
 
-#: inc/options.php:5480
+#: inc/options.php:5387
 msgid "Select conversations to activate. Pending becomes New; Pending Answered becomes Answered. Only a confirmed nonrepresentative participant qualifies. Messages, access codes and notification history are preserved."
 msgstr ""
 
-#: inc/options.php:5491
+#: inc/options.php:5398
 msgid "Issue filter"
 msgstr ""
 
-#: inc/options.php:5499
+#: inc/options.php:5406
 #: inc/shortcodes.php:1176
 msgid "Filter"
 msgstr ""
 
 #. translators: %s: ticket count
-#: inc/options.php:5505
+#: inc/options.php:5412
 #, php-format
 msgid "%s matching tickets"
 msgstr ""
 
-#: inc/options.php:5521
+#: inc/options.php:5428
 msgid "Activate selected confirmed conversations"
 msgstr ""
 
-#: inc/options.php:5524
+#: inc/options.php:5431
 msgid "Move supported attachments from the selected tickets into private storage? Existing direct file links will stop working."
 msgstr ""
 
-#: inc/options.php:5525
+#: inc/options.php:5432
 msgid "Migrate Selected Attachments"
 msgstr ""
 
-#: inc/options.php:5528
+#: inc/options.php:5435
 msgid "Remove private attachments from the selected tickets? Legacy files must first be migrated. Private migration backups are retained."
 msgstr ""
 
-#: inc/options.php:5529
+#: inc/options.php:5436
 msgid "Remove Selected Attachments"
 msgstr ""
 
-#: inc/options.php:5532
+#: inc/options.php:5439
 msgid "Remove verified public copies left by migration? Private backups will be retained."
 msgstr ""
 
-#: inc/options.php:5533
+#: inc/options.php:5440
 msgid "Clean Up Migrated Public Copies"
 msgstr ""
 
-#: inc/options.php:5536
+#: inc/options.php:5443
 msgid "Select at least one ticket."
 msgstr ""
 
-#: inc/options.php:5536
+#: inc/options.php:5443
 msgid "Permanently delete the selected tickets and their dependent data?"
 msgstr ""
 
-#: inc/options.php:5545
+#: inc/options.php:5452
 msgid "Select all tickets on this page"
 msgstr ""
 
-#: inc/options.php:5548
-msgid "ID"
-msgstr ""
-
-#: inc/options.php:5550
-#: inc/server.php:4092
+#: inc/options.php:5457
+#: inc/server.php:4095
 msgid "Created"
 msgstr ""
 
-#: inc/options.php:5551
-#: inc/server.php:4093
+#: inc/options.php:5458
+#: inc/server.php:4096
 msgid "Updated"
 msgstr ""
 
-#: inc/options.php:5552
+#: inc/options.php:5459
 msgid "Meta"
 msgstr ""
 
-#: inc/options.php:5553
+#: inc/options.php:5460
 msgid "Participants"
 msgstr ""
 
-#: inc/options.php:5555
+#: inc/options.php:5462
 msgid "Attachment files"
 msgstr ""
 
-#: inc/options.php:5560
+#: inc/options.php:5467
 msgid "No matching tickets found."
 msgstr ""
 
-#: inc/options.php:5602
+#: inc/options.php:5509
 msgid "View meta"
 msgstr ""
 
-#: inc/options.php:5608
+#: inc/options.php:5515
 msgid "No participants"
 msgstr ""
 
-#: inc/options.php:5615
+#: inc/options.php:5522
 msgid "Missing contact"
 msgstr ""
 
-#: inc/options.php:5621
+#: inc/options.php:5528
 msgid "Representative"
 msgstr ""
 
-#: inc/options.php:5621
+#: inc/options.php:5528
 msgid "Participant"
 msgstr ""
 
-#: inc/options.php:5629
+#: inc/options.php:5536
 msgid "No messages"
 msgstr ""
 
 #. translators: %s: message count
-#: inc/options.php:5637
+#: inc/options.php:5544
 #, php-format
 msgid "%s message"
 msgid_plural "%s messages"
@@ -5478,558 +5597,558 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: message.
-#: inc/options.php:5646
+#: inc/options.php:5553
 #, php-format
 msgid "Missing contact #%d"
 msgstr ""
 
-#: inc/options.php:5651
+#: inc/options.php:5558
 msgid "Message meta"
 msgstr ""
 
 #. translators: 1: number of files, 2: total file size.
-#: inc/options.php:5663
-#: inc/options.php:8717
+#: inc/options.php:5570
+#: inc/options.php:8625
 #, php-format
 msgid "%1$s file, %2$s total."
 msgid_plural "%1$s files, %2$s total."
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/options.php:5665
+#: inc/options.php:5572
 msgid "Count incomplete."
 msgstr ""
 
-#: inc/options.php:5715
+#: inc/options.php:5622
 msgid "Conversations without participant links"
 msgstr ""
 
-#: inc/options.php:5716
+#: inc/options.php:5623
 msgid "Tickets with no rows in the ticket-contact relation table. These cannot appear in the representative conversation list."
 msgstr ""
 
-#: inc/options.php:5723
+#: inc/options.php:5630
 msgid "Conversations without valid contacts"
 msgstr ""
 
-#: inc/options.php:5724
+#: inc/options.php:5631
 msgid "Tickets with no participant link to an existing contact. This includes conversations without participant links."
 msgstr ""
 
-#: inc/options.php:5734
+#: inc/options.php:5641
 msgid "Messages without conversations"
 msgstr ""
 
-#: inc/options.php:5735
+#: inc/options.php:5642
 msgid "Messages whose referenced ticket no longer exists."
 msgstr ""
 
-#: inc/options.php:5742
+#: inc/options.php:5649
 msgid "Messages without contacts"
 msgstr ""
 
-#: inc/options.php:5743
+#: inc/options.php:5650
 msgid "Messages whose author contact no longer exists."
 msgstr ""
 
-#: inc/options.php:5750
+#: inc/options.php:5657
 msgid "Messages from unlinked contacts"
 msgstr ""
 
-#: inc/options.php:5751
+#: inc/options.php:5658
 msgid "Messages whose author is not currently linked as a participant in that conversation."
 msgstr ""
 
-#: inc/options.php:5759
+#: inc/options.php:5666
 msgid "Participant links without conversations"
 msgstr ""
 
-#: inc/options.php:5760
+#: inc/options.php:5667
 msgid "Ticket-contact relation rows whose referenced ticket no longer exists."
 msgstr ""
 
-#: inc/options.php:5767
+#: inc/options.php:5674
 msgid "Participant links without contacts"
 msgstr ""
 
-#: inc/options.php:5768
+#: inc/options.php:5675
 msgid "Ticket-contact relation rows whose referenced contact no longer exists."
 msgstr ""
 
-#: inc/options.php:5775
+#: inc/options.php:5682
 msgid "Canned responses without contacts"
 msgstr ""
 
-#: inc/options.php:5776
+#: inc/options.php:5683
 msgid "Private canned responses whose owner contact no longer exists."
 msgstr ""
 
-#: inc/options.php:5784
+#: inc/options.php:5691
 msgid "Properties without contacts"
 msgstr ""
 
-#: inc/options.php:5785
+#: inc/options.php:5692
 msgid "Contact-owned property rows whose referenced contact no longer exists."
 msgstr ""
 
-#: inc/options.php:5793
+#: inc/options.php:5700
 msgid "Tag assignments without tags"
 msgstr ""
 
-#: inc/options.php:5794
+#: inc/options.php:5701
 msgid "Tag assignment rows whose tag definition no longer exists."
 msgstr ""
 
-#: inc/options.php:5801
+#: inc/options.php:5708
 msgid "Conversation tags without conversations"
 msgstr ""
 
-#: inc/options.php:5802
+#: inc/options.php:5709
 msgid "Conversation tag assignments whose referenced ticket no longer exists."
 msgstr ""
 
-#: inc/options.php:5810
+#: inc/options.php:5717
 msgid "Contact tags without contacts"
 msgstr ""
 
-#: inc/options.php:5811
+#: inc/options.php:5718
 msgid "Contact tag assignments whose referenced contact no longer exists."
 msgstr ""
 
-#: inc/options.php:5819
+#: inc/options.php:5726
 msgid "Message tags without messages"
 msgstr ""
 
-#: inc/options.php:5820
+#: inc/options.php:5727
 msgid "Message tag assignments whose referenced message no longer exists."
 msgstr ""
 
-#: inc/options.php:5852
+#: inc/options.php:5759
 #: inc/shortcodes.php:4097
 msgid "Support Terms"
 msgstr ""
 
-#: inc/options.php:5853
+#: inc/options.php:5760
 #: inc/shortcodes.php:4095
 msgid "Terms of Use"
 msgstr ""
 
-#: inc/options.php:5854
+#: inc/options.php:5761
 #: inc/shortcodes.php:4096
 msgid "Privacy Policy"
 msgstr ""
 
-#: inc/options.php:5855
+#: inc/options.php:5762
 msgid "DASH Player"
 msgstr ""
 
-#: inc/options.php:5856
+#: inc/options.php:5763
 msgid "Restream Player"
 msgstr ""
 
-#: inc/options.php:5859
+#: inc/options.php:5766
 msgid "My Fees"
 msgstr ""
 
-#: inc/options.php:5862
-#: inc/options.php:6544
+#: inc/options.php:5769
+#: inc/options.php:6452
 msgid "Contact Login"
 msgstr ""
 
-#: inc/options.php:5881
+#: inc/options.php:5788
 msgid "Terms of Use Template"
 msgstr ""
 
-#: inc/options.php:5885
+#: inc/options.php:5792
 msgid "Privacy Policy Template"
 msgstr ""
 
-#: inc/options.php:5889
+#: inc/options.php:5796
 msgid "Support Terms Template"
 msgstr ""
 
-#: inc/options.php:6488
+#: inc/options.php:6396
 msgid "Contact Confirm"
 msgstr ""
 
-#: inc/options.php:6492
+#: inc/options.php:6400
 msgid "Use {code} for the confirmation code and {url} for the confirmation URL."
 msgstr ""
 
-#: inc/options.php:6495
+#: inc/options.php:6403
 msgid "Remote Confirm"
 msgstr ""
 
-#: inc/options.php:6499
-#: inc/options.php:6506
+#: inc/options.php:6407
+#: inc/options.php:6414
 msgid "Use {code}, {name}, and {url}."
 msgstr ""
 
-#: inc/options.php:6502
+#: inc/options.php:6410
 msgid "Remote Login"
 msgstr ""
 
-#: inc/options.php:6509
+#: inc/options.php:6417
 msgid "Conversation Update"
 msgstr ""
 
-#: inc/options.php:6513
+#: inc/options.php:6421
 msgid "Use {sender}, {department}, {preview}, and {url}."
 msgstr ""
 
-#: inc/options.php:6516
+#: inc/options.php:6424
 msgid "Conversation Add Contact"
 msgstr ""
 
-#: inc/options.php:6520
-#: inc/options.php:6527
-#: inc/options.php:6534
-#: inc/options.php:6548
+#: inc/options.php:6428
+#: inc/options.php:6435
+#: inc/options.php:6442
+#: inc/options.php:6456
 msgid "Use {name}, {contact}, and {url}."
 msgstr ""
 
-#: inc/options.php:6537
+#: inc/options.php:6445
 msgid "Account Creation"
 msgstr ""
 
-#: inc/options.php:6541
+#: inc/options.php:6449
 msgid "Use {name}, {contact}, and account values added by the sender."
 msgstr ""
 
-#: inc/options.php:6577
+#: inc/options.php:6485
 msgid "Subject"
 msgstr ""
 
-#: inc/options.php:6580
-#: inc/options.php:6589
-#: inc/options.php:6593
+#: inc/options.php:6488
+#: inc/options.php:6497
+#: inc/options.php:6501
 msgid "Default:"
 msgstr ""
 
-#: inc/options.php:6582
+#: inc/options.php:6490
 msgid "Body"
 msgstr ""
 
-#: inc/options.php:6585
-#: inc/options.php:8215
+#: inc/options.php:6493
+#: inc/options.php:8123
 msgid "HTML"
 msgstr ""
 
 #. translators: %d: rl deleted.
-#: inc/options.php:6672
+#: inc/options.php:6580
 #, php-format
 msgid "Rate limits cleared. %d counter(s) removed."
 msgstr ""
 
-#: inc/options.php:6704
+#: inc/options.php:6612
 msgid "Invalid terms template selection."
 msgstr ""
 
-#: inc/options.php:6710
+#: inc/options.php:6618
 msgid "Target page was not found or does not match current settings."
 msgstr ""
 
-#: inc/options.php:6712
+#: inc/options.php:6620
 msgid "Target page does not exist."
 msgstr ""
 
-#: inc/options.php:6714
+#: inc/options.php:6622
 msgid "You do not have permission to edit the selected page."
 msgstr ""
 
-#: inc/options.php:6725
+#: inc/options.php:6633
 msgid "Could not overwrite page content with the selected template."
 msgstr ""
 
 #. translators: %s: page title
-#: inc/options.php:6729
+#: inc/options.php:6637
 #, php-format
 msgid "Template applied successfully to page: %s"
 msgstr ""
 
-#: inc/options.php:6821
+#: inc/options.php:6729
 msgid "Postmark test email submitted."
 msgstr ""
 
-#: inc/options.php:6840
+#: inc/options.php:6748
 msgid "Brevo test email submitted."
 msgstr ""
 
 #. translators: %s: admin email.
-#: inc/options.php:6865
+#: inc/options.php:6773
 #, php-format
 msgid "notifyContact test email sent to admin contact %s."
 msgstr ""
 
 #. translators: %s: admin email.
-#: inc/options.php:6868
+#: inc/options.php:6776
 #, php-format
 msgid "No email contact was found for the current admin email: %s"
 msgstr ""
 
-#: inc/options.php:7250
+#: inc/options.php:7158
 msgid "No active rate limit counters."
 msgstr ""
 
-#: inc/options.php:7274
+#: inc/options.php:7182
 msgid "active counter(s). Counters expire automatically after 1 hour."
 msgstr ""
 
-#: inc/options.php:7285
+#: inc/options.php:7193
 msgid "Clear all rate limit counters? Previously rate-limited IPs will be able to submit again immediately."
 msgstr ""
 
-#: inc/options.php:7286
+#: inc/options.php:7194
 msgid "Clear All Rate Limits"
 msgstr ""
 
-#: inc/options.php:7457
+#: inc/options.php:7365
 msgid "Orphaned Data"
 msgstr ""
 
-#: inc/options.php:7459
+#: inc/options.php:7367
 msgid "Read-only integrity counters for local CRM tables. Some categories overlap and no data is modified by this report."
 msgstr ""
 
-#: inc/options.php:7463
+#: inc/options.php:7371
 msgid "Open Ticket Admin"
 msgstr ""
 
-#: inc/options.php:7469
+#: inc/options.php:7377
 msgid "Data issue"
 msgstr ""
 
-#: inc/options.php:7470
+#: inc/options.php:7378
 msgid "Count"
 msgstr ""
 
-#: inc/options.php:7471
+#: inc/options.php:7379
 #: inc/shortcodes.php:4063
 msgid "Description"
 msgstr ""
 
-#: inc/options.php:7480
+#: inc/options.php:7388
 msgid "Error"
 msgstr ""
 
-#: inc/options.php:7498
+#: inc/options.php:7406
 msgid "Sum of counters:"
 msgstr ""
 
-#: inc/options.php:7500
+#: inc/options.php:7408
 msgid "(not a unique row count because categories can overlap)"
 msgstr ""
 
-#: inc/options.php:7591
+#: inc/options.php:7499
 msgid "Structured property fields"
 msgstr ""
 
-#: inc/options.php:7592
+#: inc/options.php:7500
 msgid "One property per line: key|type. Types: text, number, boolean, json. Leaving a field empty removes it only when edited. Download access keys are added automatically from the Downloads catalog."
 msgstr ""
 
-#: inc/options.php:7593
+#: inc/options.php:7501
 msgid "Account properties"
 msgstr ""
 
-#: inc/options.php:7595
+#: inc/options.php:7503
 msgid "Account plan properties"
 msgstr ""
 
-#: inc/options.php:7597
+#: inc/options.php:7505
 msgid "Organization plan properties"
 msgstr ""
 
-#: inc/options.php:7776
+#: inc/options.php:7684
 msgid "Rotate the wiki token? Existing shared markdown links that use the current token will stop working."
 msgstr ""
 
-#: inc/options.php:7776
+#: inc/options.php:7684
 msgid "Rotate Token"
 msgstr ""
 
-#: inc/options.php:7779
+#: inc/options.php:7687
 msgid "Markdown Index URL"
 msgstr ""
 
-#: inc/options.php:8061
+#: inc/options.php:7969
 msgid "PostMark API"
 msgstr ""
 
-#: inc/options.php:8063
+#: inc/options.php:7971
 msgid "Brevo API"
 msgstr ""
 
-#: inc/options.php:8065
+#: inc/options.php:7973
 msgid "WordPress wp_mail"
 msgstr ""
 
-#: inc/options.php:8068
+#: inc/options.php:7976
 msgid "Email notifications disabled"
 msgstr ""
 
-#: inc/options.php:8072
+#: inc/options.php:7980
 msgid "Enabled notification system(s):"
 msgstr ""
 
-#: inc/options.php:8074
+#: inc/options.php:7982
 msgid "To improve default WordPress email deliverability, use a"
 msgstr ""
 
-#: inc/options.php:8074
+#: inc/options.php:7982
 msgid "configured with a real email account."
 msgstr ""
 
-#: inc/options.php:8076
+#: inc/options.php:7984
 msgid "In contact subjects and message bodies you can use {name} as contact name, {contact} as contact email, {type} as contact type, and {item} as the notification item."
 msgstr ""
 
-#: inc/options.php:8079
-#: inc/options.php:8087
-#: inc/options.php:8119
+#: inc/options.php:7987
+#: inc/options.php:7995
+#: inc/options.php:8027
 msgid "Configuration"
 msgstr ""
 
-#: inc/options.php:8080
+#: inc/options.php:7988
 msgid "Email Test"
 msgstr ""
 
-#: inc/options.php:8081
+#: inc/options.php:7989
 msgid "PostMark"
 msgstr ""
 
-#: inc/options.php:8082
+#: inc/options.php:7990
 msgid "Brevo"
 msgstr ""
 
-#: inc/options.php:8092
+#: inc/options.php:8000
 msgid "Select PostMark as the active notification mailer from Notifications > Configuration."
 msgstr ""
 
-#: inc/options.php:8114
+#: inc/options.php:8022
 msgid "Send PostMark Test"
 msgstr ""
 
-#: inc/options.php:8124
+#: inc/options.php:8032
 msgid "Select Brevo as the active notification mailer from Notifications > Configuration."
 msgstr ""
 
-#: inc/options.php:8128
+#: inc/options.php:8036
 msgid "Use a Brevo transactional email API key."
 msgstr ""
 
-#: inc/options.php:8132
+#: inc/options.php:8040
 msgid "Sender display name used in Brevo transactional emails."
 msgstr ""
 
-#: inc/options.php:8136
+#: inc/options.php:8044
 msgid "Must be a registered and verified Brevo sender."
 msgstr ""
 
-#: inc/options.php:8150
+#: inc/options.php:8058
 msgid "Send Brevo Test"
 msgstr ""
 
-#: inc/options.php:8158
+#: inc/options.php:8066
 msgid "Admin Contact"
 msgstr ""
 
-#: inc/options.php:8160
+#: inc/options.php:8068
 msgid "This sends through notifyContact to the email contact matching the current admin user email."
 msgstr ""
 
-#: inc/options.php:8170
+#: inc/options.php:8078
 msgid "Send notifyContact Test"
 msgstr ""
 
-#: inc/options.php:8334
+#: inc/options.php:8242
 msgid "View full template on Terms tab"
 msgstr ""
 
-#: inc/options.php:8429
-#: inc/options.php:8476
-#: inc/options.php:8481
+#: inc/options.php:8337
+#: inc/options.php:8384
+#: inc/options.php:8389
 msgid "Copy"
 msgstr ""
 
-#: inc/options.php:8431
+#: inc/options.php:8339
 #: inc/wiki.php:2517
 msgid "Edit Page"
 msgstr ""
 
-#: inc/options.php:8433
+#: inc/options.php:8341
 msgid "Edit Page (not available)"
 msgstr ""
 
-#: inc/options.php:8439
+#: inc/options.php:8347
 msgid "Apply this template to the mapped page? Existing page content will be overwritten."
 msgstr ""
 
-#: inc/options.php:8440
+#: inc/options.php:8348
 msgid "Apply to Page"
 msgstr ""
 
-#: inc/options.php:8442
+#: inc/options.php:8350
 msgid "Apply (page not configured)"
 msgstr ""
 
 #. translators: 1: page id, 2: page title
-#: inc/options.php:8451
+#: inc/options.php:8359
 #, php-format
 msgid "Mapped page: #%1$d %2$s"
 msgstr ""
 
-#: inc/options.php:8458
+#: inc/options.php:8366
 msgid "No page currently mapped for this template. Configure page mapping in the Pages tab first."
 msgstr ""
 
-#: inc/options.php:8475
-#: inc/options.php:8480
+#: inc/options.php:8383
+#: inc/options.php:8388
 #: inc/wiki.php:2601
 msgid "Copied"
 msgstr ""
 
-#: inc/options.php:8537
+#: inc/options.php:8445
 msgid "expired"
 msgstr ""
 
-#: inc/options.php:8701
+#: inc/options.php:8609
 msgid "Private attachment storage is ready."
 msgstr ""
 
-#: inc/options.php:8701
+#: inc/options.php:8609
 msgid "Private attachment storage is unavailable. Configure a writable local directory outside the web root before uploading."
 msgstr ""
 
-#: inc/options.php:8702
+#: inc/options.php:8610
 msgid "Allowed attachment types"
 msgstr ""
 
-#: inc/options.php:8704
+#: inc/options.php:8612
 msgid "Comma-separated file extensions. Only supported, non-executable types are accepted. The same limit applies to recordings."
 msgstr ""
 
-#: inc/options.php:8705
+#: inc/options.php:8613
 msgid "Maximum attachment size"
 msgstr ""
 
-#: inc/options.php:8707
+#: inc/options.php:8615
 msgid "Maximum size in bytes per file. Zero uses the server upload limit; the server limit also applies when a smaller value is configured."
 msgstr ""
 
-#: inc/options.php:8709
+#: inc/options.php:8617
 msgid "Attachment storage inventory"
 msgstr ""
 
-#: inc/options.php:8710
+#: inc/options.php:8618
 msgid "Count legacy ticket files and referenced private attachments, including recordings. Symbolic links and private backup files are not counted."
 msgstr ""
 
-#: inc/options.php:8712
+#: inc/options.php:8620
 msgid "Count attachment files"
 msgstr ""
 
-#: inc/options.php:8723
+#: inc/options.php:8631
 msgid "The count is incomplete because a file or directory could not be read, a referenced file was missing, or the scan limit was reached."
 msgstr ""
 
@@ -6095,409 +6214,409 @@ msgstr ""
 msgid "Authentication required."
 msgstr ""
 
-#: inc/server.php:1040
+#: inc/server.php:1043
 msgid "Missing download_id."
 msgstr ""
 
-#: inc/server.php:1058
+#: inc/server.php:1061
 msgid "Invalid or expired download token."
 msgstr ""
 
-#: inc/server.php:1077
+#: inc/server.php:1080
 msgid "Authentication required for download access."
 msgstr ""
 
-#: inc/server.php:1087
+#: inc/server.php:1090
 msgid "This download is not available for your plan."
 msgstr ""
 
-#: inc/server.php:1092
+#: inc/server.php:1095
 msgid "Download file not found."
 msgstr ""
 
-#: inc/server.php:2390
+#: inc/server.php:2393
 msgid "Login PIN"
 msgstr ""
 
-#: inc/server.php:2905
+#: inc/server.php:2908
 msgid "Account Reminder"
 msgstr ""
 
-#: inc/server.php:3322
-#: inc/server.php:4084
+#: inc/server.php:3325
+#: inc/server.php:4087
 #: inc/shortcodes.php:4229
 msgid "New"
 msgstr ""
 
-#: inc/server.php:3323
-#: inc/server.php:4086
+#: inc/server.php:3326
+#: inc/server.php:4089
 msgid "Answered"
 msgstr ""
 
-#: inc/server.php:3324
-#: inc/server.php:4088
+#: inc/server.php:3327
+#: inc/server.php:4091
 msgid "Closed"
 msgstr ""
 
-#: inc/server.php:3325
-#: inc/server.php:4089
+#: inc/server.php:3328
+#: inc/server.php:4092
 msgid "Public"
 msgstr ""
 
-#: inc/server.php:3326
-#: inc/server.php:4090
+#: inc/server.php:3329
+#: inc/server.php:4093
 msgid "Locked"
 msgstr ""
 
-#: inc/server.php:3328
-#: inc/server.php:4087
+#: inc/server.php:3331
+#: inc/server.php:4090
 msgid "Pending Answered"
 msgstr ""
 
-#: inc/server.php:3354
+#: inc/server.php:3357
 msgid "#NotFound"
 msgstr ""
 
-#: inc/server.php:3365
+#: inc/server.php:3368
 msgid "Never"
 msgstr ""
 
-#: inc/server.php:3719
+#: inc/server.php:3722
 msgid "Configure a valid Accounts API base URL in plugin settings."
 msgstr ""
 
-#: inc/server.php:3729
+#: inc/server.php:3732
 msgid "Accounts API request failed. Check the configured server URL and TLS settings."
 msgstr ""
 
 #. translators: %d: HTTP status code returned by the Accounts API.
-#: inc/server.php:3734
+#: inc/server.php:3737
 #, php-format
 msgid "Accounts API returned HTTP %d."
 msgstr ""
 
-#: inc/server.php:3860
+#: inc/server.php:3863
 msgid "Account details could not be encoded. Review the form and retry."
 msgstr ""
 
-#: inc/server.php:4063
+#: inc/server.php:4066
 msgid "Open Conversation"
 msgstr ""
 
-#: inc/server.php:4064
+#: inc/server.php:4067
 msgid "Add Contact"
 msgstr ""
 
-#: inc/server.php:4065
+#: inc/server.php:4068
 msgid "Remove Contact"
 msgstr ""
 
-#: inc/server.php:4066
+#: inc/server.php:4069
 msgid "Contact Name"
 msgstr ""
 
-#: inc/server.php:4068
+#: inc/server.php:4071
 msgid "Contact Type"
 msgstr ""
 
-#: inc/server.php:4069
+#: inc/server.php:4072
 #: inc/shortcodes.php:2185
 msgid "Email"
 msgstr ""
 
-#: inc/server.php:4070
+#: inc/server.php:4073
 msgid "Contact Role"
 msgstr ""
 
-#: inc/server.php:4071
+#: inc/server.php:4074
 msgid "Upload"
 msgstr ""
 
-#: inc/server.php:4072
+#: inc/server.php:4075
 msgid "Insert Recording"
 msgstr ""
 
-#: inc/server.php:4073
+#: inc/server.php:4076
 msgid "Unsupported email provider"
 msgstr ""
 
-#: inc/server.php:4074
+#: inc/server.php:4077
 msgid "Email address contains too many dots."
 msgstr ""
 
-#: inc/server.php:4075
+#: inc/server.php:4078
 msgid "Name contains a restricted word."
 msgstr ""
 
-#: inc/server.php:4078
+#: inc/server.php:4081
 msgid "Send"
 msgstr ""
 
-#: inc/server.php:4079
+#: inc/server.php:4082
 msgid "Send Message"
 msgstr ""
 
-#: inc/server.php:4080
+#: inc/server.php:4083
 msgid "Write your message here"
 msgstr ""
 
-#: inc/server.php:4081
+#: inc/server.php:4084
 msgid "Emoticons"
 msgstr ""
 
-#: inc/server.php:4082
+#: inc/server.php:4085
 msgid "Nevermind"
 msgstr ""
 
-#: inc/server.php:4218
+#: inc/server.php:4221
 msgid "My Language"
 msgstr ""
 
-#: inc/server.php:4219
+#: inc/server.php:4222
 msgid "Language you will be using in conversations and target for translations."
 msgstr ""
 
-#: inc/server.php:4297
+#: inc/server.php:4300
 msgid "Unsupported email provider."
 msgstr ""
 
 #. translators: %d: maximum allowed number of dots in email address
-#: inc/server.php:4304
+#: inc/server.php:4307
 #, php-format
 msgid "Email address contains too many dots. Maximum allowed: %d."
 msgstr ""
 
-#: inc/server.php:4628
-#: inc/server.php:8240
+#: inc/server.php:4631
+#: inc/server.php:8243
 msgid "The contact could not be saved. Please try again later."
 msgstr ""
 
-#: inc/server.php:5124
+#: inc/server.php:5127
 msgid "New support message"
 msgstr ""
 
-#: inc/server.php:5125
+#: inc/server.php:5128
 msgid "A new message was posted:"
 msgstr ""
 
-#: inc/server.php:5333
+#: inc/server.php:5336
 msgid "Other"
 msgstr ""
 
-#: inc/server.php:5339
+#: inc/server.php:5342
 msgid "(direct)"
 msgstr ""
 
-#: inc/server.php:5366
+#: inc/server.php:5369
 msgid "Remote created plugin"
 msgstr ""
 
-#: inc/server.php:5367
+#: inc/server.php:5370
 msgid "Created location"
 msgstr ""
 
-#: inc/server.php:5368
+#: inc/server.php:5371
 msgid "Connected plugins (remote tokens)"
 msgstr ""
 
-#: inc/server.php:5370
+#: inc/server.php:5373
 msgid "Lead form"
 msgstr ""
 
-#: inc/server.php:5371
+#: inc/server.php:5374
 msgid "Lead landing page"
 msgstr ""
 
-#: inc/server.php:5372
+#: inc/server.php:5375
 msgid "UTM source"
 msgstr ""
 
-#: inc/server.php:5375
+#: inc/server.php:5378
 msgid "Visitor device OS"
 msgstr ""
 
-#: inc/server.php:5376
+#: inc/server.php:5379
 msgid "Visitor from"
 msgstr ""
 
-#: inc/server.php:5377
+#: inc/server.php:5380
 msgid "Visitor landing page"
 msgstr ""
 
-#: inc/server.php:5889
+#: inc/server.php:5892
 msgid "No attachment was received."
 msgstr ""
 
-#: inc/server.php:5892
+#: inc/server.php:5895
 msgid "A recording must contain exactly one file."
 msgstr ""
 
-#: inc/server.php:5901
+#: inc/server.php:5904
 msgid "The attachment upload failed."
 msgstr ""
 
-#: inc/server.php:5905
+#: inc/server.php:5908
 msgid "This attachment type is not allowed."
 msgstr ""
 
-#: inc/server.php:5909
+#: inc/server.php:5912
 msgid "The attachment exceeds the configured size limit."
 msgstr ""
 
-#: inc/server.php:5929
+#: inc/server.php:5932
 msgid "The uploaded file could not be moved."
 msgstr ""
 
-#: inc/server.php:6307
+#: inc/server.php:6310
 msgid "Contact fields updated."
 msgstr ""
 
-#: inc/server.php:6871
+#: inc/server.php:6874
 msgid "Ticket access code required."
 msgstr ""
 
-#: inc/server.php:6959
+#: inc/server.php:6962
 msgid "Representative access denied."
 msgstr ""
 
-#: inc/server.php:6965
+#: inc/server.php:6968
 msgid "Choose either an attachment or a recording."
 msgstr ""
 
-#: inc/server.php:6968
+#: inc/server.php:6971
 msgid "Some attachments were not received. Please try again."
 msgstr ""
 
-#: inc/server.php:6971
+#: inc/server.php:6974
 msgid "Invalid recording type."
 msgstr ""
 
-#: inc/server.php:7025
+#: inc/server.php:7028
 msgid "Contact participated with messages in this conversation. Cannot remove."
 msgstr ""
 
-#: inc/server.php:7032
+#: inc/server.php:7035
 msgid "Contact was removed from conversation."
 msgstr ""
 
-#: inc/server.php:7047
+#: inc/server.php:7050
 msgid "Tag already exists."
 msgstr ""
 
-#: inc/server.php:7051
+#: inc/server.php:7054
 msgid "Conversation was tagged."
 msgstr ""
 
-#: inc/server.php:7053
+#: inc/server.php:7056
 msgid "Empty tag."
 msgstr ""
 
-#: inc/server.php:7064
+#: inc/server.php:7067
 msgid "Tag not found."
 msgstr ""
 
-#: inc/server.php:7068
+#: inc/server.php:7071
 msgid "Tag removed."
 msgstr ""
 
-#: inc/server.php:7077
+#: inc/server.php:7080
 msgid "Only admins can edit conversation departments."
 msgstr ""
 
-#: inc/server.php:7090
+#: inc/server.php:7093
 msgid "Selected department is not available for this conversation."
 msgstr ""
 
-#: inc/server.php:7109
+#: inc/server.php:7112
 msgid "Conversation department updated."
 msgstr ""
 
-#: inc/server.php:7134
+#: inc/server.php:7137
 msgid "Invalid email address."
 msgstr ""
 
-#: inc/server.php:7206
+#: inc/server.php:7209
 msgid "Contact was added to conversation."
 msgstr ""
 
-#: inc/server.php:7233
+#: inc/server.php:7236
 msgid "Only admins can edit messages."
 msgstr ""
 
-#: inc/server.php:7238
+#: inc/server.php:7241
 msgid "Message edit is empty."
 msgstr ""
 
-#: inc/server.php:7251
+#: inc/server.php:7254
 msgid "Message was not found."
 msgstr ""
 
-#: inc/server.php:7256
+#: inc/server.php:7259
 msgid "Only own messages can be edited."
 msgstr ""
 
 #. translators: 1: editor name, 2: editor contact id, 3: edit date/time
-#: inc/server.php:7277
+#: inc/server.php:7280
 #, php-format
 msgid "Last edited by %1$s (#%2$d) on %3$s."
 msgstr ""
 
-#: inc/server.php:7292
+#: inc/server.php:7295
 msgid "Message edit could not be saved."
 msgstr ""
 
-#: inc/server.php:7294
+#: inc/server.php:7297
 msgid "Message was edited."
 msgstr ""
 
-#: inc/server.php:7760
+#: inc/server.php:7763
 msgid "Cooldown: Please wait a bit before requesting another confirmation email."
 msgstr ""
 
-#: inc/server.php:7770
+#: inc/server.php:7773
 msgid "Contact is not available. Retry using the link from email notification or try registering with a different email provider!"
 msgstr ""
 
-#: inc/server.php:7771
-#: inc/server.php:7913
+#: inc/server.php:7774
+#: inc/server.php:7916
 msgid "This contact was already confirmed."
 msgstr ""
 
-#: inc/server.php:7787
+#: inc/server.php:7790
 msgid "Confirmation email resent. Please check your Inbox (and Spam/Updates folders)."
 msgstr ""
 
-#: inc/server.php:8012
+#: inc/server.php:8015
 msgid "Google reCAPTCHA is enabled but not fully configured."
 msgstr ""
 
-#: inc/server.php:8016
+#: inc/server.php:8019
 msgid "Google reCAPTCHA token is missing. Please retry with JavaScript enabled."
 msgstr ""
 
-#: inc/server.php:8032
+#: inc/server.php:8035
 msgid "Google reCAPTCHA verification request failed. Please retry."
 msgstr ""
 
-#: inc/server.php:8039
+#: inc/server.php:8042
 msgid "Google reCAPTCHA verification returned an invalid response."
 msgstr ""
 
-#: inc/server.php:8047
+#: inc/server.php:8050
 msgid "Google reCAPTCHA verification failed. Please retry."
 msgstr ""
 
-#: inc/server.php:8051
+#: inc/server.php:8054
 msgid "Google reCAPTCHA action mismatch. Please retry."
 msgstr ""
 
 #. translators: %s: score value returned by Google reCAPTCHA
-#: inc/server.php:8059
+#: inc/server.php:8062
 #, php-format
 msgid "Google reCAPTCHA v3 failed. Score: %s. Privacy shields or script blocking may prevent verification. Please retry with Google scripts allowed for this site."
 msgstr ""
 
-#: inc/server.php:8259
+#: inc/server.php:8262
 msgid "Please check your Inbox for confirmation email with link to proceed further. Check Spam folder if not found. Register with a different email if your current mail server does not receive notification for any reason."
 msgstr ""
 
@@ -6830,10 +6949,6 @@ msgstr ""
 
 #: inc/shortcodes.php:2405
 msgid "Save"
-msgstr ""
-
-#: inc/shortcodes.php:2412
-msgid "Edit"
 msgstr ""
 
 #: inc/shortcodes.php:2414
@@ -7174,22 +7289,22 @@ msgstr ""
 msgid "Searching..."
 msgstr ""
 
-#: live-support-tickets.php:497
+#: live-support-tickets.php:499
 msgid "Report"
 msgstr ""
 
-#: live-support-tickets.php:682
+#: live-support-tickets.php:684
 msgid "Contact Creator"
 msgstr ""
 
-#: live-support-tickets.php:836
+#: live-support-tickets.php:838
 msgid "Standard WordPress login is disabled. Please use the frontend support login page."
 msgstr ""
 
-#: live-support-tickets.php:838
+#: live-support-tickets.php:840
 msgid "Password recovery is disabled for regular users. Please use the frontend support login options."
 msgstr ""
 
-#: live-support-tickets.php:883
+#: live-support-tickets.php:885
 msgid "Password recovery is disabled for regular users."
 msgstr ""

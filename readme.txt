@@ -11,7 +11,7 @@ License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.1
-Stable tag: 1.19.3
+Stable tag: 1.20.0
 
 Streamline support with integrated CRM, live chat, and custom contact forms for enhanced user interaction.
 
@@ -194,6 +194,11 @@ An explicit organization `accounts: 0` permits no new free/trial projects; it do
 My Accounts and compatible connected clients show aggregate shared usage without exposing other members' account credentials. Older clients can still show an outdated creation choice; the CRM enforces admission on the server. An account trial requires both an opted-in plan and enabled lifecycle policy; installing or preparing storage never enables restrictions, automatic grants or billing changes.
 
 == Changelog ==
+
+= 1.20.0 =
+* Replicate account and organization plans, identify or select their registration defaults, and browse 20 plans per page. Copies open for review without assigning customers.
+* Move the server-sync explanation below account and plan tools. Default changes retain customer plan assignments and current trial/billing rollout settings.
+
 
 = 1.19.3 =
 * Include bounded numeric organization plan limits in existing signed Pro website refreshes, keeping connection summaries current without exposing arbitrary properties or changing access.
