@@ -38,7 +38,13 @@ class VWS_Lifecycle_Admin {
 					'form'          => __( 'Renewal form', 'live-support-tickets' ),
 					'notifications' => __( 'Notifications', 'live-support-tickets' ),
 				);
-				echo '<div class="wrap"><h1>' . esc_html__( 'Trial lifecycle', 'live-support-tickets' ) . '</h1><p><strong>' . esc_html( $c['enabled'] ? __( 'New trial enrollment is enabled.', 'live-support-tickets' ) : __( 'Restrictions are disabled. Existing accounts are retained.', 'live-support-tickets' ) ) . '</strong></p><nav class="nav-tab-wrapper">';
+				$status = __( 'Restrictions are disabled. Existing accounts are retained.', 'live-support-tickets' );
+				if ( $c['bonus_only'] ) {
+					$status = __( 'Trial enforcement applies to customer-accepted Connect bonuses only.', 'live-support-tickets' );
+				} elseif ( $c['enabled'] ) {
+					$status = __( 'New trial enrollment is enabled.', 'live-support-tickets' );
+				}
+				echo '<div class="wrap"><h1>' . esc_html__( 'Trial lifecycle', 'live-support-tickets' ) . '</h1><p><strong>' . esc_html( $status ) . '</strong></p><nav class="nav-tab-wrapper">';
 				foreach ( $tabs as $key => $label ) {
 					echo '<a class="nav-tab' . ( $tab === $key ? ' nav-tab-active' : '' ) . '" href="' . esc_url(
 						add_query_arg(
@@ -237,6 +243,9 @@ class VWS_Lifecycle_Admin {
 								'legacy_daily'   => self::number( $in, 'legacy_daily', 1, 100 ),
 								'legacy_enabled' => $enabled && $legacy,
 							);
+							if ( $c['bonus_only'] && ! $enabled ) {
+								$v['connect_bonus_only'] = true;
+							}
 							if ( $enabled ) {
 								$p      = $s->query( 'SELECT properties FROM plans WHERE id=?', 'i', array( $v['free_plan'] ) )['rows'][0] ?? null;
 								$policy = VWS_Lifecycle_Policy::from_properties( $p ? json_decode( $p['properties'], true ) : null );
@@ -244,9 +253,9 @@ class VWS_Lifecycle_Admin {
 														throw new VWS_Lifecycle_Error( __( 'Explicitly opt the selected free plan into trials before activation.', 'live-support-tickets' ), 'lifecycle_plan', 409 ); }
 							}
 							$s->configure( $v, self::number( $in, 'revision', 1, PHP_INT_MAX ), $enabled );
-							if ( $enabled && ! wp_next_scheduled( VWS_Lifecycle::HOOK ) ) {
+							if ( ( $enabled || $c['bonus_only'] ) && ! wp_next_scheduled( VWS_Lifecycle::HOOK ) ) {
 								wp_schedule_event( time() + 300, 'vws_lifecycle_quarter_hour', VWS_Lifecycle::HOOK );
-							} elseif ( ! $enabled ) {
+								} elseif ( ! $enabled && ! $c['bonus_only'] ) {
 												wp_clear_scheduled_hook( VWS_Lifecycle::HOOK ); }
 						} elseif ( 'organization' === $op ) {
 							$contact  = VWS_Lifecycle::contact( self::number( $in, 'contact_id', 1, 2147483647 ) );

@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Contact Forms, Live Support, CRM, Video Messages 1.21.0\n"
+"Project-Id-Version: Contact Forms, Live Support, CRM, Video Messages 1.21.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/live-support-tickets\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-20T20:38:57+00:00\n"
+"POT-Creation-Date: 2026-11-21T10:45:26+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: live-support-tickets\n"
@@ -746,7 +746,7 @@ msgstr ""
 
 #: inc/billing/class-vws-billing-admin.php:1001
 #: inc/billing/class-vws-billing-admin.php:1111
-#: inc/class-vws-pro-installs.php:890
+#: inc/class-vws-pro-installs.php:891
 msgid "Organization plan"
 msgstr ""
 
@@ -822,7 +822,7 @@ msgstr ""
 
 #: inc/billing/class-vws-billing-admin.php:1105
 #: inc/billing/class-vws-billing-review.php:382
-#: inc/class-vws-accounts-portal.php:61
+#: inc/class-vws-accounts-portal.php:62
 msgid "Search"
 msgstr ""
 
@@ -1053,7 +1053,6 @@ msgid "Record manual or non-Stripe evidence"
 msgstr ""
 
 #: inc/billing/class-vws-billing-admin.php:1413
-#: inc/class-vws-accounts-portal.php:313
 msgid "Contact ID"
 msgstr ""
 
@@ -2407,7 +2406,7 @@ msgstr ""
 
 #: inc/class-vws-account-quota.php:74
 #: inc/class-vws-account-quota.php:295
-#: inc/lifecycle/class-vws-lifecycle-store.php:484
+#: inc/lifecycle/class-vws-lifecycle-store.php:496
 msgid "Organization membership changed. Reload before continuing."
 msgstr ""
 
@@ -2436,8 +2435,8 @@ msgid "The project inventory needs administrator review."
 msgstr ""
 
 #: inc/class-vws-account-quota.php:213
-#: inc/class-vws-accounts-portal.php:211
-#: inc/lifecycle/class-vws-lifecycle-store.php:269
+#: inc/class-vws-accounts-portal.php:213
+#: inc/lifecycle/class-vws-lifecycle-store.php:272
 msgid "Account properties need administrator review."
 msgstr ""
 
@@ -2468,206 +2467,281 @@ msgid "Link one active CRM contact to your WordPress user before viewing account
 msgstr ""
 
 #: inc/class-vws-accounts-portal.php:61
+msgid "Search plugins, accounts or domains"
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:61
 msgid "Search accounts or domains"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:81
+#: inc/class-vws-accounts-portal.php:82
+msgid "Plugin pages"
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:82
 msgid "Account pages"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:146
+#: inc/class-vws-accounts-portal.php:148
 msgid "Connected plugins"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:146
+#: inc/class-vws-accounts-portal.php:148
 msgid "Plugin"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:146
+#: inc/class-vws-accounts-portal.php:148
 msgid "Website"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:146
+#: inc/class-vws-accounts-portal.php:148
 msgid "First reported"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:146
+#: inc/class-vws-accounts-portal.php:148
 msgid "Last reported"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:149
+#: inc/class-vws-accounts-portal.php:151
 msgid "Not recorded"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:154
+#: inc/class-vws-accounts-portal.php:156
 msgid "These are connection reports, not a live check that every plugin is still installed. App credentials are available in Configure apps."
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:157
+#: inc/class-vws-accounts-portal.php:159
 msgid "Multiple streaming applications or websites have reported this account. They share one loginURL callback and may overwrite each other’s connection settings. Use a separate account for each streaming application or ask support to review the configuration."
 msgstr ""
 
 #. translators: %s: localized organization trial expiry date.
-#: inc/class-vws-accounts-portal.php:157
+#: inc/class-vws-accounts-portal.php:159
 #: inc/lifecycle/class-vws-lifecycle-customer.php:151
 #: inc/lifecycle/class-vws-lifecycle-customer.php:186
 msgid "Contact support"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:199
+#: inc/class-vws-accounts-portal.php:201
 #: inc/options.php:300
 #: inc/options.php:5768
 msgid "My Accounts"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:201
+#: inc/class-vws-accounts-portal.php:203
 msgid "Confirm your contact email before managing renewals or Pro installs. You can still view your existing accounts."
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:203
+#: inc/class-vws-accounts-portal.php:205
 msgid "Your request was saved. Review the account status below."
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:205
+#: inc/class-vws-accounts-portal.php:207
 msgid "No matching accounts found."
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:213
+#: inc/class-vws-accounts-portal.php:215
 msgid "Plan needs review"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:213
+#: inc/class-vws-accounts-portal.php:215
 #: inc/lifecycle/class-vws-lifecycle-customer.php:83
 #: inc/lifecycle/class-vws-lifecycle-customer.php:118
 #: inc/lifecycle/class-vws-lifecycle-customer.php:186
 msgid "Upgrade"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:216
+#: inc/class-vws-accounts-portal.php:218
 msgid "Installed plugins"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:222
+#: inc/class-vws-accounts-portal.php:224
 msgid "Edit account"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:223
+#: inc/class-vws-accounts-portal.php:225
 msgid "Statistics"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:226
+#: inc/class-vws-accounts-portal.php:228
 msgid "Service status"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:227
+#: inc/class-vws-accounts-portal.php:229
 msgid "Streams"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:229
+#: inc/class-vws-accounts-portal.php:231
 msgid "Configure apps"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:231
+#: inc/class-vws-accounts-portal.php:233
 msgid "Schedule"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:233
+#: inc/class-vws-accounts-portal.php:235
 msgid "Restreams"
 msgstr ""
 
 #. translators: %d: number of matching accounts.
-#: inc/class-vws-accounts-portal.php:247
+#: inc/class-vws-accounts-portal.php:249
 #, php-format
 msgid "%d account found."
 msgid_plural "%d accounts found."
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/class-vws-accounts-portal.php:267
-#: inc/class-vws-pro-installs.php:31
-msgid "Pro installs"
-msgstr ""
-
-#: inc/class-vws-accounts-portal.php:267
-msgid "Managed install reporting will appear after the updater connection is prepared. Existing plugin installations are unchanged."
-msgstr ""
-
-#: inc/class-vws-accounts-portal.php:277
-msgid "Ask support for an organization inventory export."
-msgstr ""
-
-#: inc/class-vws-accounts-portal.php:282
-msgid "Organization membership needs review."
-msgstr ""
-
-#: inc/class-vws-accounts-portal.php:296
+#: inc/class-vws-accounts-portal.php:268
 msgid "Pro installs and organization usage"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:296
-msgid "An account plan can include a plugin for that account. Other accounts use available organization slots. You can manage your own accounts; support can review other contacts’ allocations. Disabling a plugin releases its organization slot without cancelling hosting or subscriptions. Connected software applies the preference after refreshing or when its verified access expires, within 72 hours."
+#: inc/class-vws-accounts-portal.php:270
+msgid "Managed install reporting will appear after the updater connection is prepared."
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:298
-msgid "Your Pro preference was saved. Refresh the connected updater to apply it immediately."
+#: inc/class-vws-accounts-portal.php:280
+msgid "Ask support for an organization inventory export."
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:303
+#: inc/class-vws-accounts-portal.php:283
+msgid "Organization membership needs review."
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:292
 msgid "Organization plan properties need administrator review."
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:313
-msgid "Account plan access"
+#: inc/class-vws-accounts-portal.php:337
+msgid "Account plan access uses no shared slot. You can manage Pro access for your own accounts. Disabling a plugin releases its slot. Its updater applies the change at its next refresh or when verified access expires, within 72 hours."
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:313
+#: inc/class-vws-accounts-portal.php:339
+msgid "Your Pro preference was saved. Refresh the connected updater to apply it immediately."
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:342
+msgid "No managed Pro installs reported yet. Update and connect VideoWhisper Updater on each website first."
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:342
+msgid "No Pro plugins or accounts match your search."
+msgstr ""
+
+#. translators: 1: reserved organization slots, 2: available slots, 3: organization allowance.
+#: inc/class-vws-accounts-portal.php:355
+#, php-format
+msgid "Organization slots · %1$d used / %2$d available (%3$d total)"
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:364
+msgid "No accounts have reported this plugin."
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:364
+msgid "No matching accounts have reported this plugin."
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:389
+#: inc/lifecycle/class-vws-lifecycle-admin.php:145
+#: inc/shortcodes.php:1345
+msgid "Account"
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:389
+#: inc/class-vws-organization-contacts.php:34
+#: inc/lead-forms.php:138
+#: inc/options.php:75
+#: inc/server.php:4070
+#: inc/shortcodes.php:2410
+#: live-support-tickets.php:513
+msgid "Contact"
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:389
+msgid "Install"
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:389
+#: inc/class-vws-plan-admin.php:277
+msgid "Actions"
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:400
+msgid "No active access"
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:402
+#: inc/options.php:869
+msgid "Disabled"
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:404
+msgid "Awaiting updater refresh"
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:406
 msgid "Organization slot reserved"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:313
-msgid "Slot released"
+#: inc/class-vws-accounts-portal.php:408
+msgid "Account plan access"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:313
-msgid "WordPress user ID"
+#: inc/class-vws-accounts-portal.php:410
+msgid "Verified access expired"
 msgstr ""
 
-#. translators: %s: native account plan name.
-#: inc/class-vws-accounts-portal.php:316
+#. translators: %s: reported plugin version.
+#: inc/class-vws-accounts-portal.php:419
 #, php-format
-msgid "Included in account plan: %1$s. No organization slot is needed."
+msgid "Version %s"
 msgstr ""
 
-#. translators: 1: active installations, 2: organization allowance.
-#: inc/class-vws-accounts-portal.php:319
+#. translators: %s: date when the install entry last changed.
+#: inc/class-vws-accounts-portal.php:423
 #, php-format
-msgid "%1$d of %2$d account slot in use."
-msgid_plural "%1$d of %2$d account slots in use."
-msgstr[0] ""
-msgstr[1] ""
-
-#: inc/class-vws-accounts-portal.php:321
-msgid "Disable this plugin"
+msgid "Updated %s"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:321
-msgid "Disable this plugin and release slot"
+#: inc/class-vws-accounts-portal.php:427
+msgid "Disable plugin and release slot"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:322
+#: inc/class-vws-accounts-portal.php:427
+msgid "Disable plugin"
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:428
 msgid "Allow this plugin"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:322
-msgid "Allow Pro on this account"
+#: inc/class-vws-accounts-portal.php:428
+msgid "Allow Pro on account"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:322
-msgid "Disable Pro on this account"
+#: inc/class-vws-accounts-portal.php:428
+msgid "Disable Pro on account"
 msgstr ""
 
-#: inc/class-vws-accounts-portal.php:327
-msgid "No managed Pro installs reported yet. Update and connect VideoWhisper Updater on each website first."
+#: inc/class-vws-accounts-portal.php:430
+msgid "Managed by account owner"
+msgstr ""
+
+#. translators: 1: current account page, 2: total account pages.
+#: inc/class-vws-accounts-portal.php:459
+#, php-format
+msgid "Page %1$d of %2$d"
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:460
+msgid "Install account pages"
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:461
+msgid "Previous accounts"
+msgstr ""
+
+#: inc/class-vws-accounts-portal.php:461
+msgid "Next accounts"
 msgstr ""
 
 #: inc/class-vws-conversation-drafts.php:13
@@ -2993,15 +3067,6 @@ msgid "Name"
 msgstr ""
 
 #: inc/class-vws-organization-contacts.php:34
-#: inc/lead-forms.php:138
-#: inc/options.php:75
-#: inc/server.php:4070
-#: inc/shortcodes.php:2410
-#: live-support-tickets.php:513
-msgid "Contact"
-msgstr ""
-
-#: inc/class-vws-organization-contacts.php:34
 #: inc/class-vws-service-notifications.php:409
 #: inc/server.php:4094
 msgid "Status"
@@ -3030,21 +3095,21 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: inc/class-vws-organization-contacts.php:46
-#: inc/lifecycle/class-vws-lifecycle-admin.php:165
+#: inc/lifecycle/class-vws-lifecycle-admin.php:171
 #: inc/lifecycle/class-vws-lifecycle-customer.php:126
 #: inc/shortcodes.php:1429
 msgid "Previous"
 msgstr ""
 
 #: inc/class-vws-organization-contacts.php:47
-#: inc/lifecycle/class-vws-lifecycle-admin.php:167
+#: inc/lifecycle/class-vws-lifecycle-admin.php:173
 #: inc/lifecycle/class-vws-lifecycle-customer.php:128
 #: inc/shortcodes.php:1442
 msgid "Next"
 msgstr ""
 
 #: inc/class-vws-plan-admin.php:111
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:500
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:505
 msgid "Live Support Tickets: A signed-in administrator POST is required."
 msgstr ""
 
@@ -3133,10 +3198,6 @@ msgstr ""
 msgid "Organizations"
 msgstr ""
 
-#: inc/class-vws-plan-admin.php:277
-msgid "Actions"
-msgstr ""
-
 #: inc/class-vws-plan-admin.php:282
 msgid "Default"
 msgstr ""
@@ -3160,6 +3221,10 @@ msgstr ""
 
 #: inc/class-vws-plan-admin.php:324
 msgid "No plans found."
+msgstr ""
+
+#: inc/class-vws-pro-installs.php:31
+msgid "Pro installs"
 msgstr ""
 
 #: inc/class-vws-pro-installs.php:77
@@ -3246,7 +3311,7 @@ msgid "This account already manages another website on this domain. Choose a sep
 msgstr ""
 
 #: inc/class-vws-pro-installs.php:597
-#: inc/class-vws-pro-installs.php:808
+#: inc/class-vws-pro-installs.php:809
 msgid "Invalid Pro preference."
 msgstr ""
 
@@ -3254,87 +3319,87 @@ msgstr ""
 msgid "Pro status is temporarily unavailable. Retry later."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:766
-#: inc/lifecycle/class-vws-lifecycle-store.php:264
+#: inc/class-vws-pro-installs.php:767
+#: inc/lifecycle/class-vws-lifecycle-store.php:267
 #: inc/server.php:551
 msgid "Account access denied."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:768
+#: inc/class-vws-pro-installs.php:769
 msgid "Invalid plugin."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:813
+#: inc/class-vws-pro-installs.php:814
 msgid "Pro install storage is not ready."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:839
+#: inc/class-vws-pro-installs.php:840
 msgid "Administrator permission is required."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:869
+#: inc/class-vws-pro-installs.php:870
 msgid "Pro install distribution"
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:871
+#: inc/class-vws-pro-installs.php:872
 msgid "Prepare storage first. Enable new managed website connections only after the updater migration review. This does not activate trial restrictions or billing changes."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:873
+#: inc/class-vws-pro-installs.php:874
 msgid "Enable managed Pro website connections"
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:873
+#: inc/class-vws-pro-installs.php:874
 msgid "A positive download Access property in an account plan includes that plugin on the account without using an organization slot. Otherwise, a positive organization-plan property sets the shared number of accounts allowed to run it. Existing software keeps its behavior until a dependency-enforcing package is installed. Review domains and allowances before rollout."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:873
+#: inc/class-vws-pro-installs.php:874
 msgid "Status refreshes daily. Existing verified grants have a maximum 72-hour offline lease; explicit disconnection or a received denial stops paid operation immediately. A released slot may remain usable by its previous offline website until that lease expires. Stored security protection and recovery must remain effective."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:873
+#: inc/class-vws-pro-installs.php:874
 msgid "Prepare storage and save"
 msgstr ""
 
 #. translators: 1: total accounts, 2: accounts with a stored domain, 3: accounts without a stored domain.
-#: inc/class-vws-pro-installs.php:887
+#: inc/class-vws-pro-installs.php:888
 msgid "Migration review"
 msgstr ""
 
 #. translators: 1: total accounts, 2: accounts with a stored domain, 3: accounts without a stored domain.
-#: inc/class-vws-pro-installs.php:887
+#: inc/class-vws-pro-installs.php:888
 #, php-format
 msgid "Accounts: %1$d. With a domain: %2$d. Awaiting verified domain linking: %3$d."
 msgstr ""
 
 #. translators: 1: total accounts, 2: accounts with a stored domain, 3: accounts without a stored domain.
-#: inc/class-vws-pro-installs.php:887
+#: inc/class-vws-pro-installs.php:888
 msgid "Unlinked accounts are linked only after a successful website proof. This review changes no account, plan, trial or grant. Keep existing Pro packages available until their replacement updater and website allowance have been verified."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:890
+#: inc/class-vws-pro-installs.php:891
 msgid "Current organization plugin allowances"
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:890
+#: inc/class-vws-pro-installs.php:891
 msgid "Accounts per plugin"
 msgstr ""
 
 #. translators: 1: plugin name, 2: number of permitted accounts.
-#: inc/class-vws-pro-installs.php:899
+#: inc/class-vws-pro-installs.php:900
 #, php-format
 msgid "%1$s: %2$d"
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:903
+#: inc/class-vws-pro-installs.php:904
 msgid "No managed Pro allowance"
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:907
+#: inc/class-vws-pro-installs.php:908
 msgid "Only the first 200 plans are shown. Review additional plans in Organization plans."
 msgstr ""
 
-#: inc/class-vws-pro-installs.php:910
+#: inc/class-vws-pro-installs.php:911
 msgid "The account storage inventory is unavailable. Review the existing account database connection before preparing managed installs."
 msgstr ""
 
@@ -3720,7 +3785,7 @@ msgid "Enabled by default"
 msgstr ""
 
 #: inc/lifecycle/class-vws-lifecycle-admin.php:6
-#: inc/lifecycle/class-vws-lifecycle-admin.php:41
+#: inc/lifecycle/class-vws-lifecycle-admin.php:47
 msgid "Trial lifecycle"
 msgstr ""
 
@@ -3741,295 +3806,294 @@ msgid "Notifications"
 msgstr ""
 
 #: inc/lifecycle/class-vws-lifecycle-admin.php:41
-msgid "New trial enrollment is enabled."
-msgstr ""
-
-#: inc/lifecycle/class-vws-lifecycle-admin.php:41
 msgid "Restrictions are disabled. Existing accounts are retained."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:55
+#: inc/lifecycle/class-vws-lifecycle-admin.php:43
+msgid "Trial enforcement applies to customer-accepted Connect bonuses only."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:45
+msgid "New trial enrollment is enabled."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-admin.php:61
 msgid "Prepare additive lifecycle storage before configuring trials. Preparation does not activate restrictions or enroll accounts."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:55
+#: inc/lifecycle/class-vws-lifecycle-admin.php:61
 msgid "Prepare storage (restrictions stay off)"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:68
+#: inc/lifecycle/class-vws-lifecycle-admin.php:74
 msgid "Prepare or recheck storage"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:80
+#: inc/lifecycle/class-vws-lifecycle-admin.php:86
 msgid "Trial plan properties opt in explicitly. Defaults: 60 days, two 30-day renewals, inactivity after 30 days and a warning five days before the next deadline. Existing accounts remain unenrolled until individually reviewed."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:81
+#: inc/lifecycle/class-vws-lifecycle-admin.php:87
 msgid "Free account plan"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:81
+#: inc/lifecycle/class-vws-lifecycle-admin.php:87
 msgid "Select a plan"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:86
+#: inc/lifecycle/class-vws-lifecycle-admin.php:92
 msgid "Active free projects per contact"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:87
+#: inc/lifecycle/class-vws-lifecycle-admin.php:93
 msgid "Legacy campaign inactivity days"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:88
+#: inc/lifecycle/class-vws-lifecycle-admin.php:94
 msgid "Legacy campaign maximum pauses per UTC day"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:91
+#: inc/lifecycle/class-vws-lifecycle-admin.php:97
 msgid "Enable trial enrollment for new registrations"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:91
+#: inc/lifecycle/class-vws-lifecycle-admin.php:97
 msgid "Also enable the separately reviewed legacy dormant campaign"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:91
+#: inc/lifecycle/class-vws-lifecycle-admin.php:97
 msgid "I approve this rollout and have installed and tested the compatible streaming server and connection clients. I reviewed domains, paid plans, notifications and the rollback procedure."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:91
+#: inc/lifecycle/class-vws-lifecycle-admin.php:97
 msgid "Save reviewed policy settings"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:91
+#: inc/lifecycle/class-vws-lifecycle-admin.php:97
 msgid "Plan property reference"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:91
+#: inc/lifecycle/class-vws-lifecycle-admin.php:97
 msgid "Set these properties on the selected account plan or an organization incentive plan. Values are snapshots at enrollment; later plan edits do not silently rewrite existing trials. Account trials can suspend or return to a free plan on expiry. Organization trials are optional and return to the configured Default organization plan after expiry."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:110
+#: inc/lifecycle/class-vws-lifecycle-admin.php:116
 #: inc/lifecycle/class-vws-lifecycle-customer.php:171
 msgid "Trial renewal request"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:111
+#: inc/lifecycle/class-vws-lifecycle-admin.php:117
 #: inc/lifecycle/class-vws-lifecycle-customer.php:171
 msgid "Tell us what you are building and what would help you launch. Your submission opens a support conversation."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:116
+#: inc/lifecycle/class-vws-lifecycle-admin.php:122
 msgid "Form title (blank uses default)"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:117
+#: inc/lifecycle/class-vws-lifecycle-admin.php:123
 msgid "Form introduction (blank uses default)"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:127
+#: inc/lifecycle/class-vws-lifecycle-admin.php:133
 msgid "Reason choices: stable key|label, one per line (blank uses defaults)"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:127
+#: inc/lifecycle/class-vws-lifecycle-admin.php:133
 msgid "Support department ID"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:127
+#: inc/lifecycle/class-vws-lifecycle-admin.php:133
 msgid "Save renewal form"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:132
+#: inc/lifecycle/class-vws-lifecycle-admin.php:138
 msgid "The last lifecycle worker found records that need review. Other valid records can still be processed. Review the affected accounts and delivery receipts before retrying a failed or ambiguous notification."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:136
+#: inc/lifecycle/class-vws-lifecycle-admin.php:142
 msgid "Allowed placeholders: {name}, {account}, {deadline}, {account_url}, {upgrade_url}, {support_url}. No credentials are included. Sending starts only after policy activation; failed or ambiguous handoffs require review."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:139
+#: inc/lifecycle/class-vws-lifecycle-admin.php:145
 msgid "Save notification templates"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:139
+#: inc/lifecycle/class-vws-lifecycle-admin.php:145
 msgid "Recent delivery receipts"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:139
-#: inc/shortcodes.php:1345
-msgid "Account"
-msgstr ""
-
-#: inc/lifecycle/class-vws-lifecycle-admin.php:139
+#: inc/lifecycle/class-vws-lifecycle-admin.php:145
 msgid "Notification"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:139
+#: inc/lifecycle/class-vws-lifecycle-admin.php:145
 msgid "State"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:148
+#: inc/lifecycle/class-vws-lifecycle-admin.php:154
 msgid "Preview only. Missing activity or inferred domains need review. Do not apply a new deadline to old accounts in bulk. Domain claims and renewal history are retained after upgrades or pauses."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:148
+#: inc/lifecycle/class-vws-lifecycle-admin.php:154
 msgid "Search accounts"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:148
+#: inc/lifecycle/class-vws-lifecycle-admin.php:154
 msgid "Account / contact"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:148
+#: inc/lifecycle/class-vws-lifecycle-admin.php:154
 msgid "Domain"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:148
+#: inc/lifecycle/class-vws-lifecycle-admin.php:154
 msgid "Activity / trial status"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:161
+#: inc/lifecycle/class-vws-lifecycle-admin.php:167
 msgid "Unverified / missing"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:161
+#: inc/lifecycle/class-vws-lifecycle-admin.php:167
 msgid "No verified activity timestamp"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+#: inc/lifecycle/class-vws-lifecycle-admin.php:175
 msgid "Reviewed account exception"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:169
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:488
+#: inc/lifecycle/class-vws-lifecycle-admin.php:175
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:493
 msgid "Account ID"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+#: inc/lifecycle/class-vws-lifecycle-admin.php:175
 msgid "Operation"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+#: inc/lifecycle/class-vws-lifecycle-admin.php:175
 msgid "Attest verified domain ownership"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+#: inc/lifecycle/class-vws-lifecycle-admin.php:175
 msgid "Enroll this reviewed account in its trial plan"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+#: inc/lifecycle/class-vws-lifecycle-admin.php:175
 msgid "Clear the owner pause only"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+#: inc/lifecycle/class-vws-lifecycle-admin.php:175
 msgid "Extend an enrolled trial"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+#: inc/lifecycle/class-vws-lifecycle-admin.php:175
 msgid "Verified domain"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+#: inc/lifecycle/class-vws-lifecycle-admin.php:175
 msgid "Optional reviewed legacy last-use date (YYYY-MM-DD)"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+#: inc/lifecycle/class-vws-lifecycle-admin.php:175
 msgid "For domain attestation only: must match the stored last-use date. Its end of day in the account database timezone becomes migration evidence; missing history is never assumed dormant."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+#: inc/lifecycle/class-vws-lifecycle-admin.php:175
 msgid "Extension days"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+#: inc/lifecycle/class-vws-lifecycle-admin.php:175
 msgid "Ownership evidence / exception reason"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:169
+#: inc/lifecycle/class-vws-lifecycle-admin.php:175
 msgid "Apply selected reviewed exception"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:173
+#: inc/lifecycle/class-vws-lifecycle-admin.php:179
 msgid "The organization plan accounts property is one shared pool of active free or trial projects across its contacts. Suspended and non-trial premium accounts are excluded. An optional vws_free_accounts ceiling from zero to 100 can limit each contact within that pool."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:175
+#: inc/lifecycle/class-vws-lifecycle-admin.php:181
 msgid "Reviewed organization incentive"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:175
+#: inc/lifecycle/class-vws-lifecycle-admin.php:181
 msgid "Organization trials are optional for future agency offers. Account plans can provide Pro trials directly. This reviewed operation only changes an organization from its configured Default plan to a trial plan; expiry restores Default. It never installs a plugin or suspends account plans, and a later paid upgrade is preserved."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:177
+#: inc/lifecycle/class-vws-lifecycle-admin.php:183
 msgid "Configure a valid non-trial Default organization plan in Accounts settings before using organization trials."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:178
+#: inc/lifecycle/class-vws-lifecycle-admin.php:184
 msgid "Default organization plan:"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:180
+#: inc/lifecycle/class-vws-lifecycle-admin.php:186
 msgid "Organization ID"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:181
+#: inc/lifecycle/class-vws-lifecycle-admin.php:187
 msgid "Owner contact ID"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:182
+#: inc/lifecycle/class-vws-lifecycle-admin.php:188
 msgid "Trial organization plan ID"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:183
+#: inc/lifecycle/class-vws-lifecycle-admin.php:189
 msgid "Trial days"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:187
+#: inc/lifecycle/class-vws-lifecycle-admin.php:193
 msgid "I approve this specific organization trial and its return to the configured Default plan."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:187
+#: inc/lifecycle/class-vws-lifecycle-admin.php:193
 msgid "Grant reviewed organization trial"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:205
+#: inc/lifecycle/class-vws-lifecycle-admin.php:211
 msgid "Use up to 20 unique reason keys and nonempty labels."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:232
+#: inc/lifecycle/class-vws-lifecycle-admin.php:238
 msgid "Review and approve the concrete rollout before enabling restrictions or the legacy campaign."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:244
+#: inc/lifecycle/class-vws-lifecycle-admin.php:253
 msgid "Explicitly opt the selected free plan into trials before activation."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:256
+#: inc/lifecycle/class-vws-lifecycle-admin.php:265
 msgid "Review the contact, verified site and incentive approval before granting an organization trial."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:264
+#: inc/lifecycle/class-vws-lifecycle-admin.php:273
 msgid "Record meaningful ownership evidence or an exception reason."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:307
+#: inc/lifecycle/class-vws-lifecycle-admin.php:316
 msgid "Changing an enrolled domain requires a separate ownership migration review."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:314
+#: inc/lifecycle/class-vws-lifecycle-admin.php:323
 msgid "The reviewed last-use date must match the stored historical date and be in the past."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:328
-#: inc/lifecycle/class-vws-lifecycle-admin.php:330
+#: inc/lifecycle/class-vws-lifecycle-admin.php:337
+#: inc/lifecycle/class-vws-lifecycle-admin.php:339
 msgid "Choose a supported trial operation."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:342
+#: inc/lifecycle/class-vws-lifecycle-admin.php:351
 msgid "Invalid or oversized trial setting."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-admin.php:347
+#: inc/lifecycle/class-vws-lifecycle-admin.php:356
 msgid "Trial setting is outside its permitted range."
 msgstr ""
 
@@ -4041,127 +4105,135 @@ msgstr ""
 msgid "A bonus needs an explicitly Free trial plan with renewals disabled, separate from the registration plan."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:109
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:110
 msgid "Review the existing domain inventory before offering trials."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:119
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:120
 msgid "An existing account for this domain needs an ownership review."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:127
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:128
 msgid "More than one account uses this domain. Ask support to review the accounts."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:136
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:137
 msgid "This bonus plan has already been used for this account or domain."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:145
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:146
 msgid "Only an eligible free account or a current trial can switch to this bonus."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:152
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:157
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:153
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:158
 msgid "Verify this website before reviewing bonuses."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:165
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:166
 msgid "A bonus trial is currently unavailable for this connection."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:178
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:296
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:179
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:301
 msgid "The free registration plan needs review."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:240
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:241
 msgid "Review the current offer before approving the switch."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:252
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:253
 msgid "The site or offer changed. Review the current offer."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:278
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:279
 msgid "Bonus activation and trial enforcement must be enabled first."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:286
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:283
+msgid "This bonus must be accepted by the verified customer in Connect."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:291
 msgid "The website account changed. Review the current account."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:311
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:316
 msgid "The original free plan needs administrator review."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:361
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:366
 msgid "Bonus history needs administrator review."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:375
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:380
 msgid "Account history needs administrator review."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:418
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:423
 msgid "The free fallback plan needs administrator review."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:422
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:427
 msgid "The free fallback policy needs administrator review."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:436
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:441
 msgid "The original trial needs administrator review."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:442
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:447
 msgid "The original plan became a trial during the bonus. Review it before restoring the plan."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:465
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:475
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:470
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:480
 msgid "Connect bonuses"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:476
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:481
 msgid "Map each product to an explicitly Free trial plan with zero renewals. Customers review and approve a switch after verifying their website. An enabled trial lifecycle and a compatible service rollout are required."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:480
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:489
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:485
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:494
 msgid "Bonus plan ID"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:482
-msgid "Enable reviewed bonus offers and administrator grants"
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:487
+msgid "Offer bonuses that verified customers can accept in Connect"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:483
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:488
 msgid "I reviewed service enforcement, expiry and the mapped plans."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:485
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:490
 msgid "Apply a bonus to an account"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:493
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:490
+msgid "Administrator grants require general trial enrollment to be enabled."
+msgstr ""
+
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:498
 msgid "Reason"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:494
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:499
 msgid "Apply reviewed bonus"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:517
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:523
 msgid "Activate the separately reviewed trial lifecycle and confirm rollout review first."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:544
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:550
 msgid "Supply the eligible account, bonus plan and a meaningful reason."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-bonus.php:560
+#: inc/lifecycle/class-vws-lifecycle-bonus.php:566
 msgid "Enter a valid plan or account ID."
 msgstr ""
 
@@ -4434,11 +4506,11 @@ msgid ""
 "Support: {support_url}"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-notifications.php:156
+#: inc/lifecycle/class-vws-lifecycle-notifications.php:157
 msgid "Your trial plan is ending soon"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-notifications.php:157
+#: inc/lifecycle/class-vws-lifecycle-notifications.php:158
 msgid ""
 "Hello {name},\n"
 "\n"
@@ -4603,129 +4675,129 @@ msgstr ""
 msgid "The lifecycle operation requires InnoDB tables. Ask an administrator to review database preparation; existing data was retained."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:222
+#: inc/lifecycle/class-vws-lifecycle-store.php:224
 msgid "Lifecycle configuration needs administrator review."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:237
+#: inc/lifecycle/class-vws-lifecycle-store.php:240
 msgid "Invalid lifecycle object."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:251
+#: inc/lifecycle/class-vws-lifecycle-store.php:254
 msgid "This trial record needs administrator review."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:314
+#: inc/lifecycle/class-vws-lifecycle-store.php:326
 msgid "This trial changed. Reload before continuing."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:324
+#: inc/lifecycle/class-vws-lifecycle-store.php:336
 msgid "Trial enrollment is disabled or the domain is invalid."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:333
+#: inc/lifecycle/class-vws-lifecycle-store.php:345
 msgid "This account already has trial history or its plan changed. Review it before enrollment."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:351
+#: inc/lifecycle/class-vws-lifecycle-store.php:363
 msgid "This domain already has account history. Use the existing account or ask support to review ownership."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:382
+#: inc/lifecycle/class-vws-lifecycle-store.php:394
 msgid "The trial or domain changed. Reload before verification."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:408
+#: inc/lifecycle/class-vws-lifecycle-store.php:420
 msgid "Invalid lifecycle request. Reload the form."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:427
-#: inc/lifecycle/class-vws-lifecycle-store.php:682
+#: inc/lifecycle/class-vws-lifecycle-store.php:439
+#: inc/lifecycle/class-vws-lifecycle-store.php:694
 msgid "This request identifier was already used for another change."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:435
+#: inc/lifecycle/class-vws-lifecycle-store.php:447
 msgid "Trial actions are not enabled."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:438
+#: inc/lifecycle/class-vws-lifecycle-store.php:450
 msgid "Bonus plans are one-time offers and cannot be renewed."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:446
+#: inc/lifecycle/class-vws-lifecycle-store.php:458
 msgid "This action cannot change an independent suspension or a paid plan."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:476
+#: inc/lifecycle/class-vws-lifecycle-store.php:488
 msgid "Trial registration is not active."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:489
+#: inc/lifecycle/class-vws-lifecycle-store.php:501
 msgid "This domain needs an ownership review. Contact support or use the existing account."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:493
+#: inc/lifecycle/class-vws-lifecycle-store.php:505
 msgid "This domain needs an administrator ownership review."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:498
+#: inc/lifecycle/class-vws-lifecycle-store.php:510
 msgid "An existing account may use this domain. Contact support to review it."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:503
+#: inc/lifecycle/class-vws-lifecycle-store.php:515
 msgid "Review and index legacy account domains before accepting more trial registrations."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:509
+#: inc/lifecycle/class-vws-lifecycle-store.php:521
 msgid "A legacy account may use this domain. Contact support to verify and reuse its history."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:532
+#: inc/lifecycle/class-vws-lifecycle-store.php:544
 msgid "Resolve active or suspended bonus enrollments before turning off trial enforcement."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:541
+#: inc/lifecycle/class-vws-lifecycle-store.php:553
 msgid "Lifecycle settings changed. Reload and review before saving."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:566
+#: inc/lifecycle/class-vws-lifecycle-store.php:578
 msgid "Organization trial mapping is not ready."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:573
+#: inc/lifecycle/class-vws-lifecycle-store.php:585
 msgid "Organization trials must start from the configured non-trial Default organization plan."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:576
+#: inc/lifecycle/class-vws-lifecycle-store.php:588
 msgid "An organization incentive cannot replace an existing plan or restart trial history."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:580
+#: inc/lifecycle/class-vws-lifecycle-store.php:592
 msgid "The organization incentive plan must explicitly opt into trials."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:618
+#: inc/lifecycle/class-vws-lifecycle-store.php:630
 msgid "Default organization plan needs review"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:621
+#: inc/lifecycle/class-vws-lifecycle-store.php:633
 msgid "Organization trial needs review"
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:644
+#: inc/lifecycle/class-vws-lifecycle-store.php:656
 msgid "Configure a non-trial Default organization plan before processing trial expiry."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:646
+#: inc/lifecycle/class-vws-lifecycle-store.php:658
 msgid "The organization plan changed. Retry after review."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:690
+#: inc/lifecycle/class-vws-lifecycle-store.php:702
 msgid "New account pauses are not enabled."
 msgstr ""
 
-#: inc/lifecycle/class-vws-lifecycle-store.php:693
-#: inc/lifecycle/class-vws-lifecycle-store.php:740
+#: inc/lifecycle/class-vws-lifecycle-store.php:705
+#: inc/lifecycle/class-vws-lifecycle-store.php:752
 msgid "Account ownership history needs administrator review."
 msgstr ""
 
@@ -4947,10 +5019,6 @@ msgstr ""
 
 #: inc/options.php:818
 msgid "Create Download"
-msgstr ""
-
-#: inc/options.php:869
-msgid "Disabled"
 msgstr ""
 
 #: inc/options.php:875

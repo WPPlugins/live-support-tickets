@@ -19,6 +19,16 @@
 .vws-customer-accounts .vws-installed-plugins { display: flex; flex-wrap: wrap; gap: .4rem; margin-block: .8rem; }
 .vws-customer-accounts .vws-account-details td { overflow-wrap: anywhere; }
 .vws-customer-accounts .vws-account-pagination { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1rem; }
+.vws-customer-accounts .vws-pro-slots { font-weight: 600; }
+.vws-customer-accounts .vws-pro-install-table { table-layout: fixed; }
+.vws-customer-accounts .vws-pro-install-table :is(th, td) { vertical-align: top; overflow-wrap: anywhere; }
+.vws-customer-accounts .vws-pro-install-table .vws-account-domain { display: block; margin-block: .25rem; }
+.vws-customer-accounts .vws-pro-install-detail { display: block; margin-block-start: .25rem; }
+.vws-customer-accounts .vws-pro-install-table .vws-account-actions { margin-block: 0; }
+.vws-customer-accounts .vws-pro-install-table .ui.button { max-width: 100%; white-space: normal; }
+@media (max-width: 767px) {
+ .vws-customer-accounts .vws-pro-install-table tbody th[scope="row"] { display: block; width: 100%; }
+}
 @media (max-width: 600px) {
  .vws-customer-accounts .vws-accounts-tabs .item { flex: 1 1 auto; justify-content: center; padding-inline: .65rem; }
 }

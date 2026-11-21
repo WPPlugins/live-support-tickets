@@ -527,7 +527,7 @@ class VWS_Billing_Customer {
 			$tabs['billing'] = __( 'Billing', 'live-support-tickets' ); }
 		if ( ! isset( $tabs[ $tab ] ) ) {
 			$tab = 'accounts'; }
-		$base = remove_query_arg( array( 'vws_account_tab', 'statistics', 'nonce', 'schedule', 'watch', 'edit', 'streams', 'restream', 'test', 'editAccount', 'editOrg', 'orgNonce', 'accounts_page', 'account_search', 'restreams', 'testStream', 'configureApps', 'status', 'resetPin', 'vws_trial_account', 'trial_page', 'pro_saved' ) );
+		$base = remove_query_arg( array( 'vws_account_tab', 'statistics', 'nonce', 'schedule', 'watch', 'edit', 'streams', 'restream', 'test', 'editAccount', 'editOrg', 'orgNonce', 'accounts_page', 'account_search', 'restreams', 'testStream', 'configureApps', 'status', 'resetPin', 'vws_trial_account', 'trial_page', 'pro_saved', 'pro_install_plugin', 'pro_install_page' ) );
 		$html = '<div class="vws-customer-accounts"><nav class="ui top attached tabular menu vws-accounts-tabs" aria-label="' . esc_attr__( 'Account sections', 'live-support-tickets' ) . '">';
 		foreach ( $tabs as $key => $label ) {
 			$html .= '<a class="item' . ( $key === $tab ? ' active' : '' ) . '" ' . ( $key === $tab ? 'aria-current="page" ' : '' ) . 'href="' . esc_url( add_query_arg( 'vws_account_tab', $key, $base ) ) . '">' . esc_html( $label ) . '</a>'; }

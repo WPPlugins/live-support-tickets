@@ -116,7 +116,7 @@ class VWS_Lifecycle {
 	public static function summary( VWS_Lifecycle_Store $s, array $account ) {
 		$status        = $s->status( $account );
 		$config        = $s->config();
-		$r             = $config['enabled'] ? $s->record( 'account', (int) $account['id'] ) : null;
+		$r             = $s->enforced_record( (int) $account['id'], $config );
 		$free_plan = VWS_Account_Quota::free_plan( $s, $config );
 		$quota_record = $r;
 		if ( ! $quota_record && $config['prepared'] ) {

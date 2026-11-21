@@ -58,7 +58,8 @@ final class VWS_Accounts_Portal {
 	private static function search( string $tab, string $q ) {
 		parse_str( (string) wp_parse_url( self::base(), PHP_URL_QUERY ), $query );
 		$page = ! empty( $query['page_id'] ) && is_scalar( $query['page_id'] ) ? '<input type="hidden" name="page_id" value="' . absint( $query['page_id'] ) . '">' : '';
-		return '<form method="get" class="vws-account-search" action="' . esc_url( self::base() ) . '">' . $page . '<input type="hidden" name="vws_account_tab" value="' . esc_attr( $tab ) . '"><label for="vws-account-search">' . esc_html__( 'Search accounts or domains', 'live-support-tickets' ) . '</label><div><input id="vws-account-search" type="search" name="account_search" maxlength="120" value="' . esc_attr( $q ) . '"><button class="ui button small" type="submit">' . esc_html__( 'Search', 'live-support-tickets' ) . '</button></div></form>';
+		$label = 'organization' === $tab ? __( 'Search plugins, accounts or domains', 'live-support-tickets' ) : __( 'Search accounts or domains', 'live-support-tickets' );
+		return '<form method="get" class="vws-account-search" action="' . esc_url( self::base() ) . '">' . $page . '<input type="hidden" name="vws_account_tab" value="' . esc_attr( $tab ) . '"><label for="vws-account-search">' . esc_html( $label ) . '</label><div><input id="vws-account-search" type="search" name="account_search" maxlength="120" value="' . esc_attr( $q ) . '"><button class="ui button small" type="submit">' . esc_html__( 'Search', 'live-support-tickets' ) . '</button></div></form>';
 	}
 	/**
 	 * Render ten-item pagination links without double URL escaping.
@@ -78,7 +79,8 @@ final class VWS_Accounts_Portal {
 			),
 			self::base()
 		);
-		return '<nav class="vws-account-pagination" aria-label="' . esc_attr__( 'Account pages', 'live-support-tickets' ) . '">' . wp_kses_post(
+		$label = 'organization' === $tab ? __( 'Plugin pages', 'live-support-tickets' ) : __( 'Account pages', 'live-support-tickets' );
+		return '<nav class="vws-account-pagination" aria-label="' . esc_attr( $label ) . '">' . wp_kses_post(
 			(string) paginate_links(
 				array(
 					'base'     => str_replace( '999999999', '%#%', $base ),
@@ -254,82 +256,214 @@ final class VWS_Accounts_Portal {
 	}
 
 	/**
-	 * Viewing the organization inventory never grants mutation rights over another contact.
+	 * Render grouped managed installations for the confirmed owner's current organization.
+	 * The existing preference handler independently verifies mutation rights.
 	 *
-	 * @return mixed
-	 * @throws VWS_Lifecycle_Error When identity, storage or validated input is refused.
+	 * @return string
 	 */
 	public static function installs() {
 		$s = null;
 		try {
 			$c = VWS_Lifecycle_Customer::owner();
+			$html = '<h2>' . esc_html__( 'Pro installs and organization usage', 'live-support-tickets' ) . '</h2>';
 			if ( ! VWS_Pro_Installs::settings()['prepared'] ) {
-				return '<h2>' . esc_html__( 'Pro installs', 'live-support-tickets' ) . '</h2><p>' . esc_html__( 'Managed install reporting will appear after the updater connection is prepared. Existing plugin installations are unchanged.', 'live-support-tickets' ) . '</p>'; }
+				return $html . '<p>' . esc_html__( 'Managed install reporting will appear after the updater connection is prepared.', 'live-support-tickets' ) . '</p>';
+			}
+
 			global $wpdb;
-			$contacts = $c->organizationId ? $wpdb->get_results( $wpdb->prepare( 'SELECT id,name,uid FROM %i WHERE organizationId=%d ORDER BY id LIMIT 2001', $wpdb->prefix . 'vws_contacts', (int) $c->organizationId ), ARRAY_A ) : array(
-				array(
-					'id'   => $c->id,
-					'name' => $c->name,
-					'uid'  => $c->uid,
-				),
+			$organization = (int) $c->organizationId;
+			$contacts = $organization ? $wpdb->get_results( $wpdb->prepare( 'SELECT id,name FROM %i WHERE organizationId=%d ORDER BY id LIMIT 2001', $wpdb->prefix . 'vws_contacts', $organization ), ARRAY_A ) : array(
+				array( 'id' => $c->id, 'name' => $c->name ),
 			);
-			if ( count( $contacts ) > 2000 ) {
-				throw new VWS_Lifecycle_Error( __( 'Ask support for an organization inventory export.', 'live-support-tickets' ), 'pro_inventory_limit', 409 ); }
-			$map = array();
-			foreach ( $contacts as $contact ) {
-				$map[ (int) $contact['id'] ] = $contact; }
-			if ( ! $map ) {
-				throw new VWS_Lifecycle_Error( __( 'Organization membership needs review.', 'live-support-tickets' ), 'pro_owner', 403 ); }
-			$s      = VWS_Lifecycle_Store::connect();
-			$q      = self::query( 'account_search' );
-			$where  = 'a.contactId IN (' . implode( ',', array_fill( 0, count( $map ), '?' ) ) . ')';
-			$types  = str_repeat( 'i', count( $map ) );
-			$values = array_keys( $map );
-			if ( '' !== $q ) {
-				$where .= " AND (a.name LIKE ? ESCAPE '=' OR a.domain LIKE ? ESCAPE '=' OR i.plugin LIKE ? ESCAPE '=')";
-				$like   = '%' . str_replace( array( '=', '%', '_' ), array( '==', '=%', '=_' ), $q ) . '%';
-				$types .= 'sss';
-				array_push( $values, $like, $like, $like ); }
-			$total = (int) $s->query( 'SELECT COUNT(*) AS n FROM vws_pro_installs i INNER JOIN accounts a ON a.id=i.account_id WHERE ' . $where, $types, $values )['rows'][0]['n'];
-			$page  = min( max( 1, absint( self::query( 'accounts_page' ) ) ), max( 1, (int) ceil( $total / 10 ) ) );
-			$rows  = $s->query( 'SELECT i.*,a.name,a.domain,a.properties,a.contactId,p.name AS plan_name,p.properties AS plan_properties FROM vws_pro_installs i INNER JOIN accounts a ON a.id=i.account_id LEFT JOIN plans p ON p.id=a.planId WHERE ' . $where . ' ORDER BY i.plugin ASC,i.updated DESC,a.id DESC LIMIT 10 OFFSET ?', $types . 'i', array_merge( $values, array( ( $page - 1 ) * 10 ) ) )['rows'];
-			$html  = '<h2>' . esc_html__( 'Pro installs and organization usage', 'live-support-tickets' ) . '</h2><p>' . esc_html__( 'An account plan can include a plugin for that account. Other accounts use available organization slots. You can manage your own accounts; support can review other contacts’ allocations. Disabling a plugin releases its organization slot without cancelling hosting or subscriptions. Connected software applies the preference after refreshing or when its verified access expires, within 72 hours.', 'live-support-tickets' ) . '</p>' . self::search( 'organization', $q );
-			if ( isset( $_GET['pro_saved'] ) ) {
-				$html .= '<p class="ui positive message" role="status">' . esc_html__( 'Your Pro preference was saved. Refresh the connected updater to apply it immediately.', 'live-support-tickets' ) . '</p>'; }
+			$names = array_column( $contacts, 'name', 'id' );
+			if ( count( $names ) > 2000 ) {
+				throw new VWS_Lifecycle_Error( __( 'Ask support for an organization inventory export.', 'live-support-tickets' ), 'pro_inventory_limit', 409 );
+			}
+			if ( ! isset( $names[ (int) $c->id ] ) ) {
+				throw new VWS_Lifecycle_Error( __( 'Organization membership needs review.', 'live-support-tickets' ), 'pro_owner', 403 );
+			}
+
+			$s       = VWS_Lifecycle_Store::connect();
+			$q       = self::query( 'account_search' );
 			$catalog = VWS_Pro_Installs::catalog();
-			$org     = $c->organizationId ? $s->organization_plan( (int) $c->organizationId ) : null;
+			$org     = $organization ? $s->organization_plan( $organization ) : null;
 			$limits  = $org ? json_decode( $org['properties'], true ) : array();
 			if ( ! is_array( $limits ) ) {
-				throw new VWS_Lifecycle_Error( __( 'Organization plan properties need administrator review.', 'live-support-tickets' ), 'pro_properties', 503 ); }
-			foreach ( $rows as $row ) {
-				$props        = json_decode( $row['properties'] ? $row['properties'] : '{}', true );
-				$props        = is_array( $props ) ? $props : array();
-				$blocked      = in_array( $row['plugin'], (array) ( $props['pro_plugins_disabled'] ?? array() ), true );
-				$off          = ! empty( $props['pro_disabled'] );
-				$access       = $catalog[ $row['plugin'] ]['access'] ?? '';
-				$limit        = $access ? VWS_Pro_Installs::allowance( $limits, $access ) : 0;
-				$account_plan = $access && VWS_Pro_Installs::allowance( json_decode( $row['plan_properties'] ?? '{}', true ), $access ) > 0;
-				$used         = (int) $s->query( 'SELECT COUNT(*) AS n FROM vws_pro_installs WHERE organization_id=? AND plugin=? AND state="active" AND lease_until>UNIX_TIMESTAMP()', 'is', array( (int) $c->organizationId, $row['plugin'] ) )['rows'][0]['n'];
-				$html        .= '<article class="vws-account-card"><header><div><h3>' . esc_html( $catalog[ $row['plugin'] ]['name'] ?? $row['plugin'] ) . '</h3><strong>' . esc_html( $row['name'] ) . '</strong><br>' . self::domain( $row ) . '</div><span class="ui label">' . esc_html( in_array( $row['state'], array( 'active', 'active_account' ), true ) && (int) $row['lease_until'] > time() ? ( 'active_account' === $row['state'] ? __( 'Account plan access', 'live-support-tickets' ) : __( 'Organization slot reserved', 'live-support-tickets' ) ) : __( 'Slot released', 'live-support-tickets' ) ) . '</span></header><p>' . esc_html( $map[ (int) $row['contactId'] ]['name'] ?? '' ) . ' · ' . esc_html__( 'Contact ID', 'live-support-tickets' ) . ': ' . (int) $row['contactId'] . ' · ' . esc_html__( 'WordPress user ID', 'live-support-tickets' ) . ': ' . (int) ( $map[ (int) $row['contactId'] ]['uid'] ?? 0 ) . '</p>';
-				if ( $account_plan ) {
-					/* translators: %s: native account plan name. */
-					$html .= '<p>' . esc_html( sprintf( __( 'Included in account plan: %1$s. No organization slot is needed.', 'live-support-tickets' ), $row['plan_name'] ) ) . '</p>';
+				throw new VWS_Lifecycle_Error( __( 'Organization plan properties need administrator review.', 'live-support-tickets' ), 'pro_properties', 503 );
+			}
+			$matching = array();
+			$groups   = array();
+			foreach ( $catalog as $slug => $plugin ) {
+				$name = is_string( $plugin['name'] ) ? $plugin['name'] : $slug;
+				if ( '' === $q || false !== stripos( $name, $q ) || false !== stripos( $slug, $q ) ) {
+					$matching[] = $slug;
+					if ( VWS_Pro_Installs::allowance( $limits, $plugin['access'] ) > 0 ) {
+						$groups[ $slug ] = 0;
+					}
 				}
-				/* translators: 1: active installations, 2: organization allowance. */
-				$html .= '<p>' . esc_html( sprintf( _n( '%1$d of %2$d account slot in use.', '%1$d of %2$d account slots in use.', $limit, 'live-support-tickets' ), $used, $limit ) ) . '</p>';
-				if ( (int) $row['contactId'] === (int) $c->id || current_user_can( 'manage_options' ) ) {
-					$disable_label = $account_plan ? __( 'Disable this plugin', 'live-support-tickets' ) : __( 'Disable this plugin and release slot', 'live-support-tickets' );
-					$html         .= '<div class="vws-account-actions">' . self::preference( (int) $row['account_id'], $row['plugin'], ! $blocked, $blocked ? __( 'Allow this plugin', 'live-support-tickets' ) : $disable_label ) . self::preference( (int) $row['account_id'], '', ! $off, $off ? __( 'Allow Pro on this account', 'live-support-tickets' ) : __( 'Disable Pro on this account', 'live-support-tickets' ) ) . '</div>';
+			}
+
+			// Scope reported installs by current contact ownership and the organization on the report.
+			$from   = ' FROM vws_pro_installs i INNER JOIN accounts a ON a.id=i.account_id AND a.contactId=i.contact_id';
+			$where  = ' WHERE i.organization_id=? AND i.state NOT IN ("not_reported","disconnected") AND a.contactId IN (' . implode( ',', array_fill( 0, count( $names ), '?' ) ) . ')';
+			$types  = 'i' . str_repeat( 'i', count( $names ) );
+			$values = array_merge( array( $organization ), array_keys( $names ) );
+			if ( '' !== $q ) {
+				$like   = '%' . str_replace( array( '=', '%', '_' ), array( '==', '=%', '=_' ), $q ) . '%';
+				$search = " AND (a.name LIKE ? ESCAPE '=' OR a.domain LIKE ? ESCAPE '=' OR i.plugin LIKE ? ESCAPE '='";
+				$types .= 'sss';
+				array_push( $values, $like, $like, $like );
+				if ( $matching ) {
+					$search .= ' OR i.plugin IN (' . implode( ',', array_fill( 0, count( $matching ), '?' ) ) . ')';
+					$types  .= str_repeat( 's', count( $matching ) );
+					$values  = array_merge( $values, $matching );
+				}
+				$where .= $search . ')';
+			}
+			foreach ( $s->query( 'SELECT i.plugin,COUNT(*) AS n' . $from . $where . ' GROUP BY i.plugin', $types, $values )['rows'] as $group ) {
+				$groups[ $group['plugin'] ] = (int) $group['n'];
+			}
+			ksort( $groups, SORT_NATURAL | SORT_FLAG_CASE );
+			$total    = count( $groups );
+			$page     = min( max( 1, absint( self::query( 'accounts_page' ) ) ), max( 1, (int) ceil( $total / 10 ) ) );
+			$visible  = array_slice( $groups, ( $page - 1 ) * 10, 10, true );
+			$reserved = array();
+			if ( $organization && $visible ) {
+				// Count the same live reservations as the allocator, regardless of search or account page.
+				$slugs = array_keys( $visible );
+				$slots = $s->query( 'SELECT plugin,COUNT(*) AS n FROM vws_pro_installs WHERE organization_id=? AND state="active" AND lease_until>UNIX_TIMESTAMP() AND plugin IN (' . implode( ',', array_fill( 0, count( $slugs ), '?' ) ) . ') GROUP BY plugin', 'i' . str_repeat( 's', count( $slugs ) ), array_merge( array( $organization ), $slugs ) )['rows'];
+				$reserved = array_column( $slots, 'n', 'plugin' );
+			}
+			$html .= '<p>' . esc_html__( 'Account plan access uses no shared slot. You can manage Pro access for your own accounts. Disabling a plugin releases its slot. Its updater applies the change at its next refresh or when verified access expires, within 72 hours.', 'live-support-tickets' ) . '</p>' . self::search( 'organization', $q );
+			if ( isset( $_GET['pro_saved'] ) ) {
+				$html .= '<p class="ui positive message" role="status">' . esc_html__( 'Your Pro preference was saved. Refresh the connected updater to apply it immediately.', 'live-support-tickets' ) . '</p>';
+			}
+			if ( ! $visible ) {
+				return $html . '<p>' . esc_html( '' === $q ? __( 'No managed Pro installs reported yet. Update and connect VideoWhisper Updater on each website first.', 'live-support-tickets' ) : __( 'No Pro plugins or accounts match your search.', 'live-support-tickets' ) ) . '</p>';
+			}
+
+			$focused   = sanitize_key( self::query( 'pro_install_plugin' ) );
+			$requested = max( 1, absint( self::query( 'pro_install_page' ) ) );
+			$now       = $s->now();
+			foreach ( $visible as $slug => $count ) {
+				$plugin = $catalog[ $slug ] ?? array();
+				$limit  = isset( $plugin['access'] ) ? VWS_Pro_Installs::allowance( $limits, $plugin['access'] ) : 0;
+				$used   = (int) ( $reserved[ $slug ] ?? 0 );
+				$name   = is_string( $plugin['name'] ?? null ) ? $plugin['name'] : $slug;
+				$anchor = 'vws-pro-' . sanitize_html_class( $slug );
+				/* translators: 1: reserved organization slots, 2: available slots, 3: organization allowance. */
+				$stats  = sprintf( __( 'Organization slots · %1$d used / %2$d available (%3$d total)', 'live-support-tickets' ), $used, max( 0, $limit - $used ), $limit );
+				$html  .= '<article class="vws-account-card vws-pro-group" id="' . esc_attr( $anchor ) . '"><h3>' . esc_html( $name ) . '</h3><p class="vws-pro-slots">' . esc_html( $stats ) . '</p>';
+				if ( $count > 0 ) {
+					$last = (int) ceil( $count / 10 );
+					$p    = $slug === $focused ? min( $requested, $last ) : 1;
+					$rows = $s->query( 'SELECT i.account_id,i.plugin,i.version,i.state,i.lease_until,i.updated,a.name,a.domain,a.properties,a.contactId,p.name AS plan_name' . $from . ' LEFT JOIN plans p ON p.id=a.planId' . $where . ' AND i.plugin=? ORDER BY i.updated DESC,a.id DESC LIMIT 10 OFFSET ?', $types . 'si', array_merge( $values, array( $slug, ( $p - 1 ) * 10 ) ) )['rows'];
+					$html .= self::install_table( $rows, $names, $c, $now );
+					$html .= self::install_pages( $p, $last, $page, $q, $slug, $anchor );
+				} else {
+					$html .= '<p>' . esc_html( '' === $q ? __( 'No accounts have reported this plugin.', 'live-support-tickets' ) : __( 'No matching accounts have reported this plugin.', 'live-support-tickets' ) ) . '</p>';
 				}
 				$html .= '</article>';
 			}
-			if ( ! $rows ) {
-				$html .= '<p>' . esc_html__( 'No managed Pro installs reported yet. Update and connect VideoWhisper Updater on each website first.', 'live-support-tickets' ) . '</p>'; }
-			return $html . self::pages( $page, $total, 'organization', $q );
+			return $html . ( $total > 10 ? self::pages( $page, $total, 'organization', $q ) : '' );
 		} catch ( VWS_Lifecycle_Error $e ) {
-			return '<p class="ui message">' . esc_html( $e->getMessage() ) . '</p>'; } finally {
+			return '<p class="ui message">' . esc_html( $e->getMessage() ) . '</p>';
+		} finally {
 			if ( $s ) {
-				$s->close(); }
+				$s->close();
 			}
+		}
+	}
+
+	/**
+	 * Render the account rows for a single plugin.
+	 *
+	 * @param array  $rows Organization-scoped install reports.
+	 * @param array  $names Verified organization contact names.
+	 * @param object $owner Current confirmed contact.
+	 * @param int    $now Current account database time.
+	 * @return string
+	 */
+	private static function install_table( array $rows, array $names, object $owner, int $now ): string {
+		$html = '<table class="ui stackable table vws-pro-install-table"><thead><tr>';
+		foreach ( array( __( 'Account', 'live-support-tickets' ), __( 'Contact', 'live-support-tickets' ), __( 'Install', 'live-support-tickets' ), __( 'Actions', 'live-support-tickets' ) ) as $column ) {
+			$html .= '<th scope="col">' . esc_html( $column ) . '</th>';
+		}
+		$html .= '</tr></thead><tbody>';
+		$admin = current_user_can( 'manage_options' );
+		foreach ( $rows as $row ) {
+			$props   = json_decode( $row['properties'] ?: '{}', true );
+			$blocked = is_array( $props['pro_plugins_disabled'] ?? null ) && in_array( $row['plugin'], $props['pro_plugins_disabled'], true );
+			$off     = ! empty( $props['pro_disabled'] );
+			$active  = (int) $row['lease_until'] > $now;
+			$shared  = $active && 'active' === $row['state'];
+			$status  = __( 'No active access', 'live-support-tickets' );
+			if ( $off || $blocked ) {
+				$status = __( 'Disabled', 'live-support-tickets' );
+			} elseif ( 'user_disabled' === $row['state'] ) {
+				$status = __( 'Awaiting updater refresh', 'live-support-tickets' );
+			} elseif ( $shared ) {
+				$status = __( 'Organization slot reserved', 'live-support-tickets' );
+			} elseif ( $active && 'active_account' === $row['state'] ) {
+				$status = __( 'Account plan access', 'live-support-tickets' );
+			} elseif ( 'active' === $row['state'] || 'active_account' === $row['state'] ) {
+				$status = __( 'Verified access expired', 'live-support-tickets' );
+			}
+			$html .= '<tr><th scope="row"><strong>' . esc_html( $row['name'] ) . '</strong>' . self::domain( $row );
+			if ( ! empty( $row['plan_name'] ) ) {
+				$html .= '<small class="vws-pro-install-detail">' . esc_html( $row['plan_name'] ) . '</small>';
+			}
+			$html .= '</th><td>' . esc_html( $names[ (int) $row['contactId'] ] ?? '' ) . '</td><td>' . esc_html( $status );
+			if ( ! empty( $row['version'] ) ) {
+				/* translators: %s: reported plugin version. */
+				$html .= '<small class="vws-pro-install-detail">' . esc_html( sprintf( __( 'Version %s', 'live-support-tickets' ), $row['version'] ) ) . '</small>';
+			}
+			if ( (int) $row['updated'] > 0 ) {
+				/* translators: %s: date when the install entry last changed. */
+				$html .= '<small class="vws-pro-install-detail">' . esc_html( sprintf( __( 'Updated %s', 'live-support-tickets' ), wp_date( get_option( 'date_format' ), (int) $row['updated'] ) ) ) . '</small>';
+			}
+			$html .= '</td><td>';
+			if ( (int) $row['contactId'] === (int) $owner->id || $admin ) {
+				$disable = $shared ? __( 'Disable plugin and release slot', 'live-support-tickets' ) : __( 'Disable plugin', 'live-support-tickets' );
+				$html   .= '<div class="vws-account-actions">' . self::preference( (int) $row['account_id'], $row['plugin'], ! $blocked, $blocked ? __( 'Allow this plugin', 'live-support-tickets' ) : $disable ) . self::preference( (int) $row['account_id'], '', ! $off, $off ? __( 'Allow Pro on account', 'live-support-tickets' ) : __( 'Disable Pro on account', 'live-support-tickets' ) ) . '</div>';
+			} else {
+				$html .= esc_html__( 'Managed by account owner', 'live-support-tickets' );
+			}
+			$html .= '</td></tr>';
+		}
+		return $html . '</tbody></table>';
+	}
+
+	/**
+	 * Keep other plugin groups on their first account page when paging one group.
+	 *
+	 * @param int    $page Current account page.
+	 * @param int    $last Total account pages.
+	 * @param int    $group_page Current plugin group page.
+	 * @param string $q Sanitized search text.
+	 * @param string $slug Reported plugin slug.
+	 * @param string $anchor Plugin group anchor.
+	 * @return string
+	 */
+	private static function install_pages( int $page, int $last, int $group_page, string $q, string $slug, string $anchor ): string {
+		if ( $last < 2 ) {
+			return '';
+		}
+		$args = array(
+			'vws_account_tab'     => 'organization',
+			'account_search'      => $q,
+			'accounts_page'       => $group_page,
+			'pro_install_plugin'  => $slug,
+		);
+		/* translators: 1: current account page, 2: total account pages. */
+		$number = sprintf( __( 'Page %1$d of %2$d', 'live-support-tickets' ), $page, $last );
+		$html = '<nav class="vws-account-pagination" aria-label="' . esc_attr__( 'Install account pages', 'live-support-tickets' ) . '"><span>' . esc_html( $number ) . '</span>';
+		foreach ( array( $page - 1 => __( 'Previous accounts', 'live-support-tickets' ), $page + 1 => __( 'Next accounts', 'live-support-tickets' ) ) as $next => $label ) {
+			if ( $next >= 1 && $next <= $last ) {
+				$url   = add_query_arg( $args + array( 'pro_install_page' => $next ), self::base() );
+				$html .= '<a href="' . esc_url( $url . '#' . $anchor ) . '">' . esc_html( $label ) . '</a>';
+			}
+		}
+		return $html . '</nav>';
 	}
 }

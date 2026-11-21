@@ -201,6 +201,7 @@ class VWS_Lifecycle_Store {
 			return array(
 				'version'  => 1,
 				'enabled'  => false,
+				'bonus_only' => false,
 				'prepared' => false,
 				'cutover'  => 0,
 				'settings' => array(),
@@ -212,6 +213,7 @@ class VWS_Lifecycle_Store {
 			return array(
 				'version'  => 1,
 				'enabled'  => false,
+				'bonus_only' => false,
 				'prepared' => false,
 				'cutover'  => 0,
 				'settings' => array(),
@@ -224,6 +226,7 @@ class VWS_Lifecycle_Store {
 		return array(
 			'version'  => 1,
 			'enabled'  => '1' === (string) $row['enabled'],
+			'bonus_only' => '0' === (string) $row['enabled'] && true === ( $settings['connect_bonus_only'] ?? false ),
 			'prepared' => true,
 			'cutover'  => (int) $row['cutover'],
 			'settings' => $settings,
@@ -271,10 +274,19 @@ class VWS_Lifecycle_Store {
 		return $row;
 	}
 
+	/** Load only records covered by the current enrollment or customer bonus policy. */
+	public function enforced_record( int $account_id, array $config, ?array $record = null ): ?array {
+		if ( ! $config['enabled'] && empty( $config['bonus_only'] ) ) {
+			return null;
+		}
+		$record = $record ?? $this->record( 'account', $account_id );
+		return $config['enabled'] || ! empty( $record['details']['connect_bonus'] ) ? $record : null;
+	}
+
 	public function status( array $account, ?array $record = null, ?array $config = null, ?bool $self_override = null ) {
 		$config = $config ?? $this->config();
-		$record = $record ?? ( $config['enabled'] ? $this->record( 'account', (int) $account['id'] ) : null );
-		if ( $config['enabled'] && $record && (int) $record['contact_id'] !== (int) $account['contactId'] ) {
+		$record = $this->enforced_record( (int) $account['id'], $config, $record );
+		if ( $record && (int) $record['contact_id'] !== (int) $account['contactId'] ) {
 			return array(
 				'contract'           => 1,
 				'state'              => 'unavailable',
@@ -303,7 +315,7 @@ class VWS_Lifecycle_Store {
 				'renewals_remaining' => 0,
 			); }
 
-		return VWS_Lifecycle_Policy::evaluate( $record, $record['policy'] ?? VWS_Lifecycle_Policy::defaults(), $this->now(), (int) $account['planId'], $config['enabled'], $other );
+		return VWS_Lifecycle_Policy::evaluate( $record, $record['policy'] ?? VWS_Lifecycle_Policy::defaults(), $this->now(), (int) $account['planId'], $config['enabled'] || null !== $record, $other );
 	}
 
 	/** A policy snapshot is immutable until explicit administrator re-enrollment. */
@@ -528,7 +540,7 @@ class VWS_Lifecycle_Store {
 	/** Settings use an explicit revision precondition; preparing/upgrading never enables them. */
 	public function configure( array $settings, int $revision, bool $enabled ) {
 		return $this->locks( array( 'bonus-policy' ), function () use ( $settings, $revision, $enabled ) {
-			if ( ! $enabled && $this->query( 'SELECT r.object_id FROM vws_lifecycle_records r INNER JOIN accounts a ON a.id=r.object_id AND a.planId=r.plan_id WHERE r.object_kind="account" AND CASE WHEN JSON_VALID(r.details) THEN JSON_EXTRACT(r.details,\'$.connect_bonus\') IS NOT NULL ELSE FALSE END LIMIT 1' )['rows'] ) {
+			if ( ! $enabled && true !== ( $settings['connect_bonus_only'] ?? false ) && $this->query( 'SELECT r.object_id FROM vws_lifecycle_records r INNER JOIN accounts a ON a.id=r.object_id AND a.planId=r.plan_id WHERE r.object_kind="account" AND CASE WHEN JSON_VALID(r.details) THEN JSON_EXTRACT(r.details,\'$.connect_bonus\') IS NOT NULL ELSE FALSE END LIMIT 1' )['rows'] ) {
 				throw new VWS_Lifecycle_Error( __( 'Resolve active or suspended bonus enrollments before turning off trial enforcement.', 'live-support-tickets' ), 'lifecycle_bonus_disable', 409 );
 			}
 			return $this->configure_reviewed( $settings, $revision, $enabled );

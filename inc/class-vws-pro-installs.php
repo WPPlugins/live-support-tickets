@@ -681,7 +681,8 @@ final class VWS_Pro_Installs {
 		}
 		$issued_at   = time();
 		$valid_until = $issued_at + self::LEASE;
-		if ( ! empty( $state['enforced'] ) && (int) $state['due_at'] > 0 ) {
+		// Keep a paused account's signed denial usable even after its former entitlement deadline.
+		if ( $allowed_account && ! empty( $state['enforced'] ) && (int) $state['due_at'] > 0 ) {
 			$valid_until = min( $valid_until, (int) $state['due_at'] );
 		}
 		$uses_organization = false;

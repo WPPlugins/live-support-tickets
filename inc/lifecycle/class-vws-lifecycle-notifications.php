@@ -31,14 +31,14 @@ class VWS_Lifecycle_Notifications {
 		try {
 			$s      = VWS_Lifecycle_Store::connect();
 			$config = $s->config();
-			if ( ! $config['enabled'] ) {
+			if ( ! $config['enabled'] && ! $config['bonus_only'] ) {
 				return; }
 			$s->locks(
 				array( 'worker' ),
 				function () use ( $s, $config ) {
 					$s->expire_organization_trials();
 					$cursor = (int) get_option( 'vws_lifecycle_cursor', 0 );
-					$rows   = $s->query( 'SELECT object_id FROM vws_lifecycle_records WHERE object_kind="account" AND object_id>? ORDER BY object_id ASC LIMIT 100', 'i', array( $cursor ) )['rows'];
+					$rows   = $s->query( 'SELECT object_id FROM vws_lifecycle_records WHERE object_kind="account" AND object_id>? AND (?=0 OR CASE WHEN JSON_VALID(details) THEN JSON_EXTRACT(details,\'$.connect_bonus\') IS NOT NULL ELSE FALSE END) ORDER BY object_id ASC LIMIT 100', 'ii', array( $cursor, (int) $config['bonus_only'] ) )['rows'];
 					$review = array();
 					foreach ( $rows as $row ) {
 						$id     = (int) $row['object_id'];
@@ -89,7 +89,7 @@ class VWS_Lifecycle_Notifications {
 						false
 					);
 					update_option( 'vws_lifecycle_cursor', count( $rows ) < 100 ? 0 : $cursor, false );
-					if ( ! empty( $config['settings']['legacy_enabled'] ) ) {
+					if ( $config['enabled'] && ! empty( $config['settings']['legacy_enabled'] ) ) {
 						self::legacy( $s, $config ); }
 					self::deliver( $s );
 					VWS_Lifecycle_Portal::cleanup_codes();
@@ -110,9 +110,10 @@ class VWS_Lifecycle_Notifications {
 	}
 	public static function deliver( VWS_Lifecycle_Store $s ) {
 		$options = VWliveSupport::getOptions();
-		if ( empty( $options['notifyEmail'] ) || ! $s->config()['enabled'] ) {
+		$config  = $s->config();
+		if ( empty( $options['notifyEmail'] ) || ( ! $config['enabled'] && ! $config['bonus_only'] ) ) {
 			return; }
-		$rows = $s->query( 'SELECT * FROM vws_lifecycle_outbox WHERE state="pending" AND next_at<=UNIX_TIMESTAMP() ORDER BY next_at ASC LIMIT 10' )['rows'];
+		$rows = $s->query( 'SELECT o.* FROM vws_lifecycle_outbox o WHERE o.state="pending" AND o.next_at<=UNIX_TIMESTAMP() AND (?=0 OR EXISTS(SELECT 1 FROM vws_lifecycle_records r WHERE r.object_kind="account" AND r.object_id=o.object_id AND CASE WHEN JSON_VALID(r.details) THEN JSON_EXTRACT(r.details,\'$.connect_bonus\') IS NOT NULL ELSE FALSE END)) ORDER BY o.next_at ASC LIMIT 10', 'i', array( (int) $config['bonus_only'] ) )['rows'];
 		foreach ( $rows as $event ) {
 			try {
 				$a      = $s->account( (int) $event['object_id'] );

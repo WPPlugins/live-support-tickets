@@ -99,7 +99,8 @@ final class VWS_Lifecycle_Bonus {
 	}
 
 	private static function enabled( VWS_Lifecycle_Store $store ): bool {
-		return ! empty( self::settings()['enabled'] ) && $store->config()['enabled'];
+		$config = $store->config();
+		return ! empty( self::settings()['enabled'] ) && ( $config['enabled'] || $config['bonus_only'] );
 	}
 
 	/** Only an exact, unique match can participate. Legacy names and stored domain hints are checked without transferring ownership. */
@@ -277,6 +278,10 @@ final class VWS_Lifecycle_Bonus {
 						if ( ! self::enabled( $store ) ) {
 							self::fail( __( 'Bonus activation and trial enforcement must be enabled first.', 'live-support-tickets' ) );
 						}
+						$customer_only = $store->config()['bonus_only'];
+						if ( $customer_only && ! $review ) {
+							self::fail( __( 'This bonus must be accepted by the verified customer in Connect.', 'live-support-tickets' ), 'bonus_customer_only', 403 );
+						}
 						if ( $review ) {
 							$review();
 						}
@@ -314,7 +319,7 @@ final class VWS_Lifecycle_Bonus {
 								$resume                   = $record;
 								$resume['remaining']      = $record['verified_at'] ? max( 0, $record['expires_at'] - $now ) : $record['policy']['initial_days'] * DAY_IN_SECONDS;
 								$resume['idle_remaining'] = self::idle_remaining( $record, $now );
-							} elseif ( $base_policy['enabled'] ) {
+							} elseif ( $base_policy['enabled'] && ! $customer_only ) {
 								$resume = array(
 									'policy'         => $base_policy,
 									'remaining'      => $base_policy['initial_days'] * DAY_IN_SECONDS,
@@ -438,7 +443,7 @@ final class VWS_Lifecycle_Bonus {
 			$at    = $record['expires_at'];
 			$start = min( $at, $at - $policy['inactive_days'] * DAY_IN_SECONDS + (int) $resume['idle_remaining'] );
 			self::write_record( $store, (int) $a['id'], (int) $a['contactId'], $target, $record['domain'], $policy, $start, max( $start + 1, $at + (int) $resume['remaining'] ), 0, (int) $resume['renewals'], $resume['details'] ?? array(), $record );
-		} elseif ( $bonus && $base_policy['enabled'] ) {
+		} elseif ( $bonus && $base_policy['enabled'] && ! $store->config()['bonus_only'] ) {
 			self::fail( __( 'The original plan became a trial during the bonus. Review it before restoring the plan.', 'live-support-tickets' ), 'lifecycle_properties' );
 		}
 		if ( $bonus ) {
@@ -479,10 +484,10 @@ final class VWS_Lifecycle_Bonus {
 		foreach ( self::PLUGINS as $slug => $label ) {
 			echo '<p><label>' . esc_html( $label ) . ' ' . esc_html__( 'Bonus plan ID', 'live-support-tickets' ) . ' <input type="number" min="0" max="2147483647" name="plugins[' . esc_attr( $slug ) . ']" value="' . (int) ( $config['plugins'][ $slug ] ?? 0 ) . '"></label></p>';
 		}
-		echo '<p><label><input type="checkbox" name="enabled" value="1" ' . checked( ! empty( $config['enabled'] ), true, false ) . '> ' . esc_html__( 'Enable reviewed bonus offers and administrator grants', 'live-support-tickets' ) . '</label></p>';
+		echo '<p><label><input type="checkbox" name="enabled" value="1" ' . checked( ! empty( $config['enabled'] ), true, false ) . '> ' . esc_html__( 'Offer bonuses that verified customers can accept in Connect', 'live-support-tickets' ) . '</label></p>';
 		echo '<p><label><input type="checkbox" name="reviewed" value="1"> ' . esc_html__( 'I reviewed service enforcement, expiry and the mapped plans.', 'live-support-tickets' ) . '</label></p>';
 		submit_button();
-		echo '</form><h2>' . esc_html__( 'Apply a bonus to an account', 'live-support-tickets' ) . '</h2><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="vws_connect_bonus"><input type="hidden" name="operation" value="grant">';
+		echo '</form><h2>' . esc_html__( 'Apply a bonus to an account', 'live-support-tickets' ) . '</h2><p>' . esc_html__( 'Administrator grants require general trial enrollment to be enabled.', 'live-support-tickets' ) . '</p><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="vws_connect_bonus"><input type="hidden" name="operation" value="grant">';
 		wp_nonce_field( 'vws_connect_bonus_grant' );
 		foreach ( array(
 			'account_id' => __( 'Account ID', 'live-support-tickets' ),
@@ -513,7 +518,8 @@ final class VWS_Lifecycle_Bonus {
 						array( 'bonus-policy' ),
 						static function () use ( $store, $input ) {
 							$enabled = '1' === ( $input['enabled'] ?? '' );
-							if ( $enabled && ( '1' !== ( $input['reviewed'] ?? '' ) || ! $store->config()['enabled'] ) ) {
+							$policy = $store->config();
+							if ( $enabled && ( '1' !== ( $input['reviewed'] ?? '' ) || ( ! $policy['enabled'] && ! $policy['bonus_only'] ) ) ) {
 								self::fail( __( 'Activate the separately reviewed trial lifecycle and confirm rollout review first.', 'live-support-tickets' ) );
 							}
 							$plans = array();
