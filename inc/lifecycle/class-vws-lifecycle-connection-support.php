@@ -10,6 +10,20 @@ defined( 'ABSPATH' ) || exit;
 final class VWS_Lifecycle_Connection_Support {
 	private const COOKIE = '__Host-vws_support_context';
 
+	private const PRODUCT_LABELS = array(
+		'picture-gallery'                  => 'Picture Gallery',
+		'video-share-vod'                  => 'Video Share VOD',
+		'paid-membership'                  => 'MicroPayments',
+		'fanspaysite'                      => 'FansPaysite',
+		'video-posts-webcam-recorder'      => 'Video Posts Recorder',
+		'video-comments-webcam-recorder'   => 'Video Comments Recorder',
+		'videowhisper-video-for-tutor-lms' => 'Video for Tutor LMS',
+	);
+
+	private static function product_label( string $slug ): string {
+		return self::PRODUCT_LABELS[ $slug ] ?? $slug;
+	}
+
 	public static function boot(): void {
 		add_action( 'admin_post_vws_connect_support', array( __CLASS__, 'open' ) );
 		add_action( 'admin_post_nopriv_vws_connect_support', array( __CLASS__, 'open' ) );
@@ -63,7 +77,7 @@ final class VWS_Lifecycle_Connection_Support {
 		return add_query_arg(
 			array(
 				'Website' => $intent['site'],
-				'Plugin'  => VWS_Lifecycle_Bonus::PLUGINS[ $intent['plugin'] ],
+				'Plugin'  => self::product_label( $intent['plugin'] ),
 			),
 			$support
 		);
@@ -82,7 +96,7 @@ final class VWS_Lifecycle_Connection_Support {
 		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Decode the bounded, signed context after verifying its integrity.
 		$json  = base64_decode( strtr( $parts[1], '-_', '+/' ), true );
 		$value = is_string( $json ) ? json_decode( $json, true ) : null;
-		if ( ! is_array( $value ) || ! in_array( $value['view'] ?? '', array( 'inquiry', 'previous', 'downloads' ), true ) || ! is_string( $value['plugin'] ?? null ) || ! isset( VWS_Lifecycle_Bonus::PLUGINS[ $value['plugin'] ] ) || ! is_int( $value['expires'] ?? null ) || $value['expires'] < time() || is_wp_error( VWS_Lifecycle_Policy::site( $value['site'] ?? '' ) ) ) {
+		if ( ! is_array( $value ) || ! in_array( $value['view'] ?? '', array( 'inquiry', 'previous', 'downloads' ), true ) || ! is_string( $value['plugin'] ?? null ) || ! VWS_Lifecycle_Connection::supports_product( $value['plugin'] ) || ! is_int( $value['expires'] ?? null ) || $value['expires'] < time() || is_wp_error( VWS_Lifecycle_Policy::site( $value['site'] ?? '' ) ) ) {
 			return null;
 		}
 		return $value;
