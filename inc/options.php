@@ -6564,6 +6564,8 @@ static function adminOptions()
 	$vws_notification_notice = '';
 	$vws_notification_error = '';
 	$vws_attachment_inventory = null;
+	$vws_forms_error = null;
+	$vws_forms_draft = array();
 	if ( isset( $_POST['vws_attachment_inventory'] ) ) {
 		check_admin_referer( 'vws_attachment_inventory', 'vws_attachment_inventory_nonce' );
 		$vws_attachment_inventory = self::attachmentCombinedInventory( $options['uploadsPath'] ?? '' );
@@ -6642,8 +6644,23 @@ static function adminOptions()
 				}
 			}
 
+			if ( isset( $_POST['vws_forms_mode'] ) || isset( $_POST['fieldsConfig'] ) || isset( $_POST['formsConfig'] ) ) {
+				$vws_forms_draft = wp_unslash( array_intersect_key( $_POST, array_flip( array( 'vws_forms_mode', 'vws_forms_model', 'vws_forms_revision', 'fieldsConfig', 'formsConfig' ) ) ) );
+				$settings = \VWS_Forms_Editor::submitted( $vws_forms_draft, $options );
+				if ( is_wp_error( $settings ) ) {
+					$vws_forms_error = $settings;
+				} else {
+					$options = array_replace( $options, $settings );
+					$updateOptions = true;
+					$vws_forms_draft = array();
+				}
+			}
+
 			foreach ( $options as $key => $value )
 			{
+				if ( in_array( $key, array( 'fields', 'forms', 'fieldsConfig', 'formsConfig' ), true ) ) {
+					continue;
+				}
 				if ( isset( $_POST[ $key ] ) )
 				{
 					$raw_value = wp_unslash( $_POST[ $key ] );
@@ -6695,7 +6712,7 @@ static function adminOptions()
 			}
 
 			//config options
-			foreach (['departments', 'fields', 'forms' ] as $option)
+			foreach (['departments'] as $option)
 			if ( isset( $_POST[ $option . 'Config' ] ) )
 			{
 				$options[$option] = parse_ini_string( sanitize_textarea_field( wp_unslash( $_POST[ $option . 'Config' ] ) ), true );
@@ -7611,51 +7628,7 @@ static function adminOptions()
 					break;
 
 				case 'forms':
-					$options['fieldsConfig'] = stripslashes( $options['fieldsConfig'] );
-					$options['formsConfig'] = stripslashes( $options['formsConfig'] );
-
-				?>
-				<h3>Forms</h3>
-				Define custom fields that can be filled per contact with a form or per new conversation (custom fields per department). Forms can be displayed with shortcode [videowhisper_support params="form: 'Form Name'"] and will enable contacts to fill fields and update these later.
-
-				<h4>Fields / Questions</h4>
-				<textarea name="fieldsConfig" id="fieldsConfig" cols="100" rows="12"><?php echo esc_textarea( $options['fieldsConfig'] ); ?></textarea>
-				<BR>Save to setup. Configure fields as sections with parameters "type" (text/textarea/select/toggle), "instructions", "options" (values separated by |).
-				<br>If a value  contains any non-alphanumeric characters it needs to be enclosed in double-quotes ("").
-				<br>Default Settings:<br><textarea readonly cols="100" rows="5"><?php echo esc_textarea( $optionsDefault['fieldsConfig'] ); ?></textarea>
-				<BR>Parsed fields configuration (should be an array or arrays):<BR>
-				<?php
-							if ( $options['fieldsConfig'] && !$options['fields'] )
-							{
-								echo '<br><b>Warning: No values, probably syntax error. Please review & correct.</b>';
-							}
-							echo esc_html( wp_json_encode( $options['fields'], JSON_PRETTY_PRINT ) );
-							?>
-										<BR>Serialized:<BR>
-				<?php
-
-						echo esc_html( serialize( $options['fields'] ) );
-			?>
-
-			<h4>Contact Forms</h4>
-						<textarea name="formsConfig" id="formsConfig" cols="100" rows="12"><?php echo esc_textarea( $options['formsConfig'] ); ?></textarea>
-						<BR>Save to setup. Configure forms as sections with parameters "fields" (list of field names separated by |), "instructions", "unconfirmed", "terms", "done", "doneUrl", "gtag", "gtagView".
-						<BR>Registration forms: Parameter "actions" can include "account" to create an account (see Accounts section</a>). Ex: actions="account"
-							<br>If a value  contains any non-alphanumeric characters it needs to be enclosed in double-quotes ("").
-							<br>Default Settings:<br><textarea readonly cols="100" rows="5"><?php echo esc_textarea( $optionsDefault['formsConfig'] ); ?></textarea>
-							<BR>Parsed fields configuration (should be an array or arrays):<BR>
-							<?php
-										if ( $options['formsConfig'] && !$options['forms'] )
-										{
-											echo '<br><b>Warning: No values, probably syntax error. Please review & correct.</b>';
-										}
-										echo esc_html( wp_json_encode( $options['forms'], JSON_PRETTY_PRINT ) );
-										?>
-													<BR>Serialized:<BR>
-									<?php
-
-									echo esc_html( serialize( $options['forms'] ) );
-
+					\VWS_Forms_Editor::render( $options, $vws_forms_error, $vws_forms_draft );
 					break;
 
 				case 'wiki':

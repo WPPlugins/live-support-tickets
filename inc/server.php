@@ -1866,10 +1866,26 @@ trait Server {
 		// $regCount is incremented only after a new contact is successfully inserted — see below.
 
 		$params = $request->get_params();
-		$name   = sanitize_text_field( $params['name'] ?? '' );
-		$email  = sanitize_email( $params['email'] ?? '' );
+		$name   = is_string( $params['name'] ?? null ) ? sanitize_text_field( $params['name'] ) : '';
+		$email  = is_string( $params['email'] ?? null ) ? sanitize_email( $params['email'] ) : '';
 		$fields = $params['fields'] ?? array();
 		$formName = sanitize_text_field( $options['remoteConnectForm'] ?? 'Register' );
+		$contact_only = \VWS_Lifecycle_Connection::requested( $params );
+		$registration = null;
+		if ( $contact_only ) {
+			// Existing clients submit name and email. Only a current reviewed schema can add fields.
+			$fields = array();
+			if ( array_key_exists( 'registration_revision', $params ) ) {
+				if ( strlen( $request->get_body() ) > 262144 ) {
+					return self::remoteResponse( array( 'error' => __( 'The registration form submission is too large.', 'live-support-tickets' ) ), 413 );
+				}
+				$registration = \VWS_Connect_Registration::submission( $params['client_plugin'], $params, $options );
+				if ( is_wp_error( $registration ) ) {
+					return $registration;
+				}
+				$fields = $registration['fields'];
+			}
+		}
 		$clientPlugin  = sanitize_text_field( $params['client_plugin'] ?? '' );
 		$clientSiteUrl = esc_url_raw( $params['client_site_url'] ?? '' );
 		$remote_context = self::remoteContext( $params, array( 'endpoint' => 'remote_register' ) );
@@ -1922,7 +1938,7 @@ trait Server {
 		$clientReturnUrl = esc_url_raw( $params['client_return_url'] ?? '' );
 
 		// Pre-check: if Website field provided, check if account name already exists
-		if ( is_array( $fields ) && ! empty( $fields['Website'] ) ) {
+		if ( ! $contact_only && is_array( $fields ) && ! empty( $fields['Website'] ) ) {
 			$checkWebsite = trim( $fields['Website'] );
 			if ( substr( $checkWebsite, 0, 7 ) !== 'http://' && substr( $checkWebsite, 0, 8 ) !== 'https://' ) {
 				$checkWebsite = 'https://' . $checkWebsite;
@@ -2020,7 +2036,10 @@ trait Server {
 			$meta['fields'] = $mFields;
 		}
 
-		$meta['forms'] = \VWS_Lifecycle_Connection::requested( $params ) ? array() : array( $formName => time() );
+		$meta['forms'] = $contact_only ? array() : array( $formName => time() );
+		if ( $registration ) {
+			$meta['connect_registration_form'] = $registration['name'];
+		}
 		$metaS = maybe_serialize( $meta );
 
 		$pin = self::pinGenerate();

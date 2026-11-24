@@ -10,15 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /** Offer review, transactional switches and account trial expiry. */
 final class VWS_Lifecycle_Bonus {
 	const OPTION  = 'vws_connect_bonus_v1';
-	const PLUGINS = array(
-		'picture-gallery'                  => 'Picture Gallery',
-		'video-share-vod'                  => 'Video Share VOD',
-		'paid-membership'                  => 'MicroPayments',
-		'fanspaysite'                      => 'FansPaysite',
-		'video-posts-webcam-recorder'      => 'Video Posts Recorder',
-		'video-comments-webcam-recorder'   => 'Video Comments Recorder',
-		'videowhisper-video-for-tutor-lms' => 'Video for Tutor LMS',
-	);
+	const MAX_PRODUCTS = 100;
 
 	public static function boot() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
@@ -41,6 +33,35 @@ final class VWS_Lifecycle_Bonus {
 		return (array) get_option( self::OPTION, array() );
 	}
 
+	/** Use saved rules only. The prior per-site bonus map also serves as the old allowlist. */
+	public static function products(): array {
+		$config = self::settings();
+		$plans  = is_array( $config['plugins'] ?? null ) ? $config['plugins'] : array();
+		$list   = is_array( $config['products'] ?? null ) ? $config['products'] : array_map( 'strval', array_keys( $plans ) );
+		$result = array();
+		foreach ( array_slice( $list, 0, self::MAX_PRODUCTS ) as $slug ) {
+			if ( self::product_slug( $slug ) ) {
+				$id = (int) ( $plans[ $slug ] ?? 0 );
+				$result[ $slug ] = -1 === $id ? max( 0, (int) ( $config['default_plan'] ?? 0 ) ) : $id;
+			}
+		}
+		return $result;
+	}
+
+	public static function registration_form( string $slug, array $names ): string {
+		$config = self::settings();
+		foreach ( array( $config['registration_forms'][ $slug ] ?? '', $config['default_form'] ?? '', 'Register' ) as $name ) {
+			if ( is_string( $name ) && in_array( $name, $names, true ) ) {
+				return $name;
+			}
+		}
+		return 'Register';
+	}
+
+	private static function product_slug( $value ): bool {
+		return is_string( $value ) && 1 === preg_match( '/\A[a-z0-9][a-z0-9-]{0,99}\z/', $value );
+	}
+
 	private static function fail( $message, string $reason = 'bonus_unavailable', int $status = 409 ) {
 		// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Caught at REST or escaped at the HTML boundary.
 		throw new VWS_Lifecycle_Error( $message, $reason, $status );
@@ -58,6 +79,12 @@ final class VWS_Lifecycle_Bonus {
 		return $id === $default_id || ( ! is_wp_error( $policy ) && $policy['enabled'] ) ? 'free' : 'unclassified';
 	}
 
+	/** Existing Developer projects remain a valid bonus fallback after trial cutover. */
+	private static function base_classification( VWS_Lifecycle_Store $store, array $properties, int $id, int $default ): string {
+		$prior = VWS_Account_Quota::prior_free_plans( $store->config() );
+		return self::classification( $properties, $id, in_array( $id, $prior, true ) ? $id : $default );
+	}
+
 	private static function plan( VWS_Lifecycle_Store $store, int $id ): array {
 		$row   = $store->query( 'SELECT id,name,properties FROM plans WHERE id=? LIMIT 1', 'i', array( $id ) )['rows'][0] ?? null;
 		$props = $row ? json_decode( $row['properties'], true ) : null;
@@ -68,10 +95,16 @@ final class VWS_Lifecycle_Bonus {
 		return $row;
 	}
 
+	private static function bonus_policy( array $properties, int $id, int $registration ): ?array {
+		$policy = VWS_Lifecycle_Policy::from_properties( $properties );
+		return 'free' === ( $properties['vws_plan_type'] ?? '' ) && ! is_wp_error( $policy ) &&
+			$policy['enabled'] && ! $policy['renewal_limit'] && $id !== $registration ? $policy : null;
+	}
+
 	private static function offer_plan( VWS_Lifecycle_Store $store, int $id ): array {
-		$row    = self::plan( $store, $id );
-		$policy = VWS_Lifecycle_Policy::from_properties( $row['props'] );
-		if ( 'free' !== ( $row['props']['vws_plan_type'] ?? '' ) || is_wp_error( $policy ) || ! $policy['enabled'] || $policy['renewal_limit'] || $id === VWS_Account_Quota::free_plan( $store ) ) {
+		$row = self::plan( $store, $id );
+		$policy = self::bonus_policy( $row['props'], $id, VWS_Account_Quota::free_plan( $store ) );
+		if ( null === $policy ) {
 			self::fail( __( 'A bonus needs an explicitly Free trial plan with renewals disabled, separate from the registration plan.', 'live-support-tickets' ) );
 		}
 		$row['policy'] = $policy;
@@ -141,8 +174,10 @@ final class VWS_Lifecycle_Bonus {
 
 	private static function source( VWS_Lifecycle_Store $store, array $account, ?array $record, int $bonus ): void {
 		$base  = (int) $account['planId'];
+		$org = VWS_Account_Quota::identity( (int) $account['contactId'] )['organization_id'];
+		$default = VWS_Account_Quota::registration_plan( $store, $org )['id'];
 		$state = $store->status( $account, $record );
-		if ( ( $record && ( $record['contact_id'] !== (int) $account['contactId'] || ( $record['plan_id'] !== $base && empty( $record['details']['connect_bonus_completed'] ) ) ) ) || ! (int) $account['native_plan_id'] || $base === $bonus || 'free' !== self::classification( $account['plan_properties'], $base, VWS_Account_Quota::free_plan( $store ) ) || ( $record && ! empty( $record['details']['connect_bonus'] ) && $record['plan_id'] === $base ) || ! in_array( $state['state'], array( 'active', 'warning', 'legacy', 'verification_required' ), true ) ) {
+		if ( ( $record && ( $record['contact_id'] !== (int) $account['contactId'] || ( $record['plan_id'] !== $base && empty( $record['details']['connect_bonus_completed'] ) ) ) ) || ! (int) $account['native_plan_id'] || $base === $bonus || 'free' !== self::base_classification( $store, $account['plan_properties'], $base, $default ) || ( $record && ! empty( $record['details']['connect_bonus'] ) && $record['plan_id'] === $base ) || ! in_array( $state['state'], array( 'active', 'warning', 'legacy', 'verification_required' ), true ) ) {
 			self::fail( __( 'Only an eligible free account or a current trial can switch to this bonus.', 'live-support-tickets' ) );
 		}
 	}
@@ -161,12 +196,21 @@ final class VWS_Lifecycle_Bonus {
 	}
 
 	private static function preview( VWS_Lifecycle_Store $store, array $session, string $token ): array {
-		$id = (int) ( self::settings()['plugins'][ $session['plugin'] ] ?? 0 );
+		$id = self::products()[ $session['plugin'] ] ?? 0;
 		if ( ! self::enabled( $store ) || ! $id ) {
 			self::fail( __( 'A bonus trial is currently unavailable for this connection.', 'live-support-tickets' ) );
 		}
 		$domain     = self::verified( $store, $session, $token );
-		$plan       = self::offer_plan( $store, $id );
+		try {
+			$plan = self::offer_plan( $store, $id );
+		} catch ( VWS_Lifecycle_Error $e ) {
+			$fallback = (int) ( self::settings()['default_plan'] ?? 0 );
+			if ( $fallback < 1 || $fallback === $id ) {
+				throw $e;
+			}
+			$plan = self::offer_plan( $store, $fallback );
+			$id = $fallback;
+		}
 		$account_id = self::locate( $store, $domain, $session['contact_id'] );
 		$record     = $account_id ? $store->record( 'account', $account_id ) : null;
 		$a          = $account_id ? $store->account( $account_id, $session['contact_id'] ) : null;
@@ -174,8 +218,10 @@ final class VWS_Lifecycle_Bonus {
 			self::source( $store, $a, $record, $id );
 		}
 		self::unused( $store, $domain, $account_id, $id );
-		$base = self::plan( $store, $a ? (int) $a['planId'] : VWS_Account_Quota::free_plan( $store ) );
-		if ( 'free' !== self::classification( $base['props'], (int) $base['id'], VWS_Account_Quota::free_plan( $store ) ) ) {
+		$org = VWS_Account_Quota::identity( (int) $session['contact_id'] )['organization_id'];
+		$default = VWS_Account_Quota::registration_plan( $store, $org )['id'];
+		$base = self::plan( $store, $a ? (int) $a['planId'] : $default );
+		if ( 'free' !== self::base_classification( $store, $base['props'], (int) $base['id'], $default ) ) {
 			self::fail( __( 'The free registration plan needs review.', 'live-support-tickets' ) );
 		}
 		$proof = hash_hmac( 'sha256', wp_json_encode( array( $session, $domain, $account_id, $id, $plan['properties'], $base['id'], $base['properties'], $record['revision'] ?? 0, $store->config()['revision'], hash( 'sha256', $token ) ) ), wp_salt( 'auth' ) );
@@ -278,8 +324,8 @@ final class VWS_Lifecycle_Bonus {
 						if ( ! self::enabled( $store ) ) {
 							self::fail( __( 'Bonus activation and trial enforcement must be enabled first.', 'live-support-tickets' ) );
 						}
-						$customer_only = $store->config()['bonus_only'];
-						if ( $customer_only && ! $review ) {
+						$config = $store->config();
+						if ( true === ( $config['settings']['connect_bonus_only'] ?? false ) && ! $review ) {
 							self::fail( __( 'This bonus must be accepted by the verified customer in Connect.', 'live-support-tickets' ), 'bonus_customer_only', 403 );
 						}
 						if ( $review ) {
@@ -294,10 +340,10 @@ final class VWS_Lifecycle_Bonus {
 						$key     = self::unused( $store, $domain, $id, $plan_id );
 						$record  = $a ? $store->record( 'account', $id, true ) : null;
 						$now     = $store->now();
-						$default = VWS_Account_Quota::free_plan( $store );
+						$default = VWS_Account_Quota::registration_plan( $store, $identity['organization_id'], $config )['id'];
 						$base    = self::plan( $store, $a ? (int) $a['planId'] : $default );
 						$policy  = $offer['policy'];
-						if ( 'free' !== self::classification( $base['props'], (int) $base['id'], $default ) ) {
+						if ( 'free' !== self::base_classification( $store, $base['props'], (int) $base['id'], $default ) ) {
 							self::fail( __( 'The free registration plan needs review.', 'live-support-tickets' ) );
 						}
 						if ( $a ) {
@@ -312,14 +358,14 @@ final class VWS_Lifecycle_Bonus {
 						$resume = null;
 						if ( 'free_plan' === $policy['end_action'] ) {
 							$base_policy = VWS_Lifecycle_Policy::from_properties( $base['props'] );
-							if ( is_wp_error( $base_policy ) || 'suspend' !== $base_policy['end_action'] || 'free' !== self::classification( $base['props'], (int) $base['id'], $default ) ) {
+							if ( is_wp_error( $base_policy ) || 'suspend' !== $base_policy['end_action'] || 'free' !== self::base_classification( $store, $base['props'], (int) $base['id'], $default ) ) {
 								self::fail( __( 'The original free plan needs administrator review.', 'live-support-tickets' ) );
 							}
 							if ( $record && $record['plan_id'] === (int) $base['id'] && $record['policy']['enabled'] ) {
 								$resume                   = $record;
 								$resume['remaining']      = $record['verified_at'] ? max( 0, $record['expires_at'] - $now ) : $record['policy']['initial_days'] * DAY_IN_SECONDS;
 								$resume['idle_remaining'] = self::idle_remaining( $record, $now );
-							} elseif ( $base_policy['enabled'] && ! $customer_only ) {
+							} elseif ( $base_policy['enabled'] && $config['enabled'] ) {
 								$resume = array(
 									'policy'         => $base_policy,
 									'remaining'      => $base_policy['initial_days'] * DAY_IN_SECONDS,
@@ -419,7 +465,7 @@ final class VWS_Lifecycle_Bonus {
 		$default = VWS_Account_Quota::free_plan( $store );
 		$target  = (int) ( $bonus['base_plan'] ?? ( $record['policy']['fallback_plan'] ?: $default ) );
 		$base    = self::plan( $store, $target );
-		if ( $target === $record['plan_id'] || 'free' !== self::classification( $base['props'], $target, $default ) ) {
+		if ( $target === $record['plan_id'] || 'free' !== self::base_classification( $store, $base['props'], $target, $bonus ? $target : $default ) ) {
 			self::fail( __( 'The free fallback plan needs administrator review.', 'live-support-tickets' ), 'lifecycle_properties' );
 		}
 		$base_policy = VWS_Lifecycle_Policy::from_properties( $base['props'] );
@@ -470,6 +516,41 @@ final class VWS_Lifecycle_Bonus {
 		add_submenu_page( 'vw-support', __( 'Connect bonuses', 'live-support-tickets' ), __( 'Connect bonuses', 'live-support-tickets' ), 'manage_options', 'vws-connect-bonus', array( __CLASS__, 'page' ) );
 	}
 
+	private static function plan_choices(): array {
+		$choices = array( 0 => __( 'No bonus', 'live-support-tickets' ) );
+		try {
+			$store = VWS_Lifecycle_Store::connect();
+			try {
+				$registration = VWS_Account_Quota::free_plan( $store );
+				foreach ( $store->query( 'SELECT id,name,properties FROM plans ORDER BY id', '', array() )['rows'] as $row ) {
+					$id = (int) $row['id'];
+					$properties = json_decode( $row['properties'], true );
+					if ( is_array( $properties ) && self::bonus_policy( $properties, $id, $registration ) ) {
+						/* translators: %1$d: account plan ID, %2$s: plan name. */
+						$choices[ $id ] = sprintf( __( '#%1$d %2$s', 'live-support-tickets' ), $id, $row['name'] );
+					}
+				}
+			} finally {
+				$store->close();
+			}
+		} catch ( VWS_Lifecycle_Error $e ) {
+			echo '<p class="notice notice-warning">' . esc_html__( 'Live Support Tickets: Eligible plans are temporarily unavailable.', 'live-support-tickets' ) . '</p>';
+		}
+		return $choices;
+	}
+
+	private static function select( string $name, string $label, array $choices, string $current ): void {
+		if ( ! array_key_exists( $current, $choices ) ) {
+			/* translators: %1$s: previously saved plan ID or form name. */
+			$choices[ $current ] = sprintf( __( '%1$s (unavailable)', 'live-support-tickets' ), $current );
+		}
+		echo '<select name="' . esc_attr( $name ) . '" aria-label="' . esc_attr( $label ) . '">';
+		foreach ( $choices as $value => $text ) {
+			echo '<option value="' . esc_attr( (string) $value ) . '" ' . selected( (string) $value, $current, false ) . '>' . esc_html( $text ) . '</option>';
+		}
+		echo '</select>';
+	}
+
 	public static function page() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
@@ -477,13 +558,45 @@ final class VWS_Lifecycle_Bonus {
 		$config = self::settings();
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only prefill, verified against the current account at submission.
 		$review_id = isset( $_GET['account'] ) && is_string( $_GET['account'] ) ? absint( wp_unslash( $_GET['account'] ) ) : 0;
+		echo '<style>.vws-connect-rules{table-layout:fixed}.vws-connect-rules th{overflow-wrap:anywhere}.vws-connect-rules th:last-child{width:12%}.vws-connect-rules input:not([type=checkbox]),.vws-connect-rules select{width:100%;min-width:0;max-width:26em}</style>';
 		echo '<div class="wrap"><h1>' . esc_html__( 'Connect bonuses', 'live-support-tickets' ) . '</h1>';
-		echo '<p>' . esc_html__( 'Map each product to an explicitly Free trial plan with zero renewals. Customers review and approve a switch after verifying their website. An enabled trial lifecycle and a compatible service rollout are required.', 'live-support-tickets' ) . '</p>';
+		echo '<p>' . esc_html__( 'Choose which plugin slugs may connect to this CRM. A bonus plan is optional. Customers approve a bonus after verifying their website.', 'live-support-tickets' ) . '</p>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="vws_connect_bonus"><input type="hidden" name="operation" value="settings">';
 		wp_nonce_field( 'vws_connect_bonus_settings' );
-		foreach ( self::PLUGINS as $slug => $label ) {
-			echo '<p><label>' . esc_html( $label ) . ' ' . esc_html__( 'Bonus plan ID', 'live-support-tickets' ) . ' <input type="number" min="0" max="2147483647" name="plugins[' . esc_attr( $slug ) . ']" value="' . (int) ( $config['plugins'][ $slug ] ?? 0 ) . '"></label></p>';
+		echo '<input type="hidden" name="revision" value="' . esc_attr( hash( 'sha256', serialize( $config ) ) ) . '">';
+		$products = self::products();
+		$plans = self::plan_choices();
+		$forms = VWS_Connect_Registration::form_names( VWliveSupport::getOptions() );
+		$form_choices = array_combine( $forms, $forms );
+		$default_label = __( 'Default', 'live-support-tickets' );
+		$plan_label = __( 'Bonus plan ID', 'live-support-tickets' );
+		$form_label = __( 'Registration form', 'live-support-tickets' );
+		if ( count( $products ) < self::MAX_PRODUCTS ) {
+			$products[''] = -1;
 		}
+		echo '<table class="widefat striped vws-connect-rules"><thead><tr><th scope="col">' . esc_html__( 'Plugin slug', 'live-support-tickets' ) . '</th><th scope="col">' . esc_html( $plan_label ) . '</th><th scope="col">' . esc_html( $form_label ) . '</th><th scope="col">' . esc_html__( 'Remove', 'live-support-tickets' ) . '</th></tr></thead><tbody>';
+		$index = 0;
+		foreach ( $products as $slug => $id ) {
+			$row = 'products[' . $index++ . ']';
+			echo '<tr><td><input class="regular-text" type="text" aria-label="' . esc_attr__( 'Plugin slug', 'live-support-tickets' ) . '" maxlength="100" pattern="[a-z0-9][a-z0-9\-]{0,99}" name="' . esc_attr( $row . '[slug]' ) . '" value="' . esc_attr( (string) $slug ) . '"></td>';
+			echo '<td>';
+			self::select( $row . '[plan]', $plan_label, array( -1 => $default_label ) + $plans, (string) ( $config['plugins'][ $slug ] ?? ( '' === $slug ? -1 : 0 ) ) );
+			echo '</td><td>';
+			self::select( $row . '[form]', $form_label, array( '' => $default_label ) + $form_choices, (string) ( $config['registration_forms'][ $slug ] ?? '' ) );
+			echo '</td>';
+			echo '<td>';
+			if ( '' !== $slug ) {
+				/* translators: %s: configured plugin slug. */
+				echo '<input type="checkbox" aria-label="' . esc_attr( sprintf( __( 'Remove %s', 'live-support-tickets' ), $slug ) ) . '" name="' . esc_attr( $row . '[remove]' ) . '" value="1">';
+			}
+			echo '</td></tr>';
+		}
+		echo '</tbody></table><p class="description">' . esc_html__( 'Default uses the settings below. Choose No bonus for connection only. Removing a rule stops new connections and offers for that slug.', 'live-support-tickets' ) . '</p>';
+		echo '<h2>' . esc_html__( 'Connect defaults', 'live-support-tickets' ) . '</h2><p><label>' . esc_html__( 'Default bonus plan', 'live-support-tickets' ) . ' ';
+		self::select( 'default_plan', __( 'Default bonus plan', 'live-support-tickets' ), $plans, (string) ( $config['default_plan'] ?? 0 ) );
+		echo '</label></p><p><label>' . esc_html__( 'Default registration form', 'live-support-tickets' ) . ' ';
+		self::select( 'default_form', __( 'Default registration form', 'live-support-tickets' ), array( '' => __( 'Register (built-in default)', 'live-support-tickets' ) ) + $form_choices, (string) ( $config['default_form'] ?? '' ) );
+		echo '</label> <a href="' . esc_url( admin_url( 'admin.php?page=vw-support&tab=forms' ) ) . '">' . esc_html__( 'Edit registration forms', 'live-support-tickets' ) . '</a></p>';
 		echo '<p><label><input type="checkbox" name="enabled" value="1" ' . checked( ! empty( $config['enabled'] ), true, false ) . '> ' . esc_html__( 'Offer bonuses that verified customers can accept in Connect', 'live-support-tickets' ) . '</label></p>';
 		echo '<p><label><input type="checkbox" name="reviewed" value="1"> ' . esc_html__( 'I reviewed service enforcement, expiry and the mapped plans.', 'live-support-tickets' ) . '</label></p>';
 		submit_button();
@@ -522,22 +635,14 @@ final class VWS_Lifecycle_Bonus {
 							if ( $enabled && ( '1' !== ( $input['reviewed'] ?? '' ) || ( ! $policy['enabled'] && ! $policy['bonus_only'] ) ) ) {
 								self::fail( __( 'Activate the separately reviewed trial lifecycle and confirm rollout review first.', 'live-support-tickets' ) );
 							}
-							$plans = array();
-							foreach ( self::PLUGINS as $slug => $label ) {
-								$id = self::parse_id( $input['plugins'][ $slug ] ?? '0' );
-								if ( $id ) {
-									self::offer_plan( $store, $id );
-									$plans[ $slug ] = $id;
-								}
+							$before = self::settings();
+							if ( ! is_string( $input['revision'] ?? null ) || ! hash_equals( hash( 'sha256', serialize( $before ) ), $input['revision'] ) ) {
+								self::fail( __( 'The connection rules changed. Reload the page before saving.', 'live-support-tickets' ) );
 							}
-							update_option(
-								self::OPTION,
-								array(
-									'enabled' => $enabled,
-									'plugins' => $plans,
-								),
-								false
-							);
+							$next = self::updated_settings( $store, $before, $input, $enabled );
+							if ( ! update_option( self::OPTION, $next, false ) && self::settings() !== $next ) {
+								self::fail( __( 'The connection rules could not be saved. Reload the page and retry.', 'live-support-tickets' ) );
+							}
 						}
 					);
 				} else {
@@ -559,6 +664,54 @@ final class VWS_Lifecycle_Bonus {
 		} catch ( VWS_Lifecycle_Error $e ) {
 			wp_die( esc_html( $e->getMessage() ), '', array( 'response' => (int) $e->getCode() ) );
 		}
+	}
+
+	private static function updated_settings( VWS_Lifecycle_Store $store, array $before, array $input, bool $enabled ): array {
+		$names = VWS_Connect_Registration::form_names( VWliveSupport::getOptions() );
+		$default_plan = self::parse_id( $input['default_plan'] ?? (string) ( $before['default_plan'] ?? 0 ) );
+		$default_form = self::form_choice( $input['default_form'] ?? ( $before['default_form'] ?? '' ), $names, $before['default_form'] ?? '' );
+		if ( $default_plan && $default_plan !== (int) ( $before['default_plan'] ?? 0 ) ) {
+			self::offer_plan( $store, $default_plan );
+		}
+		$rows = $input['products'] ?? null;
+		if ( ! is_array( $rows ) || count( $rows ) > self::MAX_PRODUCTS ) {
+			self::fail( __( 'Enter a valid list of connection products.', 'live-support-tickets' ), 'invalid_products', 400 );
+		}
+		$products = array();
+		$forms = array();
+		foreach ( $rows as $row ) {
+			if ( ! is_array( $row ) || ! is_string( $row['slug'] ?? null ) ) {
+				self::fail( __( 'Enter a valid plugin slug for each connection rule.', 'live-support-tickets' ), 'invalid_product', 400 );
+			}
+			$slug = $row['slug'];
+			if ( '1' === ( $row['remove'] ?? '' ) || '' === $slug ) {
+				continue;
+			}
+			if ( ! self::product_slug( $slug ) || array_key_exists( $slug, $products ) ) {
+				self::fail( __( 'Use a different, valid plugin slug for each connection rule.', 'live-support-tickets' ), 'invalid_product', 400 );
+			}
+			$plan = '-1' === ( $row['plan'] ?? '' ) ? -1 : self::parse_id( $row['plan'] ?? '' );
+			if ( $plan > 0 && $plan !== (int) ( $before['plugins'][ $slug ] ?? 0 ) ) {
+				self::offer_plan( $store, $plan );
+			}
+			$products[ $slug ] = $plan;
+			$forms[ $slug ] = self::form_choice( $row['form'] ?? '', $names, $before['registration_forms'][ $slug ] ?? '' );
+		}
+		return array_replace( $before, array(
+			'enabled' => $enabled,
+			'products' => array_map( 'strval', array_keys( $products ) ),
+			'plugins' => $products,
+			'registration_forms' => array_filter( $forms ),
+			'default_plan' => $default_plan,
+			'default_form' => $default_form,
+		) );
+	}
+
+	private static function form_choice( $value, array $names, $saved ): string {
+		if ( ! is_string( $value ) || ( '' !== $value && $saved !== $value && ! in_array( $value, $names, true ) ) ) {
+			self::fail( __( 'Select an available registration form.', 'live-support-tickets' ), 'invalid_form', 400 );
+		}
+		return $value;
 	}
 
 	private static function parse_id( $value ): int {
