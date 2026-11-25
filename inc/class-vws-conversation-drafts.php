@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 /** Owns private drafts, revision checks and explicit native publication. */
 class VWS_Conversation_Drafts {
 	const SCHEMA = '1';
+	const ROUTING_DEFAULTS = 1;
 	public static function labels() {
 		return array(
 			'Administrator access is required.'       => __( 'Administrator access is required.', 'live-support-tickets' ),
@@ -148,18 +149,100 @@ class VWS_Conversation_Drafts {
 			self::fail( __( 'Could not save the draft recipient.', 'live-support-tickets' ), 500 ); }
 		return self::contact( (int) $wpdb->insert_id );
 	}
-	private static function department( $id ) {
-		$options = VWliveSupport::getOptions();
-		$departments = isset( $options['departments'] ) && is_array( $options['departments'] ) ? $options['departments'] : array();
-		$ids = array();
-		foreach ( $departments as $key => $department ) {
-			if ( is_array( $department ) && ( is_int( $key ) || ( is_string( $key ) && preg_match( '/\A[0-9]{1,12}\z/', $key ) ) ) && (int) $key > 0 ) {
-				$ids[] = (int) $key;
+	private static function departments( $options ) {
+		$choices = array();
+		foreach ( (array) ( $options['departments'] ?? array() ) as $key => $department ) {
+			$id = self::department_id( $key );
+			if ( is_array( $department ) && $id > 0 ) {
+				$name = is_string( $department['text'] ?? null ) ? sanitize_text_field( stripslashes( $department['text'] ) ) : '';
+				$choices[ $id ] = $name ?: self::department_label( $id );
 			}
 		}
-		if ( $id && in_array( (int) $id, $ids, true ) ) { return (int) $id; }
-		if ( ! $id && $ids ) { return min( $ids ); }
-		self::fail( __( 'Choose an existing CRM department.', 'live-support-tickets' ) );
+		return $choices;
+	}
+	private static function department_label( $id ) {
+		/* translators: %1$d: CRM department ID. */
+		return sprintf( __( 'Department #%1$d', 'live-support-tickets' ), $id );
+	}
+	private static function default_department( $choices ) {
+		return $choices ? min( array_keys( $choices ) ) : 0;
+	}
+	private static function department_id( $value ) {
+		return is_int( $value ) || ( is_string( $value ) && preg_match( '/\A[0-9]{1,12}\z/', $value ) ) ? (int) $value : 0;
+	}
+	private static function meta( $row ) {
+		$meta = json_decode( $row['meta'] ?? 'null', true );
+		return is_array( $meta ) ? $meta : array();
+	}
+	/** Resolve only submitted fields when editing an existing private draft. */
+	private static function routing( $args, $row = null, $ticket = null ) {
+		$options  = VWliveSupport::getOptions();
+		$dept     = (int) ( $row['department'] ?? 0 );
+		$meta     = self::meta( $row );
+		$notice   = array();
+		$has_dept = array_key_exists( 'department', $args );
+		if ( $ticket || ! empty( $row['tid'] ) ) {
+			$dept = (int) ( $ticket['department'] ?? $dept );
+			if ( $has_dept && self::department_id( $args['department'] ) !== $dept ) {
+				$notice['conversation_department'] = $dept;
+			}
+		} elseif ( ! $row || $has_dept ) {
+			$choices = self::departments( $options );
+			$dept = self::department_id( $args['department'] ?? null );
+			if ( ! isset( $choices[ $dept ] ) ) {
+				$dept = self::default_department( $choices );
+				if ( ! $dept ) {
+					self::fail( __( 'Configure a CRM department before saving a new conversation draft.', 'live-support-tickets' ) );
+				}
+				if ( $has_dept ) {
+					$notice['department'] = $dept;
+				}
+			}
+		}
+		if ( ! $row || array_key_exists( 'language', $args ) ) {
+			$value = $args['language'] ?? '';
+			$value = is_string( $value ) && strlen( $value ) <= 20 && preg_match( '/\A[A-Za-z0-9_-]+\z/', trim( $value ) ) ? trim( $value ) : '';
+			$lang  = VWliveSupport::languageResolve( $value, $options );
+			$meta['language'] = $lang['language'];
+			$meta['flag']     = $lang['flag'];
+			if ( $lang['used_default'] && array_key_exists( 'language', $args ) ) {
+				$notice['language'] = $lang['language'];
+			}
+		}
+		return array( $dept, $meta, $notice );
+	}
+	private static function with_routing_notices( $draft, $adjustments ) {
+		if ( isset( $adjustments['department'] ) ) {
+			$draft['notices'][] = array(
+				'field'   => 'department',
+				'code'    => 'default_applied',
+				'value'   => $adjustments['department'],
+				/* translators: %1$d: default CRM department ID. */
+				'message' => sprintf( __( 'The requested department was unavailable. Applied the default department (ID %1$d).', 'live-support-tickets' ), $adjustments['department'] ),
+			);
+		}
+		if ( isset( $adjustments['conversation_department'] ) ) {
+			$draft['notices'][] = array(
+				'field'   => 'department',
+				'code'    => 'conversation_department',
+				'value'   => $adjustments['conversation_department'],
+				/* translators: %1$d: department ID of the existing conversation. */
+				'message' => sprintf( __( 'This reply uses the department of the existing conversation (ID %1$d).', 'live-support-tickets' ), $adjustments['conversation_department'] ),
+			);
+		}
+		if ( isset( $adjustments['language'] ) ) {
+			$draft['notices'][] = array(
+				'field'   => 'language',
+				'code'    => 'default_applied',
+				'value'   => $adjustments['language'],
+				/* translators: %1$s: default conversation language code. */
+				'message' => sprintf( __( 'The requested language was unavailable. Applied the default language (%1$s).', 'live-support-tickets' ), $adjustments['language'] ),
+			);
+		}
+		return $draft;
+	}
+	private static function create_response( $row ) {
+		return self::with_routing_notices( self::output( $row ), self::meta( $row )['draft_creation_routing'] ?? array() );
 	}
 	private static function existing( $tid, $recipient, $lock = false ) {
 		if ( ! $tid ) {
@@ -186,8 +269,10 @@ class VWS_Conversation_Drafts {
 		$out['message']            = $row['content'];
 		$out['state']              = $row['state'];
 		$out['notification_state'] = $row['notification_state'];
-		$meta                      = json_decode( $row['meta'], true );
-		$out['meta']               = is_array( $meta ) ? $meta : array();
+		$meta                      = self::meta( $row );
+		unset( $meta['draft_creation_routing'] );
+		$out['meta']               = $meta;
+		$out['language']           = is_string( $meta['language'] ?? null ) ? $meta['language'] : '';
 		$out['contact']            = $c ? array_intersect_key( $c, array_flip( array( 'id', 'name', 'contact', 'confirmed' ) ) ) : null;
 		$out['edit_url']           = admin_url( 'admin.php?page=vws-conversation-drafts&draft=' . $out['id'] );
 		return $out;
@@ -260,17 +345,15 @@ class VWS_Conversation_Drafts {
 		if ( $old ) {
 			if ( ! hash_equals( $old['initial_hash'], $initial ) ) {
 				self::fail( __( 'The draft request key was already used for different content.', 'live-support-tickets' ), 409 );
-			} return self::output( $old ); }
+			} return self::create_response( $old ); }
 		$recipient  = self::recipient( $args );
 		$tid        = self::number( $args, 'conversation_id' );
 		$ticket     = self::existing( $tid, (int) $recipient['id'] );
-		$department = self::department( $ticket ? (int) $ticket['department'] : self::number( $args, 'department' ) );
-		$language   = VWliveSupport::languageResolve( self::text( $args, 'language', 20 ), VWliveSupport::getOptions() );
-		$meta       = array(
-			'language' => $language['language'],
-			'flag'     => $language['flag'],
-			'source'   => self::text( $args, 'source', 400 ),
-		);
+		list( $department, $meta, $adjustments ) = self::routing( $args, null, $ticket );
+		$meta['source'] = self::text( $args, 'source', 400 );
+		if ( $adjustments ) {
+			$meta['draft_creation_routing'] = $adjustments;
+		}
 		$ok         = $wpdb->insert(
 			self::table(),
 			array(
@@ -289,9 +372,9 @@ class VWS_Conversation_Drafts {
 		if ( ! $ok ) {
 			$old = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE request_key=%s', self::table(), $key ), ARRAY_A );
 			if ( $old && hash_equals( $old['initial_hash'], $initial ) ) {
-				return self::output( $old );
+				return self::create_response( $old );
 			} self::fail( __( 'Conversation draft could not be saved.', 'live-support-tickets' ), 409 ); }
-		return self::get( (int) $wpdb->insert_id );
+		return self::create_response( self::raw( (int) $wpdb->insert_id ) );
 	}
 	public static function update( $id, $args ) {
 		self::guard();
@@ -303,10 +386,12 @@ class VWS_Conversation_Drafts {
 			self::fail( __( 'Draft message is required.', 'live-support-tickets' ) ); }
 		if ( 'draft' !== $row['state'] || (int) $row['revision'] !== $revision ) {
 			self::fail( __( 'The draft changed or was already sent. Reload before editing.', 'live-support-tickets' ), 409 ); }
-		$ok = $wpdb->query( $wpdb->prepare( "UPDATE %i SET content=%s,updated=%d,revision=revision+1 WHERE id=%d AND revision=%d AND state='draft'", self::table(), $message, time(), $id, $revision ) );
+		list( $department, $meta, $adjustments ) = self::routing( $args, $row );
+		$stored_meta = array_key_exists( 'language', $args ) ? wp_json_encode( $meta ) : $row['meta'];
+		$ok = $wpdb->query( $wpdb->prepare( "UPDATE %i SET content=%s,department=%d,meta=%s,updated=%d,revision=revision+1 WHERE id=%d AND revision=%d AND state='draft'", self::table(), $message, $department, $stored_meta, time(), $id, $revision ) );
 		if ( 1 !== $ok ) {
 			self::fail( __( 'The draft changed. Reload before editing.', 'live-support-tickets' ), 409 );
-		} return self::get( $id );
+		} return self::with_routing_notices( self::get( $id ), $adjustments );
 	}
 	private static function actor_contact() {
 		global $wpdb;
@@ -366,10 +451,15 @@ class VWS_Conversation_Drafts {
 			$ticket = self::existing( $tid, (int) $recipient['id'], true );
 			$status = ! empty( $recipient['confirmed'] ) || ( $tid && VWS_Conversation_Status::has_confirmed_participant( $tid ) ) ? 1 : 6;
 			if ( ! $tid ) {
+				$departments = self::departments( VWliveSupport::getOptions() );
+				$department = (int) $row['department'] ?: self::default_department( $departments );
+				if ( ! isset( $departments[ $department ] ) ) {
+					self::fail( __( 'Choose an existing CRM department.', 'live-support-tickets' ) );
+				}
 				if ( ! $wpdb->insert(
 					$wpdb->prefix . 'vws_tickets',
 					array(
-						'department' => self::department( (int) $row['department'] ),
+						'department' => $department,
 						'type'       => 0,
 						'site'       => 0,
 						'content'    => 0,
@@ -402,8 +492,8 @@ class VWS_Conversation_Drafts {
 				) ) {
 					self::fail( __( 'Could not save conversation membership.', 'live-support-tickets' ), 500 ); }
 			}
-			$meta = json_decode( $row['meta'], true );
-			$meta = is_array( $meta ) ? $meta : array();
+			$meta = self::meta( $row );
+			unset( $meta['draft_creation_routing'] );
 			if ( ! $wpdb->insert(
 				$wpdb->prefix . 'vws_messages',
 				array(
@@ -541,7 +631,10 @@ class VWS_Conversation_Drafts {
 			if ( ! in_array( $in['operation'] ?? '', array( 'save', 'send' ), true ) ) {
 				self::fail( __( 'Unknown draft operation.', 'live-support-tickets' ) );
 			} if ( ( $in['operation'] ?? '' ) === 'send' ) {
-				if ( self::text( $in, 'message' ) !== self::get( $id )['message'] ) {
+				$saved = self::get( $id );
+				if ( self::text( $in, 'message' ) !== $saved['message'] ||
+					( array_key_exists( 'department', $in ) && self::department_id( $in['department'] ) !== $saved['department'] ) ||
+					( array_key_exists( 'language', $in ) && $in['language'] !== $saved['language'] ) ) {
 					self::fail( __( 'Save your changes before sending this draft.', 'live-support-tickets' ), 409 );
 				} self::publish( $id, self::number( $in, 'expected_revision' ) );
 			} elseif ( $id ) {
@@ -555,6 +648,19 @@ class VWS_Conversation_Drafts {
 			wp_safe_redirect( admin_url( 'admin.php?page=vws-conversation-drafts&draft=' . $id ) );
 			exit;
 	}
+
+	private static function select( $name, $label, $choices, $value, $locked = false ) {
+		echo '<p><label for="vws-draft-' . esc_attr( $name ) . '">' . esc_html( $label ) . '</label><br><select id="vws-draft-' . esc_attr( $name ) . '" name="' . esc_attr( $name ) . '" ';
+		disabled( $locked );
+		echo '>';
+		foreach ( $choices as $key => $text ) {
+			echo '<option value="' . esc_attr( $key ) . '" ';
+			selected( (string) $value, (string) $key );
+			echo '>' . esc_html( $text ) . '</option>';
+		}
+		echo '</select></p>';
+	}
+
 	public static function admin() {
 		self::guard();
 		$id = isset( $_GET['draft'] ) && is_string( $_GET['draft'] ) ? absint( $_GET['draft'] ) : 0;
@@ -564,6 +670,10 @@ class VWS_Conversation_Drafts {
 			delete_transient( 'vws_draft_notice_' . get_current_user_id() );
 			echo '<p class="notice notice-error">' . esc_html( $notice ) . '</p>'; }
 		try {
+			$options = VWliveSupport::getOptions();
+			$departments = self::departments( $options );
+			$language_config = VWliveSupport::languageConfiguration( $options );
+			$languages = array_column( $language_config['available_languages'], 'label', 'code' );
 			if ( $id || isset( $_GET['new'] ) ) {
 				$d = $id ? self::get( $id ) : null;
 				if ( $d ) {
@@ -585,19 +695,39 @@ class VWS_Conversation_Drafts {
 							'contact_email'   => __( 'Recipient email (when no contact ID)', 'live-support-tickets' ),
 							'contact_name'    => __( 'Recipient name', 'live-support-tickets' ),
 							'conversation_id' => __( 'Existing conversation ID (optional)', 'live-support-tickets' ),
-							'department'      => __( 'Department ID (optional)', 'live-support-tickets' ),
 						) as $k => $label ) {
 							echo '<p><label>' . esc_html( $label ) . '<br><input class="regular-text" name="' . esc_attr( $k ) . '"></label></p>'; }
 					}
+					$department = $d['department'] ?? 0;
+					$is_reply = ! empty( $d['tid'] );
+					if ( $is_reply ) {
+						$departments = array( $department => $departments[ $department ] ?? self::department_label( $department ) );
+					} elseif ( ! isset( $departments[ $department ] ) ) {
+						$department = self::default_department( $departments );
+					}
+					self::select( 'department', __( 'Department', 'live-support-tickets' ), $departments, $department, $is_reply );
+					if ( ! $d || $is_reply ) {
+						echo '<p class="description">' . esc_html__( 'A reply uses the department of its existing conversation.', 'live-support-tickets' ) . '</p>';
+					}
+					$language = $d['language'] ?? '';
+					self::select( 'language', __( 'Language', 'live-support-tickets' ), $languages, isset( $languages[ $language ] ) ? $language : $language_config['default_language'] );
 					echo '<p><label>' . esc_html__( 'Draft message', 'live-support-tickets' ) . '<br><textarea class="large-text" name="message" rows="12">' . esc_textarea( $d['message'] ?? '' ) . '</textarea></label></p><button class="button button-primary" name="operation" value="save">' . esc_html__( 'Save draft', 'live-support-tickets' ) . '</button>';
 					if ( $d ) {
 						echo ' <button class="button" name="operation" value="send">' . esc_html__( 'Send saved draft', 'live-support-tickets' ) . '</button><p>' . esc_html__( 'Save changes before sending. Send uses the saved revision shown when this page opened.', 'live-support-tickets' ) . '</p>';
 					} echo '</form>'; }
 			} else {
 				$list = self::listing( array( 'page' => isset( $_GET['paged'] ) && is_string( $_GET['paged'] ) ? max( 1, (int) $_GET['paged'] ) : 1 ) );
-				echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Recipient', 'live-support-tickets' ) . '</th><th>' . esc_html__( 'Message', 'live-support-tickets' ) . '</th></tr></thead><tbody>';
+				echo '<table class="widefat striped"><thead><tr>';
+				foreach ( array( __( 'Recipient', 'live-support-tickets' ), __( 'Message', 'live-support-tickets' ), __( 'Department', 'live-support-tickets' ), __( 'Language', 'live-support-tickets' ), __( 'Updated', 'live-support-tickets' ) ) as $heading ) {
+					echo '<th scope="col">' . esc_html( $heading ) . '</th>';
+				}
+				echo '</tr></thead><tbody>';
+				$date_format = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
 				foreach ( $list['items'] as $d ) {
-					echo '<tr><td><a href="' . esc_url( $d['edit_url'] ) . '">' . esc_html( $d['contact']['name'] ?? '' ) . '</a></td><td>' . esc_html( mb_substr( $d['message'], 0, 180 ) ) . '</td></tr>';
+					$time = $d['updated'] ?: $d['created'];
+					echo '<tr><td><a href="' . esc_url( $d['edit_url'] ) . '">' . esc_html( $d['contact']['name'] ?? '' ) . '</a></td><td>' . esc_html( mb_substr( $d['message'], 0, 180 ) ) . '</td>';
+					echo '<td>' . esc_html( $departments[ $d['department'] ] ?? self::department_label( $d['department'] ) ) . '</td><td>' . esc_html( $languages[ $d['language'] ] ?? ( $d['language'] ?: '—' ) ) . '</td>';
+					echo '<td>' . esc_html( $time > 0 ? wp_date( $date_format, $time ) : '—' ) . '</td></tr>';
 				} echo '</tbody></table>';
 				foreach ( array(
 					-1 => __( 'Previous page', 'live-support-tickets' ),

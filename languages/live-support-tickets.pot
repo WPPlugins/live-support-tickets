@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Contact Forms, Live Support, CRM, Video Messages 1.21.4.1\n"
+"Project-Id-Version: Contact Forms, Live Support, CRM, Video Messages 1.21.4.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/live-support-tickets\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-25T09:54:57+00:00\n"
+"POT-Creation-Date: 2026-11-25T13:58:32+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: live-support-tickets\n"
@@ -887,15 +887,15 @@ msgstr[1] ""
 
 #: inc/billing/class-vws-billing-admin.php:1183
 #: inc/billing/class-vws-billing-review.php:506
-#: inc/class-vws-conversation-drafts.php:30
-#: inc/class-vws-conversation-drafts.php:603
+#: inc/class-vws-conversation-drafts.php:31
+#: inc/class-vws-conversation-drafts.php:733
 msgid "Previous page"
 msgstr ""
 
 #: inc/billing/class-vws-billing-admin.php:1184
 #: inc/billing/class-vws-billing-review.php:507
-#: inc/class-vws-conversation-drafts.php:27
-#: inc/class-vws-conversation-drafts.php:604
+#: inc/class-vws-conversation-drafts.php:28
+#: inc/class-vws-conversation-drafts.php:734
 msgid "Next page"
 msgstr ""
 
@@ -2774,287 +2774,337 @@ msgstr ""
 msgid "Check the registration field “%1$s”."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:13
+#: inc/class-vws-conversation-drafts.php:14
 #: inc/lifecycle/class-vws-lifecycle-admin.php:9
 msgid "Administrator access is required."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:14
+#: inc/class-vws-conversation-drafts.php:15
 msgid "Back to support"
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:15
-#: inc/class-vws-conversation-drafts.php:55
-#: inc/class-vws-conversation-drafts.php:561
+#: inc/class-vws-conversation-drafts.php:16
+#: inc/class-vws-conversation-drafts.php:56
+#: inc/class-vws-conversation-drafts.php:667
 msgid "Conversation Drafts"
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:16
+#: inc/class-vws-conversation-drafts.php:17
 msgid "Could not complete the draft operation."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:17
-#: inc/class-vws-conversation-drafts.php:588
+#: inc/class-vws-conversation-drafts.php:18
 msgid "Department ID (optional)"
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:18
+#: inc/class-vws-conversation-drafts.php:19
 msgid "Discard unsaved draft edits?"
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:19
-#: inc/class-vws-conversation-drafts.php:561
+#: inc/class-vws-conversation-drafts.php:20
+#: inc/class-vws-conversation-drafts.php:667
 msgid "Draft list"
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:20
-#: inc/class-vws-conversation-drafts.php:592
+#: inc/class-vws-conversation-drafts.php:21
+#: inc/class-vws-conversation-drafts.php:714
 msgid "Draft message"
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:21
+#: inc/class-vws-conversation-drafts.php:22
 msgid "Draft published. Review the notification receipt below."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:22
+#: inc/class-vws-conversation-drafts.php:23
 msgid "Draft reply"
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:23
+#: inc/class-vws-conversation-drafts.php:24
 msgid "Draft saved. No notification was sent."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:24
-#: inc/class-vws-conversation-drafts.php:587
+#: inc/class-vws-conversation-drafts.php:25
+#: inc/class-vws-conversation-drafts.php:697
 msgid "Existing conversation ID (optional)"
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:25
-#: inc/class-vws-conversation-drafts.php:598
+#: inc/class-vws-conversation-drafts.php:26
+#: inc/class-vws-conversation-drafts.php:721
 msgid "Message"
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:26
-#: inc/class-vws-conversation-drafts.php:561
+#: inc/class-vws-conversation-drafts.php:27
+#: inc/class-vws-conversation-drafts.php:667
 msgid "New draft"
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:28
+#: inc/class-vws-conversation-drafts.php:29
 msgid "No drafts found."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:29
+#: inc/class-vws-conversation-drafts.php:30
 msgid "Notification receipt"
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:31
-#: inc/class-vws-conversation-drafts.php:561
+#: inc/class-vws-conversation-drafts.php:32
+#: inc/class-vws-conversation-drafts.php:667
 msgid "Private staff drafts send no message or notification until you explicitly send them. Pending conversations retain their current status while a draft is edited."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:32
-#: inc/class-vws-conversation-drafts.php:598
+#: inc/class-vws-conversation-drafts.php:33
+#: inc/class-vws-conversation-drafts.php:721
 msgid "Recipient"
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:33
-#: inc/class-vws-conversation-drafts.php:584
+#: inc/class-vws-conversation-drafts.php:34
+#: inc/class-vws-conversation-drafts.php:694
 msgid "Recipient contact ID"
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:34
-#: inc/class-vws-conversation-drafts.php:585
+#: inc/class-vws-conversation-drafts.php:35
+#: inc/class-vws-conversation-drafts.php:695
 msgid "Recipient email (when no contact ID)"
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:35
-#: inc/class-vws-conversation-drafts.php:586
+#: inc/class-vws-conversation-drafts.php:36
+#: inc/class-vws-conversation-drafts.php:696
 msgid "Recipient name"
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:36
+#: inc/class-vws-conversation-drafts.php:37
 msgid "Reload saved draft"
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:37
-#: inc/class-vws-conversation-drafts.php:594
+#: inc/class-vws-conversation-drafts.php:38
+#: inc/class-vws-conversation-drafts.php:716
 msgid "Save changes before sending. Send uses the saved revision shown when this page opened."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:38
-#: inc/class-vws-conversation-drafts.php:592
+#: inc/class-vws-conversation-drafts.php:39
+#: inc/class-vws-conversation-drafts.php:714
 msgid "Save draft"
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:39
-#: inc/class-vws-conversation-drafts.php:594
+#: inc/class-vws-conversation-drafts.php:40
+#: inc/class-vws-conversation-drafts.php:716
 msgid "Send saved draft"
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:40
+#: inc/class-vws-conversation-drafts.php:41
 msgid "Send this saved draft and notify the conversation recipients?"
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:41
+#: inc/class-vws-conversation-drafts.php:42
 msgid "Sent receipts"
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:42
-#: inc/class-vws-conversation-drafts.php:572
+#: inc/class-vws-conversation-drafts.php:43
+#: inc/class-vws-conversation-drafts.php:682
 msgid "This draft was sent. Its receipt is retained; sending it again does not create another message or notification."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:43
+#: inc/class-vws-conversation-drafts.php:44
 msgid "Your session changed. Reopen the draft with your current administrator session."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:98
-#: inc/class-vws-conversation-drafts.php:534
+#: inc/class-vws-conversation-drafts.php:99
+#: inc/class-vws-conversation-drafts.php:624
 msgid "Administrator access is required for staff conversation drafts."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:102
+#: inc/class-vws-conversation-drafts.php:103
 msgid "Invalid or oversized draft text."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:110
-#: inc/class-vws-conversation-drafts.php:112
+#: inc/class-vws-conversation-drafts.php:111
+#: inc/class-vws-conversation-drafts.php:113
 msgid "Invalid draft identifier or revision."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:124
-#: inc/class-vws-conversation-drafts.php:361
+#: inc/class-vws-conversation-drafts.php:125
+#: inc/class-vws-conversation-drafts.php:446
 msgid "CRM recipient not found."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:128
+#: inc/class-vws-conversation-drafts.php:129
 msgid "Choose a CRM recipient or a valid email address."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:131
+#: inc/class-vws-conversation-drafts.php:132
 msgid "More than one CRM contact has this email. Choose the exact contact ID."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:148
+#: inc/class-vws-conversation-drafts.php:149
 msgid "Could not save the draft recipient."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:162
-msgid "Choose an existing CRM department."
+#. translators: %1$d: CRM department ID.
+#: inc/class-vws-conversation-drafts.php:165
+#, php-format
+msgid "Department #%1$d"
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:171
+#: inc/class-vws-conversation-drafts.php:195
+msgid "Configure a CRM department before saving a new conversation draft."
+msgstr ""
+
+#. translators: %1$d: default CRM department ID.
+#: inc/class-vws-conversation-drafts.php:221
+#, php-format
+msgid "The requested department was unavailable. Applied the default department (ID %1$d)."
+msgstr ""
+
+#. translators: %1$d: department ID of the existing conversation.
+#: inc/class-vws-conversation-drafts.php:230
+#, php-format
+msgid "This reply uses the department of the existing conversation (ID %1$d)."
+msgstr ""
+
+#. translators: %1$s: default conversation language code.
+#: inc/class-vws-conversation-drafts.php:239
+#, php-format
+msgid "The requested language was unavailable. Applied the default language (%1$s)."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:254
 msgid "Choose an open conversation containing this recipient."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:178
+#: inc/class-vws-conversation-drafts.php:261
 msgid "Conversation draft not found."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:204
+#: inc/class-vws-conversation-drafts.php:289
 msgid "Invalid draft state."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:228
+#: inc/class-vws-conversation-drafts.php:313
 msgid "Unsupported draft request namespace."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:233
+#: inc/class-vws-conversation-drafts.php:318
 msgid "Draft creation is busy. Retry the same request key."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:236
+#: inc/class-vws-conversation-drafts.php:321
 msgid "Could not start draft creation."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:240
+#: inc/class-vws-conversation-drafts.php:325
 msgid "Draft creation outcome is uncertain. Retry the same request key."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:252
-#: inc/class-vws-conversation-drafts.php:303
+#: inc/class-vws-conversation-drafts.php:337
+#: inc/class-vws-conversation-drafts.php:386
 msgid "Draft message is required."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:255
+#: inc/class-vws-conversation-drafts.php:340
 msgid "Provide a unique draft request key."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:262
+#: inc/class-vws-conversation-drafts.php:347
 msgid "The draft request key was already used for different content."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:293
+#: inc/class-vws-conversation-drafts.php:376
 msgid "Conversation draft could not be saved."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:305
+#: inc/class-vws-conversation-drafts.php:388
 msgid "The draft changed or was already sent. Reload before editing."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:308
+#: inc/class-vws-conversation-drafts.php:393
 msgid "The draft changed. Reload before editing."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:335
+#: inc/class-vws-conversation-drafts.php:420
 msgid "Could not identify the sending administrator."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:344
+#: inc/class-vws-conversation-drafts.php:429
 msgid "Draft sending requires transactional CRM tables. Ask the site administrator to review database storage."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:351
+#: inc/class-vws-conversation-drafts.php:436
 msgid "Could not start draft publication."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:358
+#: inc/class-vws-conversation-drafts.php:443
 msgid "The draft changed. Reload and review before sending."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:364
+#: inc/class-vws-conversation-drafts.php:449
 msgid "Choose a different recipient for this staff message."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:388
+#: inc/class-vws-conversation-drafts.php:457
+msgid "Choose an existing CRM department."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:478
 msgid "Could not create the conversation."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:403
+#: inc/class-vws-conversation-drafts.php:493
 msgid "Could not save conversation membership."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:418
+#: inc/class-vws-conversation-drafts.php:508
 msgid "Could not send the draft message."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:428
+#: inc/class-vws-conversation-drafts.php:518
 msgid "Could not update the conversation."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:430
+#: inc/class-vws-conversation-drafts.php:520
 msgid "The draft changed before sending."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:432
+#: inc/class-vws-conversation-drafts.php:522
 msgid "Publication outcome is uncertain. Review the draft receipt before trying again."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:501
+#: inc/class-vws-conversation-drafts.php:591
 msgid "Use a signed-in administrator session to manage staff drafts."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:530
-#: inc/class-vws-conversation-drafts.php:554
+#: inc/class-vws-conversation-drafts.php:620
+#: inc/class-vws-conversation-drafts.php:647
 msgid "Draft operation failed. Review the current saved draft before retrying."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:542
+#: inc/class-vws-conversation-drafts.php:632
 msgid "Unknown draft operation."
 msgstr ""
 
-#: inc/class-vws-conversation-drafts.php:545
+#: inc/class-vws-conversation-drafts.php:638
 msgid "Save your changes before sending this draft."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:708
+#: inc/class-vws-conversation-drafts.php:721
+#: inc/lead-forms.php:142
+#: inc/lead-forms.php:395
+#: inc/options.php:5457
+msgid "Department"
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:710
+msgid "A reply uses the department of its existing conversation."
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:713
+#: inc/class-vws-conversation-drafts.php:721
+msgid "Language"
+msgstr ""
+
+#: inc/class-vws-conversation-drafts.php:721
+#: inc/options.php:5459
+#: inc/server.php:4115
+msgid "Updated"
 msgstr ""
 
 #: inc/class-vws-conversation-status.php:25
@@ -3848,12 +3898,6 @@ msgstr ""
 #: inc/lead-forms.php:49
 #: inc/lead-forms.php:378
 msgid "Lead Forms"
-msgstr ""
-
-#: inc/lead-forms.php:142
-#: inc/lead-forms.php:395
-#: inc/options.php:5457
-msgid "Department"
 msgstr ""
 
 #: inc/lead-forms.php:164
@@ -6056,11 +6100,6 @@ msgstr ""
 #: inc/options.php:5458
 #: inc/server.php:4114
 msgid "Created"
-msgstr ""
-
-#: inc/options.php:5459
-#: inc/server.php:4115
-msgid "Updated"
 msgstr ""
 
 #: inc/options.php:5460
