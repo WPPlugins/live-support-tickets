@@ -149,11 +149,18 @@ class VWS_Conversation_Drafts {
 		return self::contact( (int) $wpdb->insert_id );
 	}
 	private static function department( $id ) {
-		global $wpdb;
-		$v = $id ? $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE id=%d', $wpdb->prefix . 'vws_departments', $id ) ) : $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i ORDER BY id LIMIT 1', $wpdb->prefix . 'vws_departments' ) );
-		if ( ! $v ) {
-			self::fail( __( 'Choose an existing CRM department.', 'live-support-tickets' ) );
-		} return (int) $v; }
+		$options = VWliveSupport::getOptions();
+		$departments = isset( $options['departments'] ) && is_array( $options['departments'] ) ? $options['departments'] : array();
+		$ids = array();
+		foreach ( $departments as $key => $department ) {
+			if ( is_array( $department ) && ( is_int( $key ) || ( is_string( $key ) && preg_match( '/\A[0-9]{1,12}\z/', $key ) ) ) && (int) $key > 0 ) {
+				$ids[] = (int) $key;
+			}
+		}
+		if ( $id && in_array( (int) $id, $ids, true ) ) { return (int) $id; }
+		if ( ! $id && $ids ) { return min( $ids ); }
+		self::fail( __( 'Choose an existing CRM department.', 'live-support-tickets' ) );
+	}
 	private static function existing( $tid, $recipient, $lock = false ) {
 		if ( ! $tid ) {
 			return null;
