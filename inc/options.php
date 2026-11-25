@@ -4921,7 +4921,7 @@ $table_ticket_contacts = $wpdb->prefix . 'vws_ticket_contacts';
 foreach ($results as $r)
 {
 	$meta = [];
-	$fields = '';
+	$fields = array();
 	$fieldsCode = '';
 	$is_suspended = false;
 
@@ -4929,6 +4929,7 @@ foreach ($results as $r)
 	$created_location = '';
 	$created_by = '';
 	$remote_created_plugin = '';
+	$remote_created_site_url = '';
 
 
 	if ($r->meta)
@@ -4944,10 +4945,10 @@ foreach ($results as $r)
 
 			if (array_key_exists('fields', $meta))
 			{
-				$fields = $meta['fields'];
-				if (is_array($fields)) foreach ($fields as $key => $value) $fieldsCode .= ( $fieldsCode ?  '<br />' : '' ) . esc_html($key) . ': ' . esc_html( is_scalar($value) ? (string)$value : wp_json_encode($value) );
+				$fields = is_array( $meta['fields'] ) ? $meta['fields'] : array();
+				foreach ($fields as $key => $value) $fieldsCode .= ( $fieldsCode ?  '<br />' : '' ) . esc_html($key) . ': ' . esc_html( is_scalar($value) ? (string)$value : wp_json_encode($value) );
 
-				if (array_key_exists('Website', $fields)) $fieldWebsite = $fields['Website'];
+				if ( is_string( $fields['Website'] ?? null ) ) $fieldWebsite = $fields['Website'];
 			}
 
 			if (array_key_exists('forms', $meta))
@@ -4958,7 +4959,8 @@ foreach ($results as $r)
 
 			if (array_key_exists('created_location', $meta)) $created_location = $meta['created_location'];
 			if ( array_key_exists( 'created_by', $meta ) && is_scalar( $meta['created_by'] ) ) $created_by = (string) $meta['created_by'];
-			if (array_key_exists('remote_created_plugin', $meta)) $remote_created_plugin = $meta['remote_created_plugin'];
+			$remote_created_plugin = $meta['remote_created_plugin'] ?? $meta['client_plugin'] ?? '';
+			$remote_created_site_url = $meta['remote_created_site_url'] ?? $meta['client_site_url'] ?? '';
 			$is_suspended = self::adminFlagTruthy( $meta['suspended'] ?? false );
 
 		}
@@ -4966,6 +4968,30 @@ foreach ($results as $r)
 
 	if ( isset( $_GET['filter'] ) && ( $_GET['status'] ?? '' ) === 'suspended' && ! $is_suspended ) {
 		continue;
+	}
+
+	$registration_source = '';
+	if ( 'remote_connect' === $created_by ) {
+		if ( is_string( $remote_created_plugin ) && '' !== $remote_created_plugin ) {
+			/* translators: %1$s: plugin slug supplied by Connect. */
+			$registration_source .= '<br><small>' . sprintf( esc_html__( 'Connect plugin: %1$s', 'live-support-tickets' ), esc_html( $remote_created_plugin ) ) . '</small>';
+		}
+		if ( is_string( $remote_created_site_url ) && '' !== $remote_created_site_url ) {
+			/* translators: %1$s: website URL supplied by Connect. */
+			$registration_source .= '<br><small>' . sprintf( esc_html__( 'Connect website: %1$s', 'live-support-tickets' ), esc_html( $remote_created_site_url ) ) . '</small>';
+		}
+		if ( '' === $registration_source ) {
+			$registration_source = '<br><small>' . esc_html__( 'Connect source unavailable', 'live-support-tickets' ) . '</small>';
+		}
+		if ( is_string( $meta['connect_registration_form'] ?? null ) && '' !== $meta['connect_registration_form'] ) {
+			/* translators: %1$s: name of the Connect registration form. */
+			$fieldsCode .= ( $fieldsCode ? '<br />' : '' ) . sprintf( esc_html__( 'Connect form: %1$s', 'live-support-tickets' ), esc_html( $meta['connect_registration_form'] ) );
+		}
+		if ( ! $fields ) {
+			$fieldsCode .= ( $fieldsCode ? '<br />' : '' ) . esc_html__( 'No registration answers recorded', 'live-support-tickets' );
+		}
+	} elseif ( is_string( $remote_created_plugin ) && '' !== $remote_created_plugin ) {
+		$registration_source = '<br><small>' . esc_html( $remote_created_plugin ) . '</small>';
 	}
 
 	//get tickets count for contact
@@ -4997,7 +5023,7 @@ foreach ($results as $r)
 
 	echo '<tr class="alternate">'
 		. ( $show_bulk ? '<td class="check-column"><input class="vws-contact-cb" type="checkbox" name="contact_ids[]" value="' . intval( $r->id ) . '"></td>' : '' )
-		. '<td><a href="' .  esc_url( wp_nonce_url('admin.php?page=vw-support-contacts&edit=' . intval($r->id), 'vwsec' ) ) . '"><span class="dashicons dashicons-edit"></span>' . esc_html($r->name) . '</a><small><br>' . esc_html( $fieldWebsite ) .'<br>'. esc_html( $created_location ) .  '</small></td><td>' . esc_html($r->contact) . ( 'email' === $r->type ? ' <a title="' . esc_attr__( 'Replace email and resend confirmation', 'live-support-tickets' ) . '" href="' . esc_url( wp_nonce_url( 'admin.php?page=vw-support-contacts&edit=' . intval( $r->id ) . '&replace_contact=1', 'vwsec' ) ) . '"><span class="dashicons dashicons-update"></span></a>' : '' ) . '<br><a href="admin.php?page=vw-support-conversations&filterContact=' . esc_attr( $r->id ). '&filterContactName=' . urlencode(esc_attr($r->name)) . '"><span class="dashicons dashicons-admin-comments"></span> ' . esc_html( $tickets) . '</a> <a title="New Conversation" href="' .  esc_url( wp_nonce_url('admin.php?page=vw-support-conversation-new&email=' . urlencode(esc_attr($r->contact)) . '&name=' . urlencode(esc_attr($r->name)), 'vwsec' ) ) . '"><span class="dashicons dashicons-plus"></span></a> <a title="Accounts" href="' .  esc_url( wp_nonce_url( 'admin.php?page=vw-support-accounts&cid=' . esc_attr($r->id), 'vwsec' ) ) . '"><span class="dashicons dashicons-lock"></span> '. esc_html( $accountCount ) . '</a></td><td>' . esc_html( gmdate( 'Y M d, H:i:s T', $r->created ) ) . ( $created_by ? '<br><small>' . esc_html__( 'Created by', 'live-support-tickets' ) . ': ' . esc_html( $created_by ) . '</small>' : '' ) . ( $remote_created_plugin ? '<br><small>' . esc_html( $remote_created_plugin ) . '</small>' : '' ) . '</td><td><small>' . ($r->lform ? esc_html( gmdate( 'Y M d, H:i:s T', $r->lform ) ) : '-' ) . '</small> <a title="Form Invite" href="' .  esc_url( wp_nonce_url('admin.php?page=vw-support-form-invite&email=' . urlencode(esc_attr($r->contact)) . '&name=' . urlencode(esc_attr($r->name)), 'vwsec' ) ) . '"><span class="dashicons dashicons-feedback"></span></a> <a title="Invite" href="' .  esc_url( wp_nonce_url('admin.php?page=vw-support-invite&email=' . urlencode(esc_attr($r->contact)) . '&name=' . urlencode(esc_attr($r->name)), 'vwsec' ) ) . '"><span class="dashicons dashicons-email"></span></a> </td><td>' . wp_kses_post( $confirmedCode )
+		. '<td><a href="' .  esc_url( wp_nonce_url('admin.php?page=vw-support-contacts&edit=' . intval($r->id), 'vwsec' ) ) . '"><span class="dashicons dashicons-edit"></span>' . esc_html($r->name) . '</a><small><br>' . esc_html( $fieldWebsite ) .'<br>'. esc_html( $created_location ) .  '</small></td><td>' . esc_html($r->contact) . ( 'email' === $r->type ? ' <a title="' . esc_attr__( 'Replace email and resend confirmation', 'live-support-tickets' ) . '" href="' . esc_url( wp_nonce_url( 'admin.php?page=vw-support-contacts&edit=' . intval( $r->id ) . '&replace_contact=1', 'vwsec' ) ) . '"><span class="dashicons dashicons-update"></span></a>' : '' ) . '<br><a href="admin.php?page=vw-support-conversations&filterContact=' . esc_attr( $r->id ). '&filterContactName=' . urlencode(esc_attr($r->name)) . '"><span class="dashicons dashicons-admin-comments"></span> ' . esc_html( $tickets) . '</a> <a title="New Conversation" href="' .  esc_url( wp_nonce_url('admin.php?page=vw-support-conversation-new&email=' . urlencode(esc_attr($r->contact)) . '&name=' . urlencode(esc_attr($r->name)), 'vwsec' ) ) . '"><span class="dashicons dashicons-plus"></span></a> <a title="Accounts" href="' .  esc_url( wp_nonce_url( 'admin.php?page=vw-support-accounts&cid=' . esc_attr($r->id), 'vwsec' ) ) . '"><span class="dashicons dashicons-lock"></span> '. esc_html( $accountCount ) . '</a></td><td>' . esc_html( gmdate( 'Y M d, H:i:s T', $r->created ) ) . ( $created_by ? '<br><small>' . esc_html__( 'Created by', 'live-support-tickets' ) . ': ' . esc_html( $created_by ) . '</small>' : '' ) . wp_kses_post( $registration_source ) . '</td><td><small>' . ($r->lform ? esc_html( gmdate( 'Y M d, H:i:s T', $r->lform ) ) : '-' ) . '</small> <a title="Form Invite" href="' .  esc_url( wp_nonce_url('admin.php?page=vw-support-form-invite&email=' . urlencode(esc_attr($r->contact)) . '&name=' . urlencode(esc_attr($r->name)), 'vwsec' ) ) . '"><span class="dashicons dashicons-feedback"></span></a> <a title="Invite" href="' .  esc_url( wp_nonce_url('admin.php?page=vw-support-invite&email=' . urlencode(esc_attr($r->contact)) . '&name=' . urlencode(esc_attr($r->name)), 'vwsec' ) ) . '"><span class="dashicons dashicons-email"></span></a> </td><td>' . wp_kses_post( $confirmedCode )
 		. ( $is_suspended ? '<br><span style="color:#b32d2e;font-weight:bold;">Suspended</span>' : '' )
 		. '<a title="Delete" href="' .  esc_url( wp_nonce_url('admin.php?page=vw-support-contacts&delete=' . intval($r->id), 'vwsec' ) ) . '"><span class="dashicons dashicons-trash"></span></a>'
 		. ( $r->confirmed  ?  '' : '<a href="' .  esc_url( wp_nonce_url('admin.php?page=vw-support-contacts&notify=' . intval($r->id), 'vwsec' ) ) . '"><span class="dashicons dashicons-email-alt2"></span></a>')

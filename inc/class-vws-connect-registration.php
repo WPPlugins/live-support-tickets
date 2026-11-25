@@ -32,6 +32,97 @@ final class VWS_Connect_Registration {
 		return array_values( array_unique( array_filter( array_map( 'trim', explode( '|', $list ) ), static fn( $value ) => '' !== $value ) ) );
 	}
 
+	/** Validate the declared plugin and site for registration attribution. */
+	public static function origin( array $params, bool $contact_only ) {
+		$plugin = $params['client_plugin'] ?? null;
+		$url    = $params['client_site_url'] ?? null;
+		$error  = new WP_Error( 'vws_registration_origin', __( 'The registration needs a plugin identifier and website URL. Open Connect in the plugin and reload the registration form.', 'live-support-tickets' ), array( 'status' => 400 ) );
+		if ( ! is_string( $plugin ) || ! preg_match( '/\A[a-z0-9][a-z0-9._-]{0,119}\z/', $plugin ) || ! is_string( $url ) || strlen( $url ) > 2048 ) {
+			return $error;
+		}
+		$url  = trim( $url );
+		$site = wp_parse_url( $url );
+		if ( ! is_array( $site ) || ! in_array( strtolower( $site['scheme'] ?? '' ), array( 'http', 'https' ), true ) || empty( $site['host'] ) || array_intersect_key( $site, array( 'user' => true, 'pass' => true, 'query' => true, 'fragment' => true ) ) ) {
+			return $error;
+		}
+		if ( ! filter_var( $site['host'], FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME ) && ! filter_var( trim( $site['host'], '[]' ), FILTER_VALIDATE_IP ) ) {
+			return $error;
+		}
+		$url = $contact_only ? VWS_Lifecycle_Policy::site( $url ) : esc_url_raw( $url, array( 'http', 'https' ) );
+		return $url && ! is_wp_error( $url ) ? array( 'client_plugin' => $plugin, 'client_site_url' => $url ) : $error;
+	}
+
+	/** Validate the configured account registration form, including older comma-separated answers. */
+	public static function legacy_submission( string $name, $input, array $options ) {
+		$form = $options['forms'][ $name ] ?? null;
+		if ( ! is_array( $form ) || ! is_string( $form['fields'] ?? '' ) ) {
+			return self::unavailable();
+		}
+		$names = self::choices( stripslashes( $form['fields'] ?? '' ) );
+		if ( count( $names ) > 60 ) {
+			return self::unavailable();
+		}
+		if ( ! is_array( $input ) || count( $input ) > 60 ) {
+			return self::missing_fields();
+		}
+		$values = array();
+		foreach ( $names as $key ) {
+			$definition = $options['fields'][ $key ] ?? array();
+			$definition = is_array( $definition ) ? $definition : array();
+			$type = $definition['type'] ?? 'text';
+			$raw = $input[ $key ] ?? '';
+			if ( 'multiselect' === $type && 'Website' !== $key ) {
+				$value = self::legacy_choices( $raw, $definition );
+			} else {
+				$value = is_string( $raw ) && strlen( $raw ) <= 2000 ? sanitize_textarea_field( $raw ) : null;
+				if ( null !== $value && '' !== $value ) {
+					if ( 'toggle' === $type && ! in_array( $value, array( '1', '0' ), true ) ) {
+						$value = null;
+					} elseif ( 'select' === $type && ! in_array( $value, self::choices( self::plain( $definition['options'] ?? '', 12000 ) ), true ) ) {
+						$value = null;
+					}
+				}
+			}
+			$blank = '' === $value || array() === $value;
+			if ( null === $value || ( self::required( $definition ) && ( $blank || ( 'toggle' === $type && '1' !== $value ) ) ) ) {
+				return self::field_error( $key );
+			}
+			if ( ! $blank ) {
+				$values[ $key ] = $value;
+			}
+		}
+		return $names && ! $values ? self::missing_fields() : $values;
+	}
+
+	private static function legacy_choices( $raw, array $definition ): ?array {
+		$choices = self::choices( self::plain( $definition['options'] ?? '', 12000 ) );
+		if ( is_string( $raw ) && strlen( $raw ) <= 12000 ) {
+			$raw = in_array( $raw, $choices, true ) ? array( $raw ) : VWliveSupport::normalizeFieldValueList( $raw );
+		}
+		if ( ! is_array( $raw ) || ! array_is_list( $raw ) || count( $raw ) > 100 ) {
+			return null;
+		}
+		foreach ( $raw as $item ) {
+			if ( ! is_string( $item ) || ! in_array( $item, $choices, true ) ) {
+				return null;
+			}
+		}
+		return $raw;
+	}
+
+	public static function required( array $field ): bool {
+		return in_array( $field['required'] ?? '', array( true, 1, '1', 'true', 'yes' ), true );
+	}
+
+	private static function missing_fields(): WP_Error {
+		return new WP_Error( 'vws_registration_fields_missing', __( 'Complete the registration form in Connect before registering.', 'live-support-tickets' ), array( 'status' => 400 ) );
+	}
+
+	private static function field_error( string $key ): WP_Error {
+		/* translators: %1$s: registration field name. */
+		return new WP_Error( 'vws_registration_field', sprintf( __( 'Check the registration field “%1$s”.', 'live-support-tickets' ), $key ), array( 'status' => 400 ) );
+	}
+
 	public static function schema( string $slug, array $options ) {
 		$name = VWS_Lifecycle_Bonus::registration_form( $slug, self::form_names( $options ) );
 		$form = $options['forms'][ $name ] ?? null;
@@ -70,7 +161,7 @@ final class VWS_Connect_Registration {
 				'name'         => $key,
 				'type'         => $type,
 				'options'      => $choices,
-				'required'     => in_array( $field['required'] ?? '', array( '1', 'true', 'yes' ), true ),
+				'required'     => self::required( $field ),
 				'instructions' => self::plain( $field['instructions'] ?? '', 500 ),
 				'placeholder'  => self::plain( $field['placeholder'] ?? '', 200 ),
 			);
@@ -121,8 +212,7 @@ final class VWS_Connect_Registration {
 				}
 			}
 			if ( ! $valid || ( $field['required'] && ( '' === $value || array() === $value || ( 'toggle' === $field['type'] && '1' !== $value ) ) ) ) {
-				/* translators: %1$s: registration field name. */
-				return new WP_Error( 'vws_registration_field', sprintf( __( 'Check the registration field “%1$s”.', 'live-support-tickets' ), $key ), array( 'status' => 400 ) );
+				return self::field_error( $key );
 			}
 			if ( '' !== $value && array() !== $value ) {
 				$values[ $key ] = $value;

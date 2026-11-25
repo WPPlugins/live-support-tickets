@@ -1782,7 +1782,7 @@ trait Server {
 		$form     = null;
 		$fieldDefs = array();
 
-			if ( is_array( $options['forms'] ) && array_key_exists( $formName, $options['forms'] ) ) {
+			if ( is_array( $options['forms'][ $formName ] ?? null ) && is_string( $options['forms'][ $formName ]['fields'] ?? '' ) ) {
 				$formDef = $options['forms'][ $formName ];
 			$form = array(
 				'name'         => $formName,
@@ -1797,11 +1797,12 @@ trait Server {
 			foreach ( $fieldNames as $fname ) {
 				if ( empty( $fname ) ) continue;
 				$fdef = array( 'name' => $fname, 'type' => 'text' );
-				if ( is_array( $options['fields'] ) && isset( $options['fields'][ $fname ] ) ) {
+				if ( is_array( $options['fields'][ $fname ] ?? null ) ) {
 					$f = $options['fields'][ $fname ];
 					$fdef['type']         = $f['type'] ?? 'text';
 					$fdef['instructions'] = stripslashes( $f['instructions'] ?? '' );
 					$fdef['placeholder']  = stripslashes( $f['placeholder'] ?? '' );
+					$fdef['required']     = \VWS_Connect_Registration::required( $f );
 					if ( ! empty( $f['options'] ) ) {
 						$fdef['options'] = array_map( 'trim', explode( '|', stripslashes( $f['options'] ) ) );
 					}
@@ -1865,30 +1866,20 @@ trait Server {
 		}
 		// $regCount is incremented only after a new contact is successfully inserted — see below.
 
-		$params = $request->get_params();
+		if ( strlen( $request->get_body() ) > 262144 ) {
+			return self::remoteResponse( array( 'error' => __( 'The registration form submission is too large.', 'live-support-tickets' ) ), 413 );
+		}
+		$params = $request->is_json_content_type() ? $request->get_json_params() : $request->get_body_params();
+		$params = is_array( $params ) ? $params : array();
+		$product_error = \VWS_Lifecycle_Connection::validate_product( $params );
+		if ( $product_error ) {
+			return $product_error;
+		}
 		$name   = is_string( $params['name'] ?? null ) ? sanitize_text_field( $params['name'] ) : '';
 		$email  = is_string( $params['email'] ?? null ) ? sanitize_email( $params['email'] ) : '';
-		$fields = $params['fields'] ?? array();
 		$formName = sanitize_text_field( $options['remoteConnectForm'] ?? 'Register' );
 		$contact_only = \VWS_Lifecycle_Connection::requested( $params );
-		$registration = null;
-		if ( $contact_only ) {
-			// Existing clients submit name and email. Only a current reviewed schema can add fields.
-			$fields = array();
-			if ( array_key_exists( 'registration_revision', $params ) ) {
-				if ( strlen( $request->get_body() ) > 262144 ) {
-					return self::remoteResponse( array( 'error' => __( 'The registration form submission is too large.', 'live-support-tickets' ) ), 413 );
-				}
-				$registration = \VWS_Connect_Registration::submission( $params['client_plugin'], $params, $options );
-				if ( is_wp_error( $registration ) ) {
-					return $registration;
-				}
-				$fields = $registration['fields'];
-			}
-		}
-		$clientPlugin  = sanitize_text_field( $params['client_plugin'] ?? '' );
-		$clientSiteUrl = esc_url_raw( $params['client_site_url'] ?? '' );
-		$remote_context = self::remoteContext( $params, array( 'endpoint' => 'remote_register' ) );
+		$clientSiteUrl = is_string( $params['client_site_url'] ?? null ) ? esc_url_raw( $params['client_site_url'] ) : '';
 
 		// Capture referral URL from HTTP header
 		$referrerUrl = '';
@@ -1935,37 +1926,7 @@ trait Server {
 			return self::remoteResponse( array( 'error' => $email_restriction ), 400 );
 		}
 
-		$clientReturnUrl = esc_url_raw( $params['client_return_url'] ?? '' );
-
-		// Pre-check: if Website field provided, check if account name already exists
-		if ( ! $contact_only && is_array( $fields ) && ! empty( $fields['Website'] ) ) {
-			$checkWebsite = trim( $fields['Website'] );
-			if ( substr( $checkWebsite, 0, 7 ) !== 'http://' && substr( $checkWebsite, 0, 8 ) !== 'https://' ) {
-				$checkWebsite = 'https://' . $checkWebsite;
-			}
-			$checkDomain = wp_parse_url( $checkWebsite, PHP_URL_HOST );
-			if ( $checkDomain ) {
-				$checkDomain = str_replace( 'www.', '', $checkDomain );
-				if ( strlen( $checkDomain ) > 32 ) $checkDomain = substr( $checkDomain, 0, 32 );
-				// Check external accounts DB for existing account with this domain
-				if ( ( $options['accounts_db'] ?? '' ) && ( $options['accounts_host'] ?? '' ) ) {
-					$mqCheck = new \mysqli( $options['accounts_host'], $options['accounts_user'], $options['accounts_pass'], $options['accounts_db'], $options['accounts_port'] );
-					if ( ! $mqCheck->connect_errno ) {
-						$stmtCheck = $mqCheck->prepare( "SELECT `id`, `contactId` FROM `accounts` WHERE `name` = ?" );
-						$stmtCheck->bind_param( 's', $checkDomain );
-						$stmtCheck->execute();
-						$existingAcct = $stmtCheck->get_result()->fetch_assoc();
-						$stmtCheck->close();
-						$mqCheck->close();
-						if ( $existingAcct ) {
-							return self::remoteResponse( array(
-								'error' => 'An account already exists for domain ' . $checkDomain . '. If this is your website, use Login with the email you originally registered with, or contact support for assistance.',
-							), 409 );
-						}
-					}
-				}
-			}
-		}
+		$clientReturnUrl = is_string( $params['client_return_url'] ?? null ) ? esc_url_raw( $params['client_return_url'] ) : '';
 
 		global $wpdb;
 		$table_contacts = $wpdb->prefix . 'vws_contacts';
@@ -2004,6 +1965,55 @@ trait Server {
 			), 200 );
 		}
 
+		$origin = \VWS_Connect_Registration::origin( $params, $contact_only );
+		if ( is_wp_error( $origin ) ) {
+			return self::remoteResponse( array( 'error' => $origin->get_error_message() ), 400 );
+		}
+		$remote_context = self::remoteContext( $origin, array( 'endpoint' => 'remote_register' ) );
+		$registration   = null;
+		if ( $contact_only ) {
+			$registration = \VWS_Connect_Registration::submission( $origin['client_plugin'], $params, $options );
+			if ( is_wp_error( $registration ) ) {
+				return $registration;
+			}
+			$fields = $registration['fields'];
+		} else {
+			$fields = \VWS_Connect_Registration::legacy_submission( $formName, $params['fields'] ?? array(), $options );
+			if ( is_wp_error( $fields ) ) {
+				return self::remoteResponse( array( 'error' => $fields->get_error_message() ), $fields->get_error_data()['status'] );
+			}
+		}
+
+		// Pre-check: if Website field provided, check if account name already exists
+		if ( ! $contact_only && ! empty( $fields['Website'] ) && is_string( $fields['Website'] ) ) {
+			$checkWebsite = trim( $fields['Website'] );
+			if ( substr( $checkWebsite, 0, 7 ) !== 'http://' && substr( $checkWebsite, 0, 8 ) !== 'https://' ) {
+				$checkWebsite = 'https://' . $checkWebsite;
+			}
+			$checkDomain = wp_parse_url( $checkWebsite, PHP_URL_HOST );
+			if ( $checkDomain ) {
+				$checkDomain = str_replace( 'www.', '', $checkDomain );
+				if ( strlen( $checkDomain ) > 32 ) $checkDomain = substr( $checkDomain, 0, 32 );
+				// Check external accounts DB for existing account with this domain
+				if ( ( $options['accounts_db'] ?? '' ) && ( $options['accounts_host'] ?? '' ) ) {
+					$mqCheck = new \mysqli( $options['accounts_host'], $options['accounts_user'], $options['accounts_pass'], $options['accounts_db'], $options['accounts_port'] );
+					if ( ! $mqCheck->connect_errno ) {
+						$stmtCheck = $mqCheck->prepare( "SELECT `id`, `contactId` FROM `accounts` WHERE `name` = ?" );
+						$stmtCheck->bind_param( 's', $checkDomain );
+						$stmtCheck->execute();
+						$existingAcct = $stmtCheck->get_result()->fetch_assoc();
+						$stmtCheck->close();
+						$mqCheck->close();
+						if ( $existingAcct ) {
+							return self::remoteResponse( array(
+								'error' => 'An account already exists for domain ' . $checkDomain . '. If this is your website, use Login with the email you originally registered with, or contact support for assistance.',
+							), 409 );
+						}
+					}
+				}
+			}
+		}
+
 		// Build meta
 		$meta = array();
 		$meta['created_ip']       = $ip;
@@ -2023,15 +2033,18 @@ trait Server {
 			$meta['remote_created_endpoint'] = sanitize_text_field( $remote_context['endpoint'] );
 		}
 		if ( $referrerUrl )   $meta['referrer_url']    = $referrerUrl;
-		if ( $clientPlugin )  $meta['client_plugin']   = $clientPlugin;
-		if ( $clientSiteUrl ) $meta['client_site_url']  = $clientSiteUrl;
+		$meta['client_plugin']   = $origin['client_plugin'];
+		$meta['client_site_url'] = $origin['client_site_url'];
 
 		// Save form fields
 		if ( is_array( $fields ) && ! empty( $fields ) ) {
 			$mFields = array();
 			foreach ( $fields as $key => $value ) {
 				$sKey = sanitize_text_field( $key );
-				$mFields[ $sKey ] = self::prepareFieldValueForStorage( $sKey, $value, $options );
+				// The existing field reader accepts JSON lists as well as older comma-separated answers.
+				$mFields[ $sKey ] = is_array( $value ) && preg_grep( '/,/', $value )
+					? wp_json_encode( $value )
+					: self::prepareFieldValueForStorage( $sKey, $value, $options );
 			}
 			$meta['fields'] = $mFields;
 		}
