@@ -4,21 +4,19 @@ Author: VideoWhisper.com
 Author URI: https://videowhisper.com
 Plugin Name: Contact Forms, Live Support, CRM
 Plugin URI: https://consult.videowhisper.com/
-Donate link: https://videowhisper.com/
 Tags: helpdesk, support tickets, live chat, contact form, crm
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
-Tested up to: 7.1
-Stable tag: 1.21.4.3
-
+Tested up to: 7.2
+Stable tag: 1.21.4.4
 Streamline support with integrated CRM, live chat, and custom contact forms for enhanced user interaction.
 
 
 == Description ==
 
-Revamp your customer service with this powerful tool that combines contact forms, support tickets, chat, and a comprehensive CRM system to enhance interaction and efficiency. Manage conversations front and back end, attach multimedia files, webcam recordings and customize contact forms for specific needs. A floating icon and reporting buttons on content facilitate communication, making it ideal for any business aiming to improve responsiveness and customer satisfaction.
+Run a help desk inside WordPress. Add contact forms for sales or support inquiries, organize incoming messages into ticket conversations, and keep each customer's history in a shared CRM. Support teams can route requests to departments, reply from one workspace and collect screen or webcam recordings when they help explain an issue.
 
 = Benefits = 
 * Unified Communication Platform: Integrates contact forms, support, chat, CRM into a single, efficient workflow.
@@ -194,6 +192,9 @@ An explicit organization `accounts: 0` permits no new free/trial projects; it do
 My Accounts and compatible connected clients show aggregate shared usage without exposing other members' account credentials. Older clients can still show an outdated creation choice; the CRM enforces admission on the server. An account trial requires both an opted-in plan and enabled lifecycle policy; installing or preparing storage never enables restrictions, automatic grants or billing changes.
 
 == Changelog ==
+
+= 1.21.4.4 =
+* Update the reviewed WordPress 7.2 compatibility metadata.
 
 = 1.21.4.3 =
 * Require plugin and site attribution and the configured form for new Remote Connect registrations. Show saved source and answers in Contacts.
