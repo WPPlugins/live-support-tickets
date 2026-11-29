@@ -28,6 +28,14 @@ final class VWS_Account_Quota {
 		return (int) $value;
 	}
 
+	/** Keep the reviewed legacy cohort eligible after the registration default changes. */
+	public static function prior_free_plans( array $config ): array {
+		return array(
+			(int) ( VWliveSupport::getOptions()['defaultAccountPlanId'] ?? 1 ),
+			(int) ( $config['settings']['legacy_source_plan'] ?? 0 ),
+		);
+	}
+
 	/**
 	 * Current CRM membership, never a request's organization or an old account link.
 	 *

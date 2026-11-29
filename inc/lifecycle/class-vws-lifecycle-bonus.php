@@ -174,8 +174,7 @@ final class VWS_Lifecycle_Bonus {
 
 	private static function source( VWS_Lifecycle_Store $store, array $account, ?array $record, int $bonus ): void {
 		$base  = (int) $account['planId'];
-		$org = VWS_Account_Quota::identity( (int) $account['contactId'] )['organization_id'];
-		$default = VWS_Account_Quota::registration_plan( $store, $org )['id'];
+		$default = VWS_Account_Quota::free_plan( $store );
 		$state = $store->status( $account, $record );
 		if ( ( $record && ( $record['contact_id'] !== (int) $account['contactId'] || ( $record['plan_id'] !== $base && empty( $record['details']['connect_bonus_completed'] ) ) ) ) || ! (int) $account['native_plan_id'] || $base === $bonus || 'free' !== self::base_classification( $store, $account['plan_properties'], $base, $default ) || ( $record && ! empty( $record['details']['connect_bonus'] ) && $record['plan_id'] === $base ) || ! in_array( $state['state'], array( 'active', 'warning', 'legacy', 'verification_required' ), true ) ) {
 			self::fail( __( 'Only an eligible free account or a current trial can switch to this bonus.', 'live-support-tickets' ) );
@@ -218,8 +217,7 @@ final class VWS_Lifecycle_Bonus {
 			self::source( $store, $a, $record, $id );
 		}
 		self::unused( $store, $domain, $account_id, $id );
-		$org = VWS_Account_Quota::identity( (int) $session['contact_id'] )['organization_id'];
-		$default = VWS_Account_Quota::registration_plan( $store, $org )['id'];
+		$default = VWS_Account_Quota::free_plan( $store );
 		$base = self::plan( $store, $a ? (int) $a['planId'] : $default );
 		if ( 'free' !== self::base_classification( $store, $base['props'], (int) $base['id'], $default ) ) {
 			self::fail( __( 'The free registration plan needs review.', 'live-support-tickets' ) );
@@ -340,7 +338,7 @@ final class VWS_Lifecycle_Bonus {
 						$key     = self::unused( $store, $domain, $id, $plan_id );
 						$record  = $a ? $store->record( 'account', $id, true ) : null;
 						$now     = $store->now();
-						$default = VWS_Account_Quota::registration_plan( $store, $identity['organization_id'], $config )['id'];
+						$default = VWS_Account_Quota::free_plan( $store, $config );
 						$base    = self::plan( $store, $a ? (int) $a['planId'] : $default );
 						$policy  = $offer['policy'];
 						if ( 'free' !== self::base_classification( $store, $base['props'], (int) $base['id'], $default ) ) {
