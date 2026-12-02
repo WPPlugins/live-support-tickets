@@ -51,7 +51,7 @@ class VWS_Lifecycle_Notifications {
 										static function () use ( $s, $id ) {
 											$a = $s->account( $id, 0, true );
 											$r = $s->record( 'account', $id, true );
-											if ( VWS_Lifecycle_Bonus::expire( $s, $a, $r ) ) {
+											if ( apply_filters( 'vws_crm_trial_account_expired_v1', false, $s, $a, $r ) || VWS_CRM_Connected_Projects::expire( $s, $a, $r ) ) {
 												return array( 'keys' => array_keys( $a['plan_properties'] ) );
 											}
 											$status = $s->status( $a, $r );
@@ -89,8 +89,7 @@ class VWS_Lifecycle_Notifications {
 						false
 					);
 					update_option( 'vws_lifecycle_cursor', count( $rows ) < 100 ? 0 : $cursor, false );
-					if ( $config['enabled'] && ! empty( $config['settings']['legacy_enabled'] ) ) {
-						self::legacy( $s, $config ); }
+					do_action( 'vws_crm_trial_worker_extension_v1', $s, $config );
 					self::deliver( $s );
 					VWS_Lifecycle_Portal::cleanup_codes();
 				}
@@ -159,43 +158,6 @@ class VWS_Lifecycle_Notifications {
 			}
 			$error     = VWliveSupport::notifyContact( (int) $contact->id, strtr( $subject, $vars ), strtr( $message, $vars ), $options, true, 0, '', 'account' );
 			$s->query( 'UPDATE vws_lifecycle_outbox SET state=?,sent_at=IF(?="sent",UNIX_TIMESTAMP(),0) WHERE event_key=? AND state="sending"', 'sss', array( $error ? 'failed' : 'sent', $error ? 'failed' : 'sent', $event['event_key'] ) );
-		}
-	}
-	/** Global UTC budget applies to actual suspensions, never a page load or preview. */
-	public static function legacy( VWS_Lifecycle_Store $s, array $config ) {
-		$plan  = (int) ( $config['settings']['free_plan'] ?? 0 );
-		$days  = (int) ( $config['settings']['legacy_days'] ?? 90 );
-		$limit = (int) ( $config['settings']['legacy_daily'] ?? 10 );
-		if ( $days < 1 || $limit < 1 ) {
-			return; }
-		$rows = $s->query( 'SELECT a.id FROM accounts a LEFT JOIN vws_lifecycle_records r ON r.object_kind="account" AND r.object_id=a.id WHERE a.planId=? AND a.lastActivityAt>0 AND a.lastActivityAt<=UNIX_TIMESTAMP()-? AND r.object_id IS NULL ORDER BY a.lastActivityAt ASC,a.id ASC LIMIT 50', 'ii', array( $plan, $days * VWS_Lifecycle_Policy::DAY ) )['rows'];
-		foreach ( $rows as $row ) {
-			$id = (int) $row['id'];
-			$a  = $s->account( $id );
-			$s->locks(
-				array( 'account:' . $id, 'contact:' . $a['contactId'], 'domain:' . $a['domain'] ),
-				function () use ( $s, $id, $days, $limit, $plan ) {
-					$s->transaction(
-						function () use ( $s, $id, $days, $limit, $plan ) {
-							$a     = $s->account( $id, 0, true );
-							$claim = $s->query( 'SELECT * FROM vws_lifecycle_domains WHERE domain=? AND account_id=? AND contact_id=?', 'sii', array( $a['domain'], $id, (int) $a['contactId'] ) )['rows'][0] ?? null;
-							$p     = VWS_Lifecycle_Policy::from_properties( $a['plan_properties'] );
-							if ( ! $claim || ! $claim['verified_at'] || is_wp_error( $p ) || ! $p['enabled'] || (int) $a['planId'] !== $plan || ! $s->legacy_candidate( $a, $days ) ) {
-								return; }
-							$day = gmdate( 'Y-m-d', $s->now() );
-							$s->query( 'INSERT IGNORE INTO vws_lifecycle_budgets (kind,day,used) VALUES ("legacy",?,0)', 's', array( $day ) );
-							$budget = $s->query( 'UPDATE vws_lifecycle_budgets SET used=used+1 WHERE kind="legacy" AND day=? AND used<?', 'si', array( $day, $limit ) );
-							if ( 1 !== $budget['affected'] ) {
-								return; }
-							$now = $s->now();
-							$s->query( 'INSERT INTO vws_lifecycle_records (object_kind,object_id,plan_id,contact_id,state,pause_reason,starts_at,expires_at,verified_at,domain,policy,details,created,updated) VALUES ("account",?,?,?,"paused","inactive",?,?,?,?,?,"{}",?,?)', 'iiiiiissii', array( $id, $plan, (int) $a['contactId'], (int) $a['lastActivityAt'], $now - 1, (int) $claim['verified_at'], $a['domain'], wp_json_encode( $p ), $now, $now ) );
-							$r     = $s->record( 'account', $id );
-							$state = $s->status( $a, $r );
-							$s->queue( $r, 'suspension', $state['due_at'] );
-						}
-					);
-				}
-			);
 		}
 	}
 }

@@ -113,6 +113,15 @@ class VWS_Service_Notifications {
 			/* No customer mutation is replayed. */ }
 	}
 
+	/** Notify from exact pre- and post-commit properties in a bulk editor. */
+	public static function emit_plan_properties( int $id, $before, string $after ) {
+		try {
+			do_action( 'vws_crm_plan_changed_v1', $id, array( 'keys' => self::keys( $before ) ), array( 'keys' => self::keys( $after ) ) );
+		} catch ( Throwable $error ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- Notifications are advisory.
+			// A committed plan edit must not be replayed if a listener fails.
+		}
+	}
+
 	/** Committed account mutation hook. */
 	public static function account_changed( $id, $before, $after ) {
 		self::changed( 'account', $id, $before, $after ); }

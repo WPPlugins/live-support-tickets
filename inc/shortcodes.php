@@ -62,6 +62,24 @@ protected static function normalizeStreamName($name) {
 }
 
 /**
+ * Resolve private preview policy before exposing stream URLs.
+ *
+ * A known restriction takes precedence over extension-provided status.
+ */
+private static function channelPreviewMode( $account, $stream, $restricted = false ) {
+	if ( $restricted ) {
+		return 'restricted';
+	}
+	$mode = apply_filters( 'vws_crm_stream_preview_mode_v1', null, $account, $stream );
+	return in_array( $mode, array( 'public', 'restricted', 'pending', 'unavailable' ), true ) ? $mode : null;
+}
+
+private static function channelPreviewLinks( $account, $stream, $mode ) {
+	$html = 'public' === $mode ? '' : '<div class="ui info message">' . esc_html__( 'Sign in to the streaming site as the channel owner or an administrator to preview this channel.', 'live-support-tickets' ) . '</div>';
+	return apply_filters( 'vws_crm_stream_preview_links_v1', $html, $account, $stream, $mode );
+}
+
+/**
  * Render channel view section with DASH/HLS player and stream URLs
  * @param array $account Account data
  * @param array $properties Account properties
@@ -85,6 +103,11 @@ private static function renderChannelView($account, $properties, $channelName, $
 	}
 	$htmlCode .= '</div>';
 	$htmlCode .= '</h3>';
+	$privacy = self::channelPreviewMode( $account, $channelId );
+	if ( null !== $privacy ) {
+		$htmlCode .= self::channelPreviewLinks( $account, $channelId, $privacy );
+		if ( 'public' !== $privacy ) return $htmlCode . '</div>';
+	}
 	
 	// Back button
 	$backUrlParams = array(
@@ -408,8 +431,7 @@ static function videowhisper_support_schedule( $atts )
 		$current_user = wp_get_current_user();
 		$email = $current_user->user_email;
 		$table_contacts = $wpdb->prefix . 'vws_contacts';
-		$sqlS = $wpdb->prepare("SELECT * FROM `$table_contacts` WHERE contact = %s AND type = 'email' LIMIT 1", $email);
-		$contact = $wpdb->get_row( $sqlS );
+		$contact = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM %i WHERE contact = %s AND type = 'email' LIMIT 1", $table_contacts, $email ) );
 		$contactId = $contact ? intval($contact->id) : 0;
 		if (!$contactId) {
 			return '<p>' . __( 'Contact not found for current user.', 'live-support-tickets' ) . '</p>';
@@ -420,7 +442,7 @@ static function videowhisper_support_schedule( $atts )
 		return '<p>Remote accounts are disabled. Admin did not configure accounts_db and accounts_host in settings.</p>';
 	}
 
-	$mysqli = new \mysqli($options['accounts_host'], $options['accounts_user'], $options['accounts_pass'], $options['accounts_db'], $options['accounts_port']);
+	$mysqli = self::openAccountsDatabase( $options );
 
 	if ($mysqli->connect_error) {
 		return '<BR><font color="red">Database connection failed: ' . esc_html($mysqli->connect_error) . '</font>';
@@ -678,7 +700,13 @@ static function videowhisper_support_schedule( $atts )
 				'watch' => urlencode($fileName),
 				'nonce' => wp_create_nonce('watch_schedule')
 			), get_permalink());
-			$htmlCode .= '<a class="ui button mini blue" href="' . esc_url($watchUrl) . '"><i class="play icon"></i>Watch</a> ';
+			$privacy = self::channelPreviewMode( $account, pathinfo( $fileName, PATHINFO_FILENAME ) );
+			if ( null !== $privacy && 'public' !== $privacy ) {
+				if ( in_array( $privacy, array( 'restricted', 'pending' ), true ) ) $htmlCode .= '<span class="ui orange label">' . esc_html__( 'Restricted', 'live-support-tickets' ) . '</span>';
+				$htmlCode .= self::channelPreviewLinks( $account, pathinfo( $fileName, PATHINFO_FILENAME ), $privacy );
+			} else {
+				$htmlCode .= '<a class="ui button mini blue" href="' . esc_url($watchUrl) . '"><i class="play icon"></i>Watch</a> ';
+			}
 			
 			// Reload button - forces server-side schedule reload and restart
 			$htmlCode .= '<button class="ui button mini teal reload-schedule-btn" data-file="' . esc_attr($fileName) . '" title="Reload schedule from server and update status">';
@@ -779,8 +807,7 @@ static function videowhisper_support_schedule_editor( $atts )
 		$current_user = wp_get_current_user();
 		$email = $current_user->user_email;
 		$table_contacts = $wpdb->prefix . 'vws_contacts';
-		$sqlS = $wpdb->prepare("SELECT * FROM `$table_contacts` WHERE contact = %s AND type = 'email' LIMIT 1", $email);
-		$contact = $wpdb->get_row( $sqlS );
+		$contact = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM %i WHERE contact = %s AND type = 'email' LIMIT 1", $table_contacts, $email ) );
 		$contactId = $contact ? intval($contact->id) : 0;
 		if (!$contactId) {
 			return '<p>' . __( 'Contact not found for current user.', 'live-support-tickets' ) . '</p>';
@@ -791,7 +818,7 @@ static function videowhisper_support_schedule_editor( $atts )
 		return '<p>Remote accounts are disabled. Admin did not configure accounts_db and accounts_host in settings.</p>';
 	}
 
-	$mysqli = new \mysqli($options['accounts_host'], $options['accounts_user'], $options['accounts_pass'], $options['accounts_db'], $options['accounts_port']);
+	$mysqli = self::openAccountsDatabase( $options );
 
 	if ($mysqli->connect_error) {
 		return '<BR><font color="red">Database connection failed: ' . esc_html($mysqli->connect_error) . '</font>';
@@ -1055,8 +1082,7 @@ static function videowhisper_support_account_stats( $atts )
 			if (!$current_user || !$current_user->ID) return 'Not permitted!';
 
 			$table_contacts = $wpdb->prefix . 'vws_contacts';
-			$sqlS = $wpdb->prepare("SELECT * FROM `$table_contacts` WHERE uid = %d LIMIT 1", $current_user->ID);
-			$contact = $wpdb->get_row( $sqlS );
+			$contact = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM %i WHERE uid = %d LIMIT 1", $table_contacts, $current_user->ID ) );
 			$atts['contact_id'] = $contact ? intval($contact->id) : 0;
 			if (!$atts['contact_id']) {
 				return '<p>' . __( 'Contact not found for current user.', 'live-support-tickets' ) . '</p>';
@@ -1068,7 +1094,7 @@ static function videowhisper_support_account_stats( $atts )
 		return '<p>Remote accounts are disabled. Admin did not configure accounts_db and accounts_host in settings.</p>';
 	}
 
-	$accountsDB = new \mysqli($options['accounts_host'], $options['accounts_user'], $options['accounts_pass'], $options['accounts_db'], $options['accounts_port']);
+	$accountsDB = self::openAccountsDatabase( $options );
 
 	if ($accountsDB->connect_error) {
 		return '<p>' . esc_html__( 'Account statistics are temporarily unavailable. Please contact support.', 'live-support-tickets' ) . '</p>';
@@ -1570,7 +1596,7 @@ function vws_settings()
 	}
 
 	if ( ! empty( $options['accountsAPI'] ) ) {
-		$accountsDB = new \mysqli( $options['accounts_host'], $options['accounts_user'], $options['accounts_pass'], $options['accounts_db'], $options['accounts_port'] );
+		$accountsDB = self::openAccountsDatabase( $options );
 		if ( ! $accountsDB->connect_error ) {
 			$stmt = $accountsDB->prepare( 'SELECT `id` FROM `accounts` WHERE `token` = ? LIMIT 1' );
 			if ( $stmt ) {
@@ -2041,8 +2067,7 @@ static function after_setup_theme_redirect() {
 				//check if contact exists 
 				global $wpdb;
 				$table_contacts = $wpdb->prefix . 'vws_contacts';
-				$sqlS = $wpdb->prepare("SELECT * FROM `$table_contacts` WHERE contact = %s AND type = 'email' LIMIT 1", $email);
-				$contact = $wpdb->get_row( $sqlS );
+				$contact = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM %i WHERE contact = %s AND type = 'email' LIMIT 1", $table_contacts, $email ) );
 
 				if (!$contact) $error .= '<p>'. __('Contact not found for :', 'live-support-tickets') . ' ' . esc_html( $email ) . '</p>';
 				else
@@ -2320,7 +2345,7 @@ $htmlCode .= '<br/></form>';
 			return $silent ? '' : esc_html__( 'No contact found!', 'live-support-tickets' );
 		}
 
-		$accountsDB = new \mysqli( $options['accounts_host'], $options['accounts_user'], $options['accounts_pass'], $options['accounts_db'], $options['accounts_port'] );
+		$accountsDB = self::openAccountsDatabase( $options );
 		if ( $accountsDB->connect_error ) {
 			return $silent ? '' : '<div class="ui message error">' . esc_html__( 'Database connection failed.', 'live-support-tickets' ) . '</div>';
 		}
@@ -2424,7 +2449,49 @@ $htmlCode .= '<br/></form>';
 
 	/** Account sections execute only the selected owned view. */
 	static function videowhisper_support_accounts( $atts ) {
-		return \VWS_Billing_Customer::accounts( $atts );
+		if ( ! is_user_logged_in() ) {
+			try {
+				$portal = \VWS_Lifecycle_Portal::render();
+			} catch ( \VWS_Lifecycle_Error $error ) {
+				$portal = '<p>' . esc_html( $error->getMessage() ) . '</p>';
+			}
+			return $portal . self::videowhisper_support_accounts_content( $atts );
+		}
+		nocache_headers();
+		self::enqueueUI( array( 'css' => self::getFomanticComponents( 'accounts_css' ), 'js' => array() ) );
+		wp_enqueue_style( 'vws-customer-accounts', plugins_url( 'static/css/customer-accounts.css', dirname( __DIR__ ) . '/live-support-tickets.php' ), array(), VWLS_VERSION );
+		$sections = array(
+			'accounts' => array(
+				'label' => __( 'Accounts', 'live-support-tickets' ),
+				'render' => static fn() => \VWS_Accounts_Portal::accounts( $atts ),
+			),
+			'organization' => array(
+				'label' => __( 'Organization', 'live-support-tickets' ),
+				'render' => static fn() => \VWS_Lifecycle_Customer::organization()
+					. apply_filters( 'vws_crm_account_organization_panel_v1', self::videowhisper_support_organization( array() ) ),
+			),
+		);
+		/** Add owned account sections. Only the selected section renders. */
+		$extensions = apply_filters( 'vws_crm_account_sections_v1', array() );
+		foreach ( (array) $extensions as $key => $section ) {
+			if ( is_string( $key ) && sanitize_key( $key ) === $key && is_string( $section['label'] ?? null ) && is_callable( $section['render'] ?? null ) ) {
+				$sections += array( $key => $section );
+			}
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only tab selection.
+		$tab = isset( $_GET['vws_account_tab'] ) && is_string( $_GET['vws_account_tab'] ) ? sanitize_key( wp_unslash( $_GET['vws_account_tab'] ) ) : 'accounts';
+		if ( 'installs' === $tab ) {
+			$tab = 'organization';
+		}
+		if ( ! isset( $sections[ $tab ] ) ) {
+			$tab = 'accounts';
+		}
+		$base = remove_query_arg( array( 'vws_account_tab', 'statistics', 'nonce', 'schedule', 'watch', 'edit', 'streams', 'restream', 'test', 'editAccount', 'editOrg', 'orgNonce', 'accounts_page', 'account_search', 'restreams', 'testStream', 'configureApps', 'status', 'resetPin', 'vws_trial_account', 'trial_page', 'pro_saved', 'pro_install_plugin', 'pro_install_page' ) );
+		$html = '<div class="vws-customer-accounts"><nav class="ui top attached tabular menu vws-accounts-tabs" aria-label="' . esc_attr__( 'Account sections', 'live-support-tickets' ) . '">';
+		foreach ( $sections as $key => $section ) {
+			$html .= '<a class="item' . ( $key === $tab ? ' active' : '' ) . '" ' . ( $key === $tab ? 'aria-current="page" ' : '' ) . 'href="' . esc_url( add_query_arg( 'vws_account_tab', $key, $base ) ) . '">' . esc_html( $section['label'] ) . '</a>';
+		}
+		return $html . '</nav><section class="ui bottom attached segment vws-accounts-panel">' . ( $sections[ $tab ]['render'] )() . '</section></div>';
 	}
 
 	static function videowhisper_support_accounts_content ($atts)
@@ -2462,7 +2529,7 @@ $htmlCode .= '<br/></form>';
 			//if database name is set, test connection and list tables with row count
 			if ($options['accounts_db'] && $options['accounts_host'])
 			{
-				$accountsDB = new \mysqli($options['accounts_host'], $options['accounts_user'], $options['accounts_pass'], $options['accounts_db'], $options['accounts_port']);
+				$accountsDB = self::openAccountsDatabase( $options );
 				if ($accountsDB->connect_error) $htmlCode .= '<BR><font color="red">Database connection failed: ' . $accountsDB->connect_error . '</font>';
 				else
 				{
@@ -2651,9 +2718,13 @@ $htmlCode .= '<br/></form>';
 									$htmlCode .= '<td>' . esc_html($audioInfo) . '</td>';
 									$htmlCode .= '<td><i class="eye icon"></i> ' . intval($viewers) . '</td>';
 									$htmlCode .= '<td>';
-									$htmlCode .= '<a href="' . esc_url($watchUrl) . '" class="ui button primary mini"><i class="play icon"></i> Watch</a>';
-									if ($playbackPin) {
-										$htmlCode .= ' <span class="ui label">PIN: ' . esc_html($playbackPin) . '</span>';
+									$privacy = self::channelPreviewMode( $account, $streamName, true === ( $stream['restricted'] ?? false ) );
+									if ( null !== $privacy && 'public' !== $privacy ) {
+										if ( in_array( $privacy, array( 'restricted', 'pending' ), true ) ) $htmlCode .= '<span class="ui orange label">' . esc_html__( 'Restricted', 'live-support-tickets' ) . '</span>';
+										$htmlCode .= self::channelPreviewLinks( $account, $streamName, $privacy );
+									} else {
+										$htmlCode .= '<a href="' . esc_url($watchUrl) . '" class="ui button primary mini"><i class="play icon"></i> Watch</a>';
+										if ($playbackPin) $htmlCode .= ' <span class="ui label">PIN: ' . esc_html($playbackPin) . '</span>';
 									}
 									$htmlCode .= '</td>';
 									$htmlCode .= '</tr>';
@@ -2775,6 +2846,11 @@ $htmlCode .= '<br/></form>';
 						$backUrl = remove_query_arg(array('play', 'play_nonce'));
 						$htmlCode .= '<a href="' . esc_url($backUrl) . '" class="ui button"><i class="arrow left icon"></i> Back to Restreams List</a>';
 						$htmlCode .= '<br><br>';
+						$privacy = self::channelPreviewMode( $account, $playingStream );
+						if ( null !== $privacy ) {
+							$htmlCode .= self::channelPreviewLinks( $account, $playingStream, $privacy );
+							if ( 'public' !== $privacy ) return $htmlCode . '</div>';
+						}
 						
 						// Render the player using the shortcode
 						$playerShortcode = '[videowhisper_support_restream account="' . esc_attr($account['name']) . '" stream="' . esc_attr($playingStream) . '" pin="' . esc_attr($broadcastPin) . '" admin="1" width="100%" height="500px"]';
@@ -2954,6 +3030,13 @@ $htmlCode .= '<br/></form>';
 								$playbackPin = $properties['playbackPin'] ?? '';
 								$broadcastPin = $properties['broadcastPin'] ?? '';
 								$htmlCode .= '<td>';
+								$privacy = self::channelPreviewMode( $account, $streamKey, true === ( $rs['restricted'] ?? false ) );
+								if ( null !== $privacy && 'public' !== $privacy ) {
+									if ( in_array( $privacy, array( 'restricted', 'pending' ), true ) ) $htmlCode .= '<span class="ui orange label">' . esc_html__( 'Restricted', 'live-support-tickets' ) . '</span>';
+									$htmlCode .= self::channelPreviewLinks( $account, $streamKey, $privacy );
+									$htmlCode .= '</td></tr>';
+									continue;
+								}
 								
 								// Play button - reloads page with player view at top
 								if ($broadcastPin) {
@@ -4283,6 +4366,12 @@ static function videowhisper_support_micropayments( $atts )
 
 	$inline = boolval( $atts['inline'] );
 
+	$review = $inline ? null : apply_filters( 'vws_crm_support_view_v1', null );
+	if ( is_string( $review ) ) {
+		return $review;
+	}
+
+
 	// Note: fomantic-ui CSS already enqueued non-blocking by enqueueUIStyles() above
 
 	$k = 0;
@@ -4399,7 +4488,7 @@ static function videowhisper_support_micropayments( $atts )
 	if ( ! empty( $main_js_files ) ) {
 		$filename = $main_js_files[0];
 		$filePath = $static_js_dir . $filename;
-		wp_enqueue_script( 'vw-support-app' . ++$k, $static_js_url . $filename, array(), (string) filemtime( $filePath ), true );
+		wp_enqueue_script( 'vw-support-app' . ++$k, $static_js_url . $filename, array( 'react', 'react-dom', 'react-jsx-runtime' ), (string) filemtime( $filePath ), true );
 	}
 	
 	$htmlCode = '';

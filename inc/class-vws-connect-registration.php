@@ -124,7 +124,7 @@ final class VWS_Connect_Registration {
 	}
 
 	public static function schema( string $slug, array $options ) {
-		$name = VWS_Lifecycle_Bonus::registration_form( $slug, self::form_names( $options ) );
+		$name = VWS_CRM_Connected_Projects::registration_form( $slug, self::form_names( $options ) );
 		$form = $options['forms'][ $name ] ?? null;
 		if ( ! is_array( $form ) || ( isset( $form['fields'] ) && ! is_string( $form['fields'] ) ) ) {
 			return self::unavailable();

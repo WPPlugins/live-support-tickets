@@ -43,7 +43,7 @@ class VWS_Lifecycle_Store {
 			}
 			return new self( $db );
 		} catch ( Throwable $e ) {
-			throw new VWS_Lifecycle_Error( __( 'The account database is unavailable. No lifecycle changes were made.', 'live-support-tickets' ), 'lifecycle_database', 503 );
+			throw new VWS_Lifecycle_Error( __( 'The account database is unavailable. No lifecycle changes were made.', 'live-support-tickets' ), 'lifecycle_database', 503 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 		}
 	}
 
@@ -77,7 +77,7 @@ class VWS_Lifecycle_Store {
 		} catch ( Throwable $e ) {
 			$number   = (int) ( $stmt ? $stmt->errno : $this->db->errno );
 			$conflict = in_array( $number, array( 1062, 1205, 1213 ), true ) || in_array( (int) $e->getCode(), array( 1062, 1205, 1213 ), true );
-			throw new VWS_Lifecycle_Error( $conflict ? __( 'This account or domain changed. Reload and retry.', 'live-support-tickets' ) : __( 'The lifecycle database operation could not be completed.', 'live-support-tickets' ), $conflict ? 'lifecycle_conflict' : 'lifecycle_database', $conflict ? 409 : 503 );
+			throw new VWS_Lifecycle_Error( $conflict ? __( 'This account or domain changed. Reload and retry.', 'live-support-tickets' ) : __( 'The lifecycle database operation could not be completed.', 'live-support-tickets' ), $conflict ? 'lifecycle_conflict' : 'lifecycle_database', $conflict ? 409 : 503 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 		} finally {
 			if ( $stmt ) {
 				$stmt->close();
@@ -105,7 +105,7 @@ class VWS_Lifecycle_Store {
 			if ( $e instanceof VWS_Lifecycle_Error ) {
 				throw $e;
 			}
-			throw new VWS_Lifecycle_Error( __( 'The lifecycle operation was rolled back. Reload before retrying.', 'live-support-tickets' ), 'lifecycle_transaction', 409 );
+			throw new VWS_Lifecycle_Error( __( 'The lifecycle operation was rolled back. Reload before retrying.', 'live-support-tickets' ), 'lifecycle_transaction', 409 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 		} finally {
 			$this->transaction = false;
 		}
@@ -173,19 +173,19 @@ class VWS_Lifecycle_Store {
 			$this->query( 'ALTER TABLE vws_lifecycle_domains ADD COLUMN evidence LONGTEXT NULL' ); }
 		$engine = $this->query( 'SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=?', 's', array( 'accounts' ) )['rows'][0]['ENGINE'] ?? '';
 		if ( 'InnoDB' !== $engine ) {
-			throw new VWS_Lifecycle_Error( __( 'The accounts table requires a reviewed InnoDB migration before trial preparation. Existing data was retained.', 'live-support-tickets' ), 'lifecycle_engine', 409 ); }
+			throw new VWS_Lifecycle_Error( __( 'The accounts table requires a reviewed InnoDB migration before trial preparation. Existing data was retained.', 'live-support-tickets' ), 'lifecycle_engine', 409 ); } // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 		foreach ( array_values( self::TABLES ) as $table ) {
 			$this->require_innodb( $table ); }
 		$this->query( 'INSERT IGNORE INTO vws_lifecycle_config (id,version,enabled,cutover,settings,revision,updated) VALUES (1,1,0,0,?,1,UNIX_TIMESTAMP())', 's', array( '{}' ) );
 	}
 
 	/** Mutating legacy/optional tables must participate in the same durable transaction. */
-	private function require_innodb( string $table ) {
+	public function require_innodb( string $table ) {
 		if ( ! in_array( $table, array_merge( array( 'accounts', 'organizations' ), array_values( self::TABLES ) ), true ) ) {
 			throw new LogicException( 'Invalid transactional table.' ); }
 		$engine = $this->query( 'SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=?', 's', array( $table ) )['rows'][0]['ENGINE'] ?? '';
 		if ( 'InnoDB' !== $engine ) {
-			throw new VWS_Lifecycle_Error( __( 'The lifecycle operation requires InnoDB tables. Ask an administrator to review database preparation; existing data was retained.', 'live-support-tickets' ), 'lifecycle_engine', 409 );
+			throw new VWS_Lifecycle_Error( __( 'The lifecycle operation requires InnoDB tables. Ask an administrator to review database preparation; existing data was retained.', 'live-support-tickets' ), 'lifecycle_engine', 409 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 		}
 	}
 
@@ -221,7 +221,7 @@ class VWS_Lifecycle_Store {
 			); }
 		$settings = json_decode( $row['settings'] ?? '{}', true );
 		if ( ! is_array( $settings ) || (int) ( $row['version'] ?? 0 ) !== 1 || ! in_array( (string) ( $row['enabled'] ?? '' ), array( '0', '1' ), true ) ) {
-			throw new VWS_Lifecycle_Error( __( 'Lifecycle configuration needs administrator review.', 'live-support-tickets' ), 'lifecycle_config', 503 );
+			throw new VWS_Lifecycle_Error( __( 'Lifecycle configuration needs administrator review.', 'live-support-tickets' ), 'lifecycle_config', 503 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 		}
 		return array(
 			'version'  => 1,
@@ -237,7 +237,7 @@ class VWS_Lifecycle_Store {
 	/** Retrieve an enrollment; only internal operations may request the row lock. */
 	public function record( string $kind, int $id, bool $lock = false ) {
 		if ( ! in_array( $kind, array( 'account', 'organization' ), true ) || $id < 1 ) {
-			throw new VWS_Lifecycle_Error( __( 'Invalid lifecycle object.', 'live-support-tickets' ), 'lifecycle_object' );
+			throw new VWS_Lifecycle_Error( __( 'Invalid lifecycle object.', 'live-support-tickets' ), 'lifecycle_object' ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 		}
 		$row = $this->query( 'SELECT * FROM vws_lifecycle_records WHERE object_kind=? AND object_id=?' . ( $lock ? ' FOR UPDATE' : '' ), 'si', array( $kind, $id ) )['rows'][0] ?? null;
 		if ( ! $row ) {
@@ -251,7 +251,7 @@ class VWS_Lifecycle_Store {
 		$row['policy']      = json_decode( $row['policy'], true );
 		$row['details']     = json_decode( $row['details'], true );
 		if ( is_wp_error( VWS_Lifecycle_Policy::snapshot( $row['policy'] ) ) || ! is_array( $row['details'] ) ) {
-			throw new VWS_Lifecycle_Error( __( 'This trial record needs administrator review.', 'live-support-tickets' ), 'lifecycle_record', 503 );
+			throw new VWS_Lifecycle_Error( __( 'This trial record needs administrator review.', 'live-support-tickets' ), 'lifecycle_record', 503 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 		}
 		if ( 'account' === $kind ) {
 			$activity                = $this->query( 'SELECT lastActivityAt FROM accounts WHERE id=?', 'i', array( $id ) )['rows'][0] ?? array();
@@ -264,12 +264,12 @@ class VWS_Lifecycle_Store {
 	public function account( int $id, int $contact_id = 0, bool $lock = false ) {
 		$row = $this->query( 'SELECT a.*,p.id AS native_plan_id,p.properties AS plan_properties,p.name AS plan_name FROM accounts a LEFT JOIN plans p ON p.id=a.planId WHERE a.id=?' . ( $lock ? ' FOR UPDATE' : '' ), 'i', array( $id ) )['rows'][0] ?? null;
 		if ( ! $row || ( $contact_id && (int) $row['contactId'] !== $contact_id ) ) {
-			throw new VWS_Lifecycle_Error( __( 'Account access denied.', 'live-support-tickets' ), 'lifecycle_owner', 403 );
+			throw new VWS_Lifecycle_Error( __( 'Account access denied.', 'live-support-tickets' ), 'lifecycle_owner', 403 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 		}
 		$row['properties']      = json_decode( $row['properties'] ?: '{}', true );
 		$row['plan_properties'] = VideoWhisper_Streaming_Properties_V1::normalize( json_decode( $row['plan_properties'] ?: '{}', true ) );
 		if ( ! is_array( $row['properties'] ) || ! is_array( $row['plan_properties'] ) ) {
-			throw new VWS_Lifecycle_Error( __( 'Account properties need administrator review.', 'live-support-tickets' ), 'lifecycle_properties', 503 );
+			throw new VWS_Lifecycle_Error( __( 'Account properties need administrator review.', 'live-support-tickets' ), 'lifecycle_properties', 503 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 		}
 		return $row;
 	}
@@ -323,7 +323,7 @@ class VWS_Lifecycle_Store {
 		$values  = array( $record['state'], $record['pause_reason'], (int) $record['expires_at'], (int) $record['renewed_at'], (int) $record['renewals'], (int) $record['verified_at'], (int) $record['self_paused'], wp_json_encode( $record['details'] ), $record['object_kind'], (int) $record['object_id'], $expected_revision );
 		$changed = $this->query( 'UPDATE vws_lifecycle_records SET state=?,pause_reason=?,expires_at=?,renewed_at=?,renewals=?,verified_at=?,self_paused=?,details=?,revision=revision+1,updated=UNIX_TIMESTAMP() WHERE object_kind=? AND object_id=? AND revision=?', 'ssiiiiissii', $values );
 		if ( 1 !== $changed['affected'] ) {
-			throw new VWS_Lifecycle_Error( __( 'This trial changed. Reload before continuing.', 'live-support-tickets' ), 'lifecycle_conflict', 409 );
+			throw new VWS_Lifecycle_Error( __( 'This trial changed. Reload before continuing.', 'live-support-tickets' ), 'lifecycle_conflict', 409 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 		}
 		return $this->record( $record['object_kind'], (int) $record['object_id'] );
 	}
@@ -333,7 +333,7 @@ class VWS_Lifecycle_Store {
 		$account    = $this->account( $account_id );
 		$normalized = VWS_Lifecycle_Policy::domain( $domain );
 		if ( is_wp_error( $normalized ) || empty( $policy['enabled'] ) || ! $this->config()['enabled'] ) {
-			throw new VWS_Lifecycle_Error( __( 'Trial enrollment is disabled or the domain is invalid.', 'live-support-tickets' ), 'lifecycle_disabled', 409 );
+			throw new VWS_Lifecycle_Error( __( 'Trial enrollment is disabled or the domain is invalid.', 'live-support-tickets' ), 'lifecycle_disabled', 409 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 		}
 		return $this->locks(
 			array( 'contact:' . $account['contactId'], 'domain:' . $normalized ),
@@ -342,7 +342,7 @@ class VWS_Lifecycle_Store {
 					function () use ( $account, $policy, $normalized, $verified, $attestation ) {
 						$current = $this->account( (int) $account['id'], (int) $account['contactId'], true );
 						if ( (int) $current['planId'] !== (int) $account['planId'] || $this->record( 'account', (int) $account['id'], true ) ) {
-								throw new VWS_Lifecycle_Error( __( 'This account already has trial history or its plan changed. Review it before enrollment.', 'live-support-tickets' ), 'lifecycle_history', 409 );
+								throw new VWS_Lifecycle_Error( __( 'This account already has trial history or its plan changed. Review it before enrollment.', 'live-support-tickets' ), 'lifecycle_history', 409 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 						}
 						if ( $verified ) {
 							$this->claim( $normalized, (int) $account['id'], (int) $account['contactId'], $attestation ); }
@@ -357,10 +357,13 @@ class VWS_Lifecycle_Store {
 	}
 
 	/** Must be called under the contact/domain locks and a transaction. */
-	public function claim( string $domain, int $account_id, int $contact_id, string $evidence = '' ) {
+	public function claim( string $domain, int $account_id, int $contact_id, string $evidence = '', bool $project = false ) {
 		$existing = $this->query( 'SELECT * FROM vws_lifecycle_domains WHERE domain=? FOR UPDATE', 's', array( $domain ) )['rows'][0] ?? null;
-		if ( $existing && ( (int) $existing['account_id'] !== $account_id || (int) $existing['contact_id'] !== $contact_id ) ) {
-			throw new VWS_Lifecycle_Error( __( 'This domain already has account history. Use the existing account or ask support to review ownership.', 'live-support-tickets' ), 'lifecycle_domain_claim', 409 );
+		if ( $existing && ( (int) $existing['contact_id'] !== $contact_id || ( ! $project && (int) $existing['account_id'] !== $account_id ) ) ) {
+			throw new VWS_Lifecycle_Error( __( 'This domain already has account history. Use the existing account or ask support to review ownership.', 'live-support-tickets' ), 'lifecycle_domain_claim', 409 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
+		}
+		if ( $existing && $project && (int) $existing['account_id'] !== $account_id ) {
+			$this->account( (int) $existing['account_id'], $contact_id );
 		}
 		if ( ! $existing ) {
 			$this->query(
@@ -386,27 +389,37 @@ class VWS_Lifecycle_Store {
 		return $this->locks(
 			array( 'contact:' . $contact_id, 'domain:' . $domain ),
 			function () use ( $account_id, $contact_id, $domain, $proof ) {
-				return $this->transaction(
-					function () use ( $account_id, $contact_id, $domain, $proof ) {
-						$a = $this->account( $account_id, $contact_id, true );
-						$r = $this->record( 'account', $account_id, true );
-						if ( ! $r || $r['contact_id'] !== $contact_id || $domain !== $r['domain'] || (int) $a['planId'] !== $r['plan_id'] || ! $this->config()['enabled'] ) {
-								throw new VWS_Lifecycle_Error( __( 'The trial or domain changed. Reload before verification.', 'live-support-tickets' ), 'lifecycle_conflict', 409 );
-						}
-						$this->claim( $domain, $account_id, $contact_id, $proof );
-						if ( $r['verified_at'] ) {
-							return $r; }
-						$now                   = $this->now();
-						$r['verified_at']      = $now;
-						$r['expires_at']       = $now + $r['policy']['initial_days'] * VWS_Lifecycle_Policy::DAY;
-						$r['renewed_at']       = $now;
-						$r['state']            = 'active';
-						$r['details']['proof'] = $proof;
-						return $this->save_record( $r, $r['revision'] );
-					}
-				);
+				return $this->transaction( function () use ( $account_id, $contact_id, $domain, $proof ) {
+					return $this->verify_proven_account( $account_id, $contact_id, $domain, $proof );
+				} );
 			}
 		);
+	}
+
+	/** Caller holds the domain/contact locks and the account transaction after site proof. */
+	public function verify_proven_account( int $account_id, int $contact_id, string $domain, string $proof ) {
+		$account = $this->account( $account_id, $contact_id, true );
+		$record = $this->record( 'account', $account_id, true );
+		if ( ! $record || $record['contact_id'] !== $contact_id || $domain !== $record['domain'] || (int) $account['planId'] !== $record['plan_id'] || ! $this->config()['enabled'] ) {
+			throw new VWS_Lifecycle_Error( __( 'The trial or domain changed. Reload before verification.', 'live-support-tickets' ), 'lifecycle_conflict', 409 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
+		}
+		$project = $record['details']['project_plugin'] ?? null;
+		if ( is_string( $project ) && '' !== $project ) {
+			$existing = $this->existing_domain_project( $domain, $contact_id, $account['name'], $project );
+			if ( (int) ( $existing['id'] ?? 0 ) !== $account_id ) {
+				throw new VWS_Lifecycle_Error( __( 'The trial project changed. Reload before verification.', 'live-support-tickets' ), 'lifecycle_conflict', 409 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
+			}
+		}
+		$this->claim( $domain, $account_id, $contact_id, $proof, ! empty( $project ) );
+		if ( $record['verified_at'] ) return $record;
+
+		$now = $this->now();
+		$record['verified_at'] = $now;
+		$record['expires_at'] = $now + $record['policy']['initial_days'] * VWS_Lifecycle_Policy::DAY;
+		$record['renewed_at'] = $now;
+		$record['state'] = 'active';
+		$record['details']['proof'] = $proof;
+		return $this->save_record( $record, $record['revision'] );
 	}
 
 	/** Compatibility count of this contact's active free and trial projects. */
@@ -417,7 +430,7 @@ class VWS_Lifecycle_Store {
 	/** Exactly-once trial mutation. WordPress conversation completion retries this same receipt. */
 	public function mutate( int $account_id, int $contact_id, string $operation, string $request_id, array $input, bool $administrator = false ) {
 		if ( $contact_id < 1 || ! in_array( $operation, array( 'renew', 'pause', 'resume' ), true ) || ! preg_match( '/\A[a-f0-9-]{36}\z/', $request_id ) ) {
-			throw new VWS_Lifecycle_Error( __( 'Invalid lifecycle request. Reload the form.', 'live-support-tickets' ), 'lifecycle_request' );
+			throw new VWS_Lifecycle_Error( __( 'Invalid lifecycle request. Reload the form.', 'live-support-tickets' ), 'lifecycle_request' ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 		}
 		if ( 'renew' !== $operation ) {
 			return $this->control( $account_id, $contact_id, $operation, $request_id, $input, $administrator ); }
@@ -436,7 +449,7 @@ class VWS_Lifecycle_Store {
 						$prior = $this->query( 'SELECT * FROM vws_lifecycle_operations WHERE request_key=? FOR UPDATE', 's', array( $key ) )['rows'][0] ?? null;
 						if ( $prior ) {
 							if ( ! hash_equals( $prior['input_hash'], $hash ) ) {
-								throw new VWS_Lifecycle_Error( __( 'This request identifier was already used for another change.', 'live-support-tickets' ), 'lifecycle_replay', 409 ); }
+								throw new VWS_Lifecycle_Error( __( 'This request identifier was already used for another change.', 'live-support-tickets' ), 'lifecycle_replay', 409 ); } // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 							return array(
 								'key'      => $key,
 								'record'   => json_decode( $prior['result'], true ),
@@ -444,10 +457,10 @@ class VWS_Lifecycle_Store {
 							);
 						}
 						if ( ! $this->config()['enabled'] ) {
-							throw new VWS_Lifecycle_Error( __( 'Trial actions are not enabled.', 'live-support-tickets' ), 'lifecycle_disabled', 409 ); }
+							throw new VWS_Lifecycle_Error( __( 'Trial actions are not enabled.', 'live-support-tickets' ), 'lifecycle_disabled', 409 ); } // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 						$r = $this->record( 'account', $account_id, true );
 						if ( ! empty( $r['details']['connect_bonus'] ) ) {
-							throw new VWS_Lifecycle_Error( __( 'Bonus plans are one-time offers and cannot be renewed.', 'live-support-tickets' ), 'lifecycle_bonus_renew', 409 );
+							throw new VWS_Lifecycle_Error( __( 'Bonus plans are one-time offers and cannot be renewed.', 'live-support-tickets' ), 'lifecycle_bonus_renew', 409 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 						}
 						if ( ! $r || $r['contact_id'] !== $contact_id || $r['plan_id'] !== (int) $a['planId'] || $this->self_paused( $account_id, $contact_id ) || VWliveSupport::accountIsSuspended(
 							array(
@@ -455,11 +468,11 @@ class VWS_Lifecycle_Store {
 								'meta'       => $a['meta'] ?? '',
 							)
 						) ) {
-							throw new VWS_Lifecycle_Error( __( 'This action cannot change an independent suspension or a paid plan.', 'live-support-tickets' ), 'lifecycle_plan', 409 ); }
+							throw new VWS_Lifecycle_Error( __( 'This action cannot change an independent suspension or a paid plan.', 'live-support-tickets' ), 'lifecycle_plan', 409 ); } // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 						if ( 'renew' === $operation ) {
 							$next = VWS_Lifecycle_Policy::renewal( $r, $r['policy'], $this->now(), (int) $a['planId'], $administrator, $input['days'] ?? null );
 							if ( is_wp_error( $next ) ) {
-								throw new VWS_Lifecycle_Error( $next->get_error_message(), 'lifecycle_renewal', 409 ); }
+								throw new VWS_Lifecycle_Error( $next->get_error_message(), 'lifecycle_renewal', 409 ); } // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 							if ( ! $administrator ) { VWS_Account_Quota::admit( $this, $contact_id, $input['free_limit'] ?? $r['policy']['free_limit'], $account_id ); }
 							$r = $next;
 						}
@@ -482,55 +495,104 @@ class VWS_Lifecycle_Store {
 		);
 	}
 
+	/** Check the established domain owner before resolving an optional product-specific account. */
+	private function existing_domain_project( string $domain, int $contact_id, ?string $preferred_name, ?string $plugin ): ?array {
+		$claim = $this->query( 'SELECT account_id,contact_id FROM vws_lifecycle_domains WHERE domain=? FOR UPDATE', 's', array( $domain ) )['rows'][0] ?? null;
+		if ( $claim ) {
+			if ( (int) $claim['contact_id'] !== $contact_id ) {
+				throw new VWS_Lifecycle_Error( __( 'This domain needs an ownership review. Contact support or use the existing account.', 'live-support-tickets' ), 'lifecycle_domain_claim', 409 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
+			}
+			$anchor = $this->account( (int) $claim['account_id'], $contact_id );
+			if ( null === $preferred_name ) return $anchor;
+		}
+
+		$existing = $this->query( 'SELECT a.id,a.contactId,a.domain,r.object_id AS enrollment,r.verified_at FROM accounts a LEFT JOIN vws_lifecycle_records r ON r.object_kind="account" AND r.object_id=a.id WHERE a.domain=? OR BINARY a.name=BINARY ? LIMIT 101', 'ss', array( $domain, $domain ) )['rows'];
+		if ( count( $existing ) > 100 ) {
+			throw new VWS_Lifecycle_Error( __( 'This domain needs an administrator ownership review.', 'live-support-tickets' ), 'lifecycle_domain_review', 409 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
+		}
+		foreach ( $existing as $account ) {
+			if ( (int) $account['contactId'] === $contact_id ) {
+				if ( null === $preferred_name ) return $this->account( (int) $account['id'], $contact_id );
+				continue;
+			}
+			if ( ! $account['enrollment'] || $account['verified_at'] ) {
+				throw new VWS_Lifecycle_Error( __( 'An existing account may use this domain. Contact support to review it.', 'live-support-tickets' ), 'lifecycle_domain_review', 409 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
+			}
+		}
+
+		$legacy = $this->query( 'SELECT a.id,a.contactId,a.name,a.meta,a.properties FROM accounts a LEFT JOIN vws_lifecycle_records r ON r.object_kind="account" AND r.object_id=a.id WHERE a.domain="" AND r.object_id IS NULL ORDER BY a.id LIMIT 5001' )['rows'];
+		if ( count( $legacy ) > 5000 ) {
+			throw new VWS_Lifecycle_Error( __( 'Review and index legacy account domains before accepting more trial registrations.', 'live-support-tickets' ), 'lifecycle_domain_inventory', 409 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
+		}
+		foreach ( $legacy as $old ) {
+			if ( null !== $preferred_name && (int) $old['contactId'] === $contact_id ) continue;
+			$meta = json_decode( $old['meta'] ?: '{}', true );
+			$props = json_decode( $old['properties'] ?: '{}', true );
+			foreach ( array( $meta['domain'] ?? '', $old['name'], $props['loginURL'] ?? '' ) as $hint ) {
+				if ( VWS_Lifecycle_Policy::domain( $hint ) === $domain ) {
+					throw new VWS_Lifecycle_Error( __( 'A legacy account may use this domain. Contact support to verify and reuse its history.', 'live-support-tickets' ), 'lifecycle_domain_review', 409 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
+				}
+			}
+		}
+
+		if ( null === $preferred_name ) return null;
+		$prefix = preg_replace( '/^videowhisper-/', '', $plugin ?? '' );
+		$names = $plugin ? array( $prefix . '.' . $domain, $prefix . '.www.' . $domain ) : array( $preferred_name, $preferred_name );
+		$matches = $this->query( 'SELECT a.id,a.contactId,a.domain FROM accounts a LEFT JOIN vws_lifecycle_records r ON r.object_kind="account" AND r.object_id=a.id WHERE a.name IN (?,?) OR (a.domain=? AND r.contact_id=? AND JSON_VALID(r.details) AND JSON_UNQUOTE(JSON_EXTRACT(r.details, "$.project_plugin"))=?) LIMIT 3 FOR UPDATE', 'sssis', array( $names[0], $names[1], $domain, $contact_id, $plugin ?? '' ) )['rows'];
+		if ( ! $matches ) return null;
+		if ( 1 === count( $matches ) && $domain === $matches[0]['domain'] && (int) $matches[0]['contactId'] === $contact_id ) {
+			return $this->account( (int) $matches[0]['id'], $contact_id );
+		}
+		throw new VWS_Lifecycle_Error( __( 'That account name is already in use. Review your accounts or contact support.', 'live-support-tickets' ), 'lifecycle_name', 409 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
+	}
+
 	/** Creation is serialized by owner and domain. Unverified requests never get a domain claim. */
-	public function create( int $contact_id, int $organization_id, string $domain, int $plan_id, array $policy, int $limit ) {
-		if ( ! $this->config()['enabled'] || empty( $policy['enabled'] ) ) {
-			throw new VWS_Lifecycle_Error( __( 'Trial registration is not active.', 'live-support-tickets' ), 'lifecycle_disabled', 409 ); }
+	public function create( int $contact_id, int $organization_id, string $domain, int $plan_id, array $policy, int $limit, ?string $preferred_name = null, ?string $project_plugin = null ) {
+		if ( ! $this->config()['enabled'] ) {
+			throw new VWS_Lifecycle_Error( __( 'Trial registration is not active.', 'live-support-tickets' ), 'lifecycle_disabled', 409 ); } // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 		$quota_identity = VWS_Account_Quota::identity( $contact_id );
+		if ( ! $organization_id && ! $quota_identity['organization_id'] ) {
+			$this->locks(
+				VWS_Account_Quota::scopes( $quota_identity ),
+				function () use ( $quota_identity, $contact_id ) {
+					global $wpdb;
+					VWS_Account_Quota::unchanged( $quota_identity );
+					$contact = VWS_Lifecycle::contact( $contact_id );
+					VWliveSupport::ensureContactOrganization( $contact_id, $contact->name, $this->db, $wpdb, $wpdb->prefix . 'vws_contacts', VWliveSupport::getOptions() );
+				}
+			);
+			$quota_identity = VWS_Account_Quota::identity( $contact_id );
+			$organization_id = $quota_identity['organization_id'];
+		}
 		return $this->locks(
 			VWS_Account_Quota::scopes( $quota_identity, array( 'domain:' . $domain ) ),
-			function () use ( $contact_id, $organization_id, $domain, $plan_id, $policy, $limit, $quota_identity ) {
+			function () use ( $contact_id, $organization_id, $domain, $plan_id, $policy, $limit, $quota_identity, $preferred_name, $project_plugin ) {
 				return $this->transaction(
-					function () use ( $contact_id, $organization_id, $domain, $plan_id, $policy, $limit, $quota_identity ) {
+					function () use ( $contact_id, $organization_id, $domain, $plan_id, $policy, $limit, $quota_identity, $preferred_name, $project_plugin ) {
 						VWS_Account_Quota::unchanged( $quota_identity );
-						if ( $organization_id !== $quota_identity['organization_id'] ) { throw new VWS_Lifecycle_Error( __( 'Organization membership changed. Reload before continuing.', 'live-support-tickets' ), 'lifecycle_quota_changed', 409 ); }
-						$claim = $this->query( 'SELECT account_id,contact_id FROM vws_lifecycle_domains WHERE domain=? FOR UPDATE', 's', array( $domain ) )['rows'][0] ?? null;
-						if ( $claim ) {
-							if ( (int) $claim['contact_id'] === $contact_id ) {
-								return $this->account( (int) $claim['account_id'], $contact_id ); }
-							throw new VWS_Lifecycle_Error( __( 'This domain needs an ownership review. Contact support or use the existing account.', 'live-support-tickets' ), 'lifecycle_domain_claim', 409 );
+						if ( $organization_id !== $quota_identity['organization_id'] ) { throw new VWS_Lifecycle_Error( __( 'Organization membership changed. Reload before continuing.', 'live-support-tickets' ), 'lifecycle_quota_changed', 409 ); } // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
+						$config = $this->config();
+						$plan = VWS_Account_Quota::registration_plan( $this, $organization_id, $config );
+						$current_policy = VWS_Lifecycle_Policy::from_properties( $plan['properties'] );
+						if ( ! $config['enabled'] || $plan['id'] !== $plan_id || $current_policy !== $policy || ( ! $policy['enabled'] && ! $plan['organization_override'] ) ) {
+							throw new VWS_Lifecycle_Error( __( 'Registration policy changed. Reload before creating an account.', 'live-support-tickets' ), 'lifecycle_quota_changed', 409 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 						}
-						$existing = $this->query( 'SELECT a.id,a.contactId,r.object_id AS enrollment,r.verified_at FROM accounts a LEFT JOIN vws_lifecycle_records r ON r.object_kind="account" AND r.object_id=a.id WHERE a.domain=? OR BINARY a.name=BINARY ? LIMIT 101', 'ss', array( $domain, $domain ) )['rows'];
-						if ( count( $existing ) > 100 ) {
-							throw new VWS_Lifecycle_Error( __( 'This domain needs an administrator ownership review.', 'live-support-tickets' ), 'lifecycle_domain_review', 409 ); }
-						foreach ( $existing as $old ) {
-							if ( (int) $old['contactId'] === $contact_id ) {
-								return $this->account( (int) $old['id'], $contact_id ); }
-							if ( ! $old['enrollment'] || $old['verified_at'] ) {
-								throw new VWS_Lifecycle_Error( __( 'An existing account may use this domain. Contact support to review it.', 'live-support-tickets' ), 'lifecycle_domain_review', 409 ); }
-							// Another person's unverified request must never reserve a public domain.
-						}
-						$legacy = $this->query( 'SELECT a.id,a.name,a.meta,a.properties FROM accounts a LEFT JOIN vws_lifecycle_records r ON r.object_kind="account" AND r.object_id=a.id WHERE a.domain="" AND r.object_id IS NULL ORDER BY a.id LIMIT 5001' )['rows'];
-						if ( count( $legacy ) > 5000 ) {
-							throw new VWS_Lifecycle_Error( __( 'Review and index legacy account domains before accepting more trial registrations.', 'live-support-tickets' ), 'lifecycle_domain_inventory', 409 ); }
-						foreach ( $legacy as $old ) {
-							$meta  = json_decode( $old['meta'] ?: '{}', true );
-							$props = json_decode( $old['properties'] ?: '{}', true );
-							foreach ( array( $meta['domain'] ?? '', $old['name'], $props['loginURL'] ?? '' ) as $hint ) {
-								if ( VWS_Lifecycle_Policy::domain( $hint ) === $domain ) {
-									throw new VWS_Lifecycle_Error( __( 'A legacy account may use this domain. Contact support to verify and reuse its history.', 'live-support-tickets' ), 'lifecycle_domain_review', 409 ); }
-							}
-						}
+						$reused = $this->existing_domain_project( $domain, $contact_id, $preferred_name, $project_plugin );
+						if ( $reused ) return $reused;
 
 						VWS_Account_Quota::admit( $this, $contact_id, $limit );
 						$now     = $this->now();
 						$name    = strlen( $domain ) > 180 ? substr( $domain, 0, 165 ) . '-' . substr( hash( 'sha256', $domain ), 0, 12 ) : $domain;
 						$name   .= '-p' . $contact_id;
+						if ( null !== $preferred_name ) $name = $preferred_name;
 						$token   = 'vws-' . $name . '-' . $contact_id . '-' . bin2hex( random_bytes( 16 ) );
 						$created = $this->query( 'INSERT INTO accounts (name,token,properties,planId,meta,contactId,organizationId,created,domain) VALUES (?,?,"{}",?,"{}",?,?,?,?)', 'ssiiiis', array( $name, $token, $plan_id, $contact_id, $organization_id, $now, $domain ) );
 						$id      = $created['insert_id'];
-						$this->query( 'INSERT INTO vws_lifecycle_records (object_kind,object_id,plan_id,contact_id,state,starts_at,expires_at,verified_at,domain,policy,details,created,updated) VALUES ("account",?,?,?,"verification_required",?,?,0,?,?,"{}",?,?)', 'iiiiissii', array( $id, $plan_id, $contact_id, $now, $now + $policy['initial_days'] * VWS_Lifecycle_Policy::DAY, $domain, wp_json_encode( $policy ), $now, $now ) );
-						return $this->account( $id, $contact_id );
+						if ( $policy['enabled'] ) {
+							$details = $project_plugin ? array( 'project_plugin' => $project_plugin ) : array();
+							$this->query( 'INSERT INTO vws_lifecycle_records (object_kind,object_id,plan_id,contact_id,state,starts_at,expires_at,verified_at,domain,policy,details,created,updated) VALUES ("account",?,?,?,"verification_required",?,?,0,?,?,?,?,?)', 'iiiiisssii', array( $id, $plan_id, $contact_id, $now, $now + $policy['initial_days'] * VWS_Lifecycle_Policy::DAY, $domain, wp_json_encode( $policy ), wp_json_encode( (object) $details ), $now, $now ) );
+						}
+						return $this->account( $id, $contact_id ) + array( 'newly_created' => true );
 					}
 				);
 			}
@@ -541,7 +603,7 @@ class VWS_Lifecycle_Store {
 	public function configure( array $settings, int $revision, bool $enabled ) {
 		return $this->locks( array( 'bonus-policy' ), function () use ( $settings, $revision, $enabled ) {
 			if ( ! $enabled && true !== ( $settings['connect_bonus_only'] ?? false ) && $this->query( 'SELECT r.object_id FROM vws_lifecycle_records r INNER JOIN accounts a ON a.id=r.object_id AND a.planId=r.plan_id WHERE r.object_kind="account" AND CASE WHEN JSON_VALID(r.details) THEN JSON_EXTRACT(r.details,\'$.connect_bonus\') IS NOT NULL ELSE FALSE END LIMIT 1' )['rows'] ) {
-				throw new VWS_Lifecycle_Error( __( 'Resolve active or suspended bonus enrollments before turning off trial enforcement.', 'live-support-tickets' ), 'lifecycle_bonus_disable', 409 );
+				throw new VWS_Lifecycle_Error( __( 'Resolve active or suspended bonus enrollments before turning off trial enforcement.', 'live-support-tickets' ), 'lifecycle_bonus_disable', 409 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 			}
 			return $this->configure_reviewed( $settings, $revision, $enabled );
 		} );
@@ -550,58 +612,35 @@ class VWS_Lifecycle_Store {
 	private function configure_reviewed( array $settings, int $revision, bool $enabled ) {
 		$change = $this->query( 'UPDATE vws_lifecycle_config SET settings=?,enabled=?,cutover=IF(cutover=0 AND ?=1,UNIX_TIMESTAMP(),cutover),revision=revision+1,updated=UNIX_TIMESTAMP() WHERE id=1 AND revision=?', 'siii', array( wp_json_encode( $settings ), (int) $enabled, (int) $enabled, $revision ) );
 		if ( 1 !== $change['affected'] ) {
-			throw new VWS_Lifecycle_Error( __( 'Lifecycle settings changed. Reload and review before saving.', 'live-support-tickets' ), 'lifecycle_conflict', 409 ); }
+			throw new VWS_Lifecycle_Error( __( 'Lifecycle settings changed. Reload and review before saving.', 'live-support-tickets' ), 'lifecycle_conflict', 409 ); } // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 		return $this->config();
 	}
 
-	/** No unknown history is treated as dormant; caller has separately approved this campaign. */
-	public function legacy_candidate( array $account, int $days ) {
-		$last = (int) ( $account['lastActivityAt'] ?? 0 );
-		return $days > 0 && $last > 0 && $last <= $this->now() - $days * VWS_Lifecycle_Policy::DAY && ! $this->record( 'account', (int) $account['id'] ) && ! $this->self_paused( (int) $account['id'], (int) $account['contactId'] ) && ! VWliveSupport::accountIsSuspended(
-			array(
-				'properties' => wp_json_encode( $account['properties'] ),
-				'meta'       => $account['meta'] ?? '',
-			)
-		);
+
+	/** Update one organization while holding its plan revision and transaction. */
+	public function update_organization( int $id, int $expected_plan, int $new_plan, string $name, string $properties, string $meta, array|bool $operation_input = array() ): array {
+		$this->require_innodb( 'organizations' );
+		return $this->locks( array( 'organization:' . $id ), function () use ( $id, $expected_plan, $new_plan, $name, $properties, $meta, $operation_input ) {
+			return $this->transaction( function () use ( $id, $expected_plan, $new_plan, $name, $properties, $meta, $operation_input ) {
+				$current = $this->query( 'SELECT organizationPlanId FROM organizations WHERE id=? FOR UPDATE', 'i', array( $id ) )['rows'][0] ?? null;
+				$next    = $this->query( 'SELECT id,name,properties FROM organizationPlans WHERE id=?', 'i', array( $new_plan ) )['rows'][0] ?? null;
+				if ( ! $current || (int) $current['organizationPlanId'] !== $expected_plan || ( $new_plan && ! $next ) ) {
+					throw new VWS_Lifecycle_Error( __( 'The organization or selected plan changed. Reload before saving.', 'live-support-tickets' ), 'lifecycle_conflict', 409 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
+				}
+				$result = array( 'changed' => array(), 'skipped' => 0 );
+				if ( $new_plan !== $expected_plan && $next ) {
+					$result = apply_filters( 'vws_crm_organization_related_account_updates_v1', $result, $this, $id, $next, $operation_input );
+				}
+				$this->query( 'UPDATE organizations SET name=?,organizationPlanId=?,properties=?,meta=? WHERE id=?', 'sissi', array( $name, $new_plan, $properties, $meta, $id ) );
+				return $result;
+			} );
+		} );
 	}
 
 	public function queue( array $record, string $kind, int $deadline ) {
 		$key = hash( 'sha256', $record['object_kind'] . '|' . $record['object_id'] . '|' . $record['revision'] . '|' . $kind . '|' . $deadline );
 		$this->query( 'INSERT IGNORE INTO vws_lifecycle_outbox (event_key,object_kind,object_id,revision,contact_id,kind,state,deadline,next_at,payload,created) VALUES (?,?,?,?,?,?,"pending",?,UNIX_TIMESTAMP(),"{}",UNIX_TIMESTAMP())', 'ssiiisi', array( $key, $record['object_kind'], $record['object_id'], $record['revision'], $record['contact_id'], $kind, $deadline ) );
 		return $key;
-	}
-
-	/** Reviewed incentive mapping only; a later paid/manual organization plan always wins. */
-	public function organization_trial( int $organization_id, int $contact_id, int $trial_plan, int $base_plan, int $days = 30 ) {
-		$this->require_innodb( 'organizations' );
-		if ( $trial_plan < 1 || $base_plan < 1 || $base_plan === $trial_plan || $days < 1 || $days > 3650 || ! $this->config()['enabled'] ) {
-			throw new VWS_Lifecycle_Error( __( 'Organization trial mapping is not ready.', 'live-support-tickets' ), 'lifecycle_organization', 409 ); }
-		return $this->locks(
-			array( 'organization:' . $organization_id ),
-			function () use ( $organization_id, $contact_id, $trial_plan, $base_plan, $days ) {
-				return $this->transaction(
-					function () use ( $organization_id, $contact_id, $trial_plan, $base_plan, $days ) {
-						$default = $this->default_organization_plan();
-						if ( ! $default || (int) $default['id'] !== $base_plan ) { throw new VWS_Lifecycle_Error( __( 'Organization trials must start from the configured non-trial Default organization plan.', 'live-support-tickets' ), 'lifecycle_organization', 409 ); }
-						$org = $this->query( 'SELECT * FROM organizations WHERE id=? FOR UPDATE', 'i', array( $organization_id ) )['rows'][0] ?? null;
-						if ( ! $org || (int) $org['organizationPlanId'] !== $base_plan || $this->record( 'organization', $organization_id, true ) ) {
-							throw new VWS_Lifecycle_Error( __( 'An organization incentive cannot replace an existing plan or restart trial history.', 'live-support-tickets' ), 'lifecycle_organization', 409 ); }
-						$defined = $this->query( 'SELECT properties FROM organizationPlans WHERE id=?', 'i', array( $trial_plan ) )['rows'][0] ?? null;
-						$p       = VWS_Lifecycle_Policy::from_properties( $defined ? json_decode( $defined['properties'], true ) : null );
-						if ( is_wp_error( $p ) || ! $p['enabled'] ) {
-							throw new VWS_Lifecycle_Error( __( 'The organization incentive plan must explicitly opt into trials.', 'live-support-tickets' ), 'lifecycle_organization', 409 ); }
-						$p['require_domain'] = false;
-						$p['inactive_days']  = 0;
-						$p['initial_days']   = $days;
-						$p['fallback_plan']  = $base_plan;
-						$now                 = $this->now();
-						$this->query( 'INSERT INTO vws_lifecycle_records (object_kind,object_id,plan_id,contact_id,state,starts_at,expires_at,verified_at,policy,details,created,updated) VALUES ("organization",?,?,?,"active",?,?,?, ?,"{}",?,?)', 'iiiiiisii', array( $organization_id, $trial_plan, $contact_id, $now, $now + $days * VWS_Lifecycle_Policy::DAY, $now, wp_json_encode( $p ), $now, $now ) );
-						$this->query( 'UPDATE organizations SET organizationPlanId=? WHERE id=? AND organizationPlanId=?', 'iii', array( $trial_plan, $organization_id, $base_plan ) );
-						return $this->record( 'organization', $organization_id );
-					}
-				);
-			}
-		);
 	}
 
 	/** The organization fallback is the same configured Default used for new organizations. */
@@ -653,9 +692,9 @@ class VWS_Lifecycle_Store {
 					$status = VWS_Lifecycle_Policy::evaluate( $record, $record['policy'], $this->now(), $record['plan_id'], true );
 					if ( 'paused' !== $status['state'] || 'trial_expired' !== $status['reason'] ) { return 0; }
 					$default = $this->default_organization_plan();
-					if ( ! $default || (int) $default['id'] === $record['plan_id'] ) { throw new VWS_Lifecycle_Error( __( 'Configure a non-trial Default organization plan before processing trial expiry.', 'live-support-tickets' ), 'lifecycle_organization', 409 ); }
+					if ( ! $default || (int) $default['id'] === $record['plan_id'] ) { throw new VWS_Lifecycle_Error( __( 'Configure a non-trial Default organization plan before processing trial expiry.', 'live-support-tickets' ), 'lifecycle_organization', 409 ); } // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 					$changed = $this->query( 'UPDATE organizations SET organizationPlanId=? WHERE id=? AND organizationPlanId=?', 'iii', array( (int) $default['id'], $id, $record['plan_id'] ) );
-					if ( 1 !== $changed['affected'] ) { throw new VWS_Lifecycle_Error( __( 'The organization plan changed. Retry after review.', 'live-support-tickets' ), 'lifecycle_conflict', 409 ); }
+					if ( 1 !== $changed['affected'] ) { throw new VWS_Lifecycle_Error( __( 'The organization plan changed. Retry after review.', 'live-support-tickets' ), 'lifecycle_conflict', 409 ); } // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 					$record['state'] = 'expired';
 					$record['pause_reason'] = 'organization_trial_expired';
 					$record['details']['default_restored'] = array( 'plan_id' => (int) $default['id'], 'at' => $this->now() );
@@ -691,7 +730,7 @@ class VWS_Lifecycle_Store {
 						$prior = $this->query( 'SELECT input_hash,result FROM vws_lifecycle_operations WHERE request_key=? FOR UPDATE', 's', array( $key ) )['rows'][0] ?? null;
 						if ( $prior ) {
 							if ( ! hash_equals( $prior['input_hash'], $hash ) ) {
-										throw new VWS_Lifecycle_Error( __( 'This request identifier was already used for another change.', 'live-support-tickets' ), 'lifecycle_replay', 409 );
+										throw new VWS_Lifecycle_Error( __( 'This request identifier was already used for another change.', 'live-support-tickets' ), 'lifecycle_replay', 409 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 							} return array(
 								'key'      => $key,
 								'record'   => json_decode( $prior['result'], true ),
@@ -699,10 +738,10 @@ class VWS_Lifecycle_Store {
 							); }
 						$config = $this->config();
 						if ( 'pause' === $operation && ! $config['enabled'] ) {
-							throw new VWS_Lifecycle_Error( __( 'New account pauses are not enabled.', 'live-support-tickets' ), 'lifecycle_disabled', 409 ); }
+							throw new VWS_Lifecycle_Error( __( 'New account pauses are not enabled.', 'live-support-tickets' ), 'lifecycle_disabled', 409 ); } // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 						$r = $this->record( 'account', $account_id, true );
 						if ( $r && $r['contact_id'] !== $contact_id ) {
-							throw new VWS_Lifecycle_Error( __( 'Account ownership history needs administrator review.', 'live-support-tickets' ), 'lifecycle_owner', 409 ); }
+							throw new VWS_Lifecycle_Error( __( 'Account ownership history needs administrator review.', 'live-support-tickets' ), 'lifecycle_owner', 409 ); } // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 						$paused = 'pause' === $operation;
 						$this->self_paused( $account_id, $contact_id );
 						if ( $r ) {
@@ -749,7 +788,7 @@ class VWS_Lifecycle_Store {
 	public function self_paused( int $account_id, int $contact_id ) {
 		$row = $this->query( 'SELECT contact_id,paused FROM vws_lifecycle_controls WHERE account_id=?', 'i', array( $account_id ) )['rows'][0] ?? null;
 		if ( $row && ( (int) $row['contact_id'] !== $contact_id || ! in_array( (string) $row['paused'], array( '0', '1' ), true ) ) ) {
-			throw new VWS_Lifecycle_Error( __( 'Account ownership history needs administrator review.', 'live-support-tickets' ), 'lifecycle_owner', 409 ); }
+			throw new VWS_Lifecycle_Error( __( 'Account ownership history needs administrator review.', 'live-support-tickets' ), 'lifecycle_owner', 409 ); } // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 		return $row && '1' === (string) $row['paused'];
 	}
 }

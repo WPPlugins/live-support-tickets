@@ -526,7 +526,7 @@ class VWS_Conversation_Drafts {
 		// Only committed publication can claim one notification attempt; duplicate sends return the receipt above.
 		if ( 1 === $wpdb->query( $wpdb->prepare( "UPDATE %i SET notification_state='sending' WHERE id=%d AND notification_state='pending'", self::table(), $id ) ) ) {
 			try {
-				$result = VWliveSupport::site_manager_notify_message(
+				$result = VWliveSupport::notify_conversation_participants(
 					array(),
 					array(
 						'conversation_id'   => $tid,

@@ -3,7 +3,7 @@
 Plugin Name: Contact Forms, Live Support, CRM, Video Messages
 Plugin URI: https://consult.videowhisper.com/
 Description: <strong>Contact Forms, Live Support, CRM</strong> provides site support desk & messaging features for backend/frontend, combining ticket management with live chat interface in unified conversation interface. Custom contact forms enable collecting custom data (fields) per per contact or conversation. Supports advanced features like registration forms for registering accounts.<a href='admin.php?page=vw-support&tab=pages'>Setup</a> | <a href='admin.php?page=vw-support-conversations'>Conversations</a> | <a href='https://consult.videowhisper.com/'>Consult VideoWhisper</a>
-Version: 1.21.4.5
+Version: 1.21.5
 Requires at least: 6.9
 Requires PHP: 8.2
 Author: VideoWhisper.com
@@ -17,7 +17,9 @@ Domain Path: /languages/
 
 defined( 'ABSPATH' ) or exit;
 
-define( 'VWLS_VERSION', '1.21.4.5' );
+define( 'VWLS_VERSION', '1.21.5' );
+define( 'VWLS_PRIVATE_EXTENSION_API', 1 );
+define( 'VWLS_INTERNAL_OPERATIONS_API', 1 );
 
 require_once __DIR__ . '/inc/class-videowhisper-streaming-properties-v1.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/options.php';
@@ -30,30 +32,32 @@ require_once plugin_dir_path( __FILE__ ) . '/inc/attachments.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/class-vws-property-editor.php';
 require_once __DIR__ . '/inc/class-vws-connect-registration.php';
 require_once __DIR__ . '/inc/class-vws-forms-editor.php';
+require_once __DIR__ . '/inc/class-vws-support-departments.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/class-vws-conversation-draft-error.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/class-vws-conversation-drafts.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/class-vws-conversation-status.php';
+require_once plugin_dir_path( __FILE__ ) . '/inc/class-vws-read-receipts.php';
+add_action( 'plugins_loaded', array( 'VWS_Read_Receipts', 'prepare' ), 38 );
+require_once plugin_dir_path( __FILE__ ) . '/inc/class-vws-conversation-attention.php';
+add_action( 'plugins_loaded', array( 'VWS_Conversation_Attention', 'prepare' ), 39 );
 require_once plugin_dir_path( __FILE__ ) . '/inc/class-vws-organization-contacts.php';
 add_action( 'plugins_loaded', array( 'VWS_Conversation_Drafts', 'boot' ), 31 );
 add_action( 'plugins_loaded', array( 'VWS_Conversation_Status', 'boot' ), 32 );
 require_once plugin_dir_path( __FILE__ ) . '/inc/class-vws-service-notifications.php';
 add_action( 'plugins_loaded', array( 'VWS_Service_Notifications', 'boot' ), 35 );
-require_once plugin_dir_path( __FILE__ ) . '/inc/class-vws-plan-admin.php';
+require_once __DIR__ . '/inc/class-vws-json-properties.php';
+require_once __DIR__ . '/inc/class-vws-plan-admin.php';
 add_action( 'plugins_loaded', array( 'VWS_Plan_Admin', 'boot' ), 35 );
 register_deactivation_hook( __FILE__, static function () { wp_clear_scheduled_hook( VWS_Service_Notifications::HOOK ); } );
-foreach ( array( 'error', 'store', 'stripe', 'review', 'admin', 'customer', 'agent-api', 'refresh', '' ) as $vws_billing_part ) {
-	require_once plugin_dir_path( __FILE__ ) . '/inc/billing/class-vws-billing' . ( $vws_billing_part ? '-' . $vws_billing_part : '' ) . '.php';
-}
-add_action( 'plugins_loaded', array( 'VWS_Billing', 'boot' ), 30 );
-foreach ( array( 'error', 'policy', 'store', 'customer', 'notifications', 'admin', 'bonus', 'connection-support', 'connection', 'portal', '' ) as $vws_lifecycle_part ) {
+require_once __DIR__ . '/inc/lifecycle/class-vws-crm-connected-projects.php';
+foreach ( array( 'error', 'policy', 'store', 'customer', 'notifications', 'admin', 'connection-support', 'connection', 'portal', '' ) as $vws_lifecycle_part ) {
 	require_once plugin_dir_path( __FILE__ ) . '/inc/lifecycle/class-vws-lifecycle' . ( $vws_lifecycle_part ? '-' . $vws_lifecycle_part : '' ) . '.php';
 }
 add_action( 'plugins_loaded', array( 'VWS_Lifecycle', 'boot' ), 36 );
 require_once plugin_dir_path( __FILE__ ) . '/inc/class-vws-account-quota.php';
-require_once plugin_dir_path( __FILE__ ) . '/inc/class-vws-pro-installs.php';
+require_once plugin_dir_path( __FILE__ ) . '/inc/class-vws-crm-download-metadata.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/class-vws-accounts-portal.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/class-vws-account-connections.php';
-add_action( 'plugins_loaded', array( 'VWS_Pro_Installs', 'boot' ), 37 );
 register_deactivation_hook( __FILE__, static function () { wp_clear_scheduled_hook( VWS_Lifecycle::HOOK ); } );
 
 use VideoWhisper\LiveSupport;
@@ -149,7 +153,6 @@ class VWliveSupport {
 		add_action( 'wp_ajax_vws_render_restream_player', array( $this, 'ajaxRenderRestreamPlayer' ) );
 		add_action( 'wp_ajax_nopriv_vws_render_restream_player', array( $this, 'ajaxRenderRestreamPlayer' ) );
 
-		add_filter( 'vws_crm_site_manager_notify_message', array( $this, 'site_manager_notify_message' ), 10, 2 );
 		add_filter( 'vws_crm_site_manager_account_stats', array( $this, 'site_manager_account_stats' ), 10, 3 );
 		add_filter( 'vws_crm_site_manager_accounts_config', array( $this, 'site_manager_accounts_config' ), 10, 1 );
 		add_filter( 'vws_crm_site_manager_contact_summary', array( $this, 'site_manager_contact_summary' ), 10, 4 );

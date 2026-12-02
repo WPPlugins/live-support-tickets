@@ -7,6 +7,7 @@ if ( ! defined( 'ABSPATH' ) )
 }
 
 require_once __DIR__ . '/class-vws-service-notifications.php';
+require_once __DIR__ . '/class-vws-admin-navigation.php';
 
 trait Options {
 	// define and edit settings
@@ -28,198 +29,14 @@ function admin_bar_menu( $wp_admin_bar )
 
 	$options = self::getOptions();
 
-	//admin/editor menus
-	if ( current_user_can( 'editor' ) || current_user_can( 'administrator' ) )
-	{
-
-		// find VideoWhisper menu
-		$nodes = $wp_admin_bar->get_nodes();
-		if ( ! $nodes )
-		{
-			$nodes = array();
+	$tickets_admin = 0;
+	if ( current_user_can( 'manage_options' ) ) {
+		if ( self::timeTo( 'backendCount', 60, $options ) ) {
+			self::updateCounters( $options );
 		}
-		$found = 0;
-		foreach ( $nodes as $node )
-		{
-			if ( $node->title == 'VideoWhisper' )
-			{
-				$found = 1;
-			}
-		}
-
-		if ( ! $found )
-		{
-			$wp_admin_bar->add_node(
-				array(
-					'id'    => 'videowhisper',
-					'title' => '👁 VideoWhisper',
-					'href'  => admin_url( 'plugin-install.php?s=videowhisper&tab=search&type=term' ),
-				)
-			);
-
-			// more VideoWhisper menus
-
-			$wp_admin_bar->add_node(
-				array(
-					'parent' => 'videowhisper',
-					'id'     => 'videowhisper-add',
-					'title'  => __( 'Add Plugins', 'live-support-tickets' ),
-					'href'   => admin_url( 'plugin-install.php?s=videowhisper&tab=search&type=term' ),
-				)
-			);
-
-			$wp_admin_bar->add_node(
-				array(
-					'parent' => 'videowhisper',
-					'id'     => 'videowhisper-contact',
-					'title'  => __( 'Contact', 'live-support-tickets' ),
-					'href'   => 'https://consult.videowhisper.com/',
-				)
-			);
-		} //!found
-
-
-		$menu_id = 'videowhisper-support';
-
-		if ( self::timeTo( 'backendCount', 60, $options ) ) self::updateCounters($options);
-		$tickets_admin = intval( get_option('vwSupport_new') );
-
-
-		$wp_admin_bar->add_node(
-			array(
-				'parent' => 'videowhisper',
-				'id'     => $menu_id,
-				'title'  => $tickets_admin ? '💬 ' . 'Contact Support CRM' . ' <span class="ab-label update-count">+' . $tickets_admin . '</span> ' : '💬 ' . 'Contact Support CRM',
-				'href'   => admin_url( 'admin.php?page=vw-support' ),
-			)
-		);
-
-	$wp_admin_bar->add_node(
-		array(
-			'parent' => $menu_id,
-			'id'     => $menu_id . '-conversations',
-			'title'  => $tickets_admin ? '💬 ' . __( 'Conversations', 'live-support-tickets' ) . ' <span class="ab-label update-count">+' . $tickets_admin . '</span>' : '💬 ' . __( 'Conversations', 'live-support-tickets' ),
-			'href'   => admin_url( 'admin.php?page=vw-support-conversations' ),
-		)
-	);
-
-$wp_admin_bar->add_node(
-		array(
-			'parent' => $menu_id,
-			'id'     => $menu_id . '-contacts',
-			'title'  => '👤 ' . __( 'Contacts', 'live-support-tickets' ),
-			'href'   => admin_url( 'admin.php?page=vw-support-contacts' ),
-		)
-	);
-
-	$wp_admin_bar->add_node(
-		array(
-			'parent' => $menu_id,
-			'id'     => $menu_id . '-conversation-new',
-			'title'  => '💬 ' . __( 'New Conversation', 'live-support-tickets' ),
-			'href'   => admin_url( 'admin.php?page=vw-support-conversation-new' ),
-		)
-	);
-
-	$wp_admin_bar->add_node(
-		array(
-			'parent' => $menu_id,
-			'id'     => $menu_id . '-invite',
-			'title'  => '📧 ' . __( 'Invite', 'live-support-tickets' ),
-			'href'   => admin_url( 'admin.php?page=vw-support-invite' ),
-		)
-	);
-
-	$wp_admin_bar->add_node(
-		array(
-			'parent' => $menu_id,
-			'id'     => $menu_id . '-form-invite',
-			'title'  => '📝 ' . __( 'Form Invite', 'live-support-tickets' ),
-			'href'   => admin_url( 'admin.php?page=vw-support-form-invite' ),
-		)
-	);
-
-	$wp_admin_bar->add_node(
-		array(
-			'parent' => $menu_id,
-			'id'     => $menu_id . '-pages',
-			'title'  => '📄 ' . __( 'Setup Pages', 'live-support-tickets' ),
-			'href'   => admin_url( 'admin.php?page=vw-support&tab=pages' ),
-		)
-	);
-
-
-	if ($options['accounts_db'] ?? false)
-	{
-	$wp_admin_bar->add_node(
-		array(
-			'parent' => $menu_id,
-			'id'     => $menu_id . '-accounts',
-			'title'  => '👤 ' . __( 'Accounts', 'live-support-tickets' ),
-			'href'   => admin_url( 'admin.php?page=vw-support-accounts' ),
-		)
-	);
-
-	$wp_admin_bar->add_node(
-		array(
-			'parent' => $menu_id,
-			'id'     => $menu_id . '-downloads',
-			'title'  => '⬇️ ' . __( 'Downloads', 'live-support-tickets' ),
-			'href'   => admin_url( 'admin.php?page=vw-support-downloads' ),
-		)
-	);
-
-	$wp_admin_bar->add_node(
-		array(
-			'parent' => $menu_id,
-			'id'     => $menu_id . '-plans',
-			'title'  => '💳 ' . __( 'Account Plans', 'live-support-tickets' ),
-			'href'   => admin_url( 'admin.php?page=vw-support-plans' ),
-		)
-	);
+		$tickets_admin = (int) get_option( 'vwSupport_new' );
 	}
-
-	if ($options['accountsAPI'] ?? false)
-	{
-	$wp_admin_bar->add_node(
-		array(
-			'parent' => $menu_id,
-			'id'     => $menu_id . '-status',
-			'title'  => '📊 ' . __( 'Account Status', 'live-support-tickets' ),
-			'href'   => admin_url( 'admin.php?page=vw-support-status' ),
-		)
-	);
-	}	
-
-	$wp_admin_bar->add_node(
-		array(
-			'parent' => $menu_id,
-			'id'     => $menu_id . '-settings',
-			'title'  => '🔧 ' . __( 'Settings', 'live-support-tickets' ),
-			'href'   => admin_url( 'admin.php?page=vw-support' ),
-		)
-	);
-
-
-	$wp_admin_bar->add_node(
-		array(
-			'parent' => $menu_id,
-			'id'     => $menu_id . '-documentation',
-			'title'  => '📙 ' . __( 'Documentation', 'live-support-tickets' ),
-			'href'   => admin_url( 'admin.php?page=vw-support-documentation' ),
-		)
-	);
-
-	$wp_admin_bar->add_node(
-		array(
-			'parent' => $menu_id,
-			'id'     => $menu_id . '-wiki',
-			'title'  => '📚 ' . __( 'Wiki', 'live-support-tickets' ),
-			'href'   => admin_url( 'admin.php?page=vw-support-wiki' ),
-		)
-	);
-
-	}
+	Admin_Navigation::toolbar( $wp_admin_bar, $options, $tickets_admin );
 
 	//user menus
 
@@ -229,14 +46,6 @@ $wp_admin_bar->add_node(
 	$howdy_menu_label      = trim( $options['howdyMenuLabel'] ?? 'Support' );
 	if ( ! $howdy_menu_label ) {
 		$howdy_menu_label = 'Support';
-	}
-
-	$tickets_admin = 0;
-	if ( current_user_can( 'editor' ) || current_user_can( 'administrator' ) ) {
-		if ( self::timeTo( 'backendCount', 60, $options ) ) {
-			self::updateCounters( $options );
-		}
-		$tickets_admin = intval( get_option( 'vwSupport_new' ) );
 	}
 
 	$tickets_new = 0;
@@ -355,6 +164,9 @@ function admin_menu()
 	add_submenu_page( 'vw-support', 'Documentation', 'Documentation', 'manage_options', 'vw-support-documentation', array( 'VWliveSupport', 'adminDocumentation' ) );
 
 	$this->adminNormalizeSupportSubmenu();
+	add_action( 'admin_menu', static function () use ( $options ) {
+		Admin_Navigation::organize( $options );
+	}, PHP_INT_MAX );
 }
 
 private function adminNormalizeSupportSubmenu() {
@@ -1124,7 +936,7 @@ static function adminSupportStats()
 	$accounts_available = false;
 	$total_accounts_overall = 0;
 	if ( ! empty( $options['accounts_db'] ) && ! empty( $options['accounts_host'] ) ) {
-		$accounts_db = new \mysqli( $options['accounts_host'], $options['accounts_user'], $options['accounts_pass'], $options['accounts_db'], $options['accounts_port'] );
+		$accounts_db = self::openAccountsDatabase( $options );
 		if ( ! $accounts_db->connect_error ) {
 			$table_check = $accounts_db->query( "SHOW TABLES LIKE 'accounts'" );
 			if ( $table_check && $table_check->num_rows > 0 ) {
@@ -1317,7 +1129,8 @@ static function adminSupportStats()
 			}
 			fputcsv( $output, $row );
 		}
-		fclose( $output );
+	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Close the HTTP CSV output stream.
+	fclose( $output );
 		exit;
 	}
 
@@ -1736,11 +1549,7 @@ static function adminConversationNew()
 		$type = 'email';
 		$pin = self::pinGenerate();
 
-		$sqlI = $wpdb->prepare(
-			"INSERT INTO `$table_contacts` ( `uid`, `name`, `contact`, `type`, `pin`, `created`, `meta`, `confirmed` ) VALUES ( %d, %s, %s, %s, %s, %d, %s, %d )",
-			$uid, $name, $email, $type, $pin, time(), $metaS, $confirmed
-		);
-		$wpdb->query( $sqlI );
+		$wpdb->query( $wpdb->prepare( "INSERT INTO %i ( `uid`, `name`, `contact`, `type`, `pin`, `created`, `meta`, `confirmed` ) VALUES ( %d, %s, %s, %s, %s, %d, %s, %d )", $table_contacts, $uid, $name, $email, $type, $pin, time(), $metaS, $confirmed ) );
 		$contact_id = $wpdb->insert_id;
 
 		$args = [ 'contact' => $contact_id, 'confirm' => $pin];
@@ -1766,15 +1575,14 @@ static function adminConversationNew()
 
 	$metaS = maybe_serialize($meta);
 
-	$sqlI = $wpdb->prepare(
-		"INSERT INTO `$table_tickets` ( `department`, `created`, `meta`, `status`, `type`, `site`, `content`, `creator`) VALUES ( %d, %d, %s, %d, %s, %d, %d, %d )",
-		$department_id, time(), $metaS, 0, $type, 0, 0, 0
-	);
-	$wpdb->query( $sqlI );
+	$wpdb->query( $wpdb->prepare(
+		'INSERT INTO %i ( department, created, meta, status, type, site, content, creator ) VALUES ( %d, %d, %s, 0, %s, 0, 0, 0 )',
+		$table_tickets, $department_id, time(), $metaS, $type
+	) );
 	$ticket_id = $wpdb->insert_id;
 
 	if (!$ticket_id) {
-	echo 'SQL error: ' . esc_html($wpdb->last_error) . ' / ' . esc_html($sqlI) . '<br/>';
+	echo esc_html__( 'The conversation could not be created.', 'live-support-tickets' ) . '<br/>';
 	return;
 	}
 	else
@@ -1791,15 +1599,11 @@ static function adminConversationNew()
 	{
 		$repArgs = [ 'contact' => $repContact->id, 'rep' => $repContact->pin, 'ticket' => $ticket_id, 'code' => $repPin];
 
-		$sqlI = $wpdb->prepare(
-			"INSERT INTO `$table_ticket_contacts` ( `tid`, `cid`, `pin`, `rep` ) VALUES ( %d, %d, %s, %d )",
-			$ticket_id, $repContact->id, $repPin, 1
-		);
-		$wpdb->query($sqlI);
+		$wpdb->insert( $table_ticket_contacts, array( 'tid' => $ticket_id, 'cid' => $repContact->id, 'pin' => $repPin, 'rep' => 1 ), array( '%d', '%d', '%s', '%d' ) );
 
 		$ticket_contact_id = $wpdb->insert_id;
 		if (!$ticket_contact_id) {
-			echo 'Last SQL error: ' . esc_html( $wpdb->last_error . ' / ' . $sqlI ). '<br/>';
+			echo esc_html__( 'The representative could not be added to the conversation.', 'live-support-tickets' ) . '<br/>';
 		}
 
 		$repURL = add_query_arg( $repArgs , $options['appURL'] ) . '#vws';
@@ -1810,15 +1614,11 @@ static function adminConversationNew()
 	//add target contact to ticket and generate access pin
 	$pin = self::pinGenerate();
 	
-	$sqlI = $wpdb->prepare(
-		"INSERT INTO `$table_ticket_contacts` ( `tid`, `cid`, `pin`, `rep` ) VALUES ( %d, %d, %s, %d )",
-		$ticket_id, $contact_id, $pin, 0
-	);
-	$wpdb->query($sqlI);
+	$wpdb->insert( $table_ticket_contacts, array( 'tid' => $ticket_id, 'cid' => $contact_id, 'pin' => $pin, 'rep' => 0 ), array( '%d', '%d', '%s', '%d' ) );
 
 	$ticket_contact_id = $wpdb->insert_id;
 	if (!$ticket_contact_id) {
-		echo 'Last SQL error: ' . esc_html( $wpdb->last_error . ' / ' . $sqlI ). '<br/>';
+		echo esc_html__( 'The contact could not be added to the conversation.', 'live-support-tickets' ) . '<br/>';
 	}
 	else $args['code'] = $pin;
 
@@ -1923,11 +1723,7 @@ static function adminInvite()
 		$type = 'email';
 		$pin = self::pinGenerate();
 
-		$sqlI = $wpdb->prepare(
-			"INSERT INTO `$table_contacts` ( `uid`, `name`, `contact`, `type`, `pin`, `created`, `meta`, `confirmed` ) VALUES ( %d, %s, %s, %s, %s, %d, %s, %d )",
-			$uid, $name, $email, $type, $pin, time(), $metaS, $confirmed
-		);
-		$wpdb->query( $sqlI );
+		$wpdb->query( $wpdb->prepare( "INSERT INTO %i ( `uid`, `name`, `contact`, `type`, `pin`, `created`, `meta`, `confirmed` ) VALUES ( %d, %s, %s, %s, %s, %d, %s, %d )", $table_contacts, $uid, $name, $email, $type, $pin, time(), $metaS, $confirmed ) );
 
 		$contact_id = $wpdb->insert_id;
 
@@ -2032,11 +1828,7 @@ else
 		$type = 'email';
 		$pin = self::pinGenerate();
 
-		$sqlI = $wpdb->prepare(
-			"INSERT INTO `$table_contacts` ( `uid`, `name`, `contact`, `type`, `pin`, `created`, `meta`, `confirmed` ) VALUES ( %d, %s, %s, %s, %s, %d, %s, %d )",
-			$uid, $name, $email, $type, $pin, time(), $metaS, $confirmed
-		);
-		$wpdb->query( $sqlI );
+		$wpdb->query( $wpdb->prepare( "INSERT INTO %i ( `uid`, `name`, `contact`, `type`, `pin`, `created`, `meta`, `confirmed` ) VALUES ( %d, %s, %s, %s, %s, %d, %s, %d )", $table_contacts, $uid, $name, $email, $type, $pin, time(), $metaS, $confirmed ) );
 
 		$contact_id = $wpdb->insert_id;
 
@@ -2117,6 +1909,8 @@ static function adminProperties()
 	</div>
 <?php
 
+// Integrations can declare an additional CSV header and row mapper for this administrator-only screen.
+$csv_types = apply_filters( 'vws_crm_property_import_types_v1', array() );
 if (isset($_GET['action']) && $_GET['action'] == 'upload-properties') {
 	if (!wp_verify_nonce(sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ?? '' ) ), 'upload_properties')) {
 		die('Security check failed');
@@ -2141,7 +1935,9 @@ if (isset($_GET['action']) && $_GET['action'] == 'upload-properties') {
 					<select name="file_type" id="file_type" class="regular-text" required>
 						<option value="auto">Auto</option>
 						<option value="CpanelAccounts">WHM/Cpanel Accounts</option>
-						<option value="StripeSubscriptions">Stripe Subscriptions</option>
+						<?php foreach ( $csv_types as $slug => $format ) : ?>
+							<option value="<?php echo esc_attr( $slug ); ?>"><?php echo esc_html( $format['label'] ); ?></option>
+						<?php endforeach; ?>
 					</select>
 				</td>
 			</tr>
@@ -2166,46 +1962,25 @@ if (isset($_GET['action']) && $_GET['action'] == 'process-upload') {
 	if (isset( $_FILES['csv_file']['error'], $_FILES['csv_file']['tmp_name'] ) && UPLOAD_ERR_OK === $_FILES['csv_file']['error'] && is_string( $_FILES['csv_file']['tmp_name'] ) && is_uploaded_file( $_FILES['csv_file']['tmp_name'] )) {
 		$csv_file = new \SplFileObject($_FILES['csv_file']['tmp_name']);
 		$csv_file->setFlags(\SplFileObject::READ_CSV);
-		$file_type = sanitize_text_field( wp_unslash( $_POST['file_type'] ?? '' ) );
-		if ( ! in_array( $file_type, array( 'auto', 'CpanelAccounts', 'StripeSubscriptions' ), true ) ) wp_die( esc_html__( 'Unsupported CSV format.', 'live-support-tickets' ) );
-
-		//detect
-		$first_row = $csv_file->fgetcsv(); // get the header row
-	
-		$cpanel_accounts_fields = array('Domain', 'IP', 'User Name', 'Email', 'Start Date', 'Disk Partition');
-		$is_cpanel_accounts = count(array_intersect($cpanel_accounts_fields, $first_row)) == count($cpanel_accounts_fields);
-		if (count($first_row) != 20) $is_cpanel_accounts = false;
-
-		$stripe_subscriptions_fields = array('id', 'Customer ID', 'Customer Description', 'Customer Email', 'Plan', 'Product', 'Quantity', 'Interval', 'Amount', 'Status');
-		$is_stripe_subscriptions = count(array_intersect($stripe_subscriptions_fields, $first_row)) == count($stripe_subscriptions_fields);
-		if (count($first_row) != 28) $is_stripe_subscriptions = false;
-
-		if ($file_type == 'auto')
-		if ($is_cpanel_accounts) {
-			$_POST['file_type'] = 'CpanelAccounts';
-		} elseif ($is_stripe_subscriptions) {
-			$_POST['file_type'] = 'StripeSubscriptions';
-		} else {
-			$_POST['file_type'] = 'error';
+		$selected = isset( $_POST['file_type'] ) && is_string( $_POST['file_type'] ) ? sanitize_text_field( wp_unslash( $_POST['file_type'] ) ) : '';
+		$first_row = $csv_file->fgetcsv();
+		$supported = array();
+		if ( is_array( $first_row ) ) {
+			$cpanel_fields = array( 'Domain', 'IP', 'User Name', 'Email', 'Start Date', 'Disk Partition' );
+			if ( 20 === count( $first_row ) && ! array_diff( $cpanel_fields, $first_row ) ) {
+				$supported[] = 'CpanelAccounts';
+			}
+			foreach ( $csv_types as $slug => $format ) {
+				if ( $format['header']( $first_row ) ) {
+					$supported[] = $slug;
+				}
+			}
 		}
-	
-		// Verify file type
-		if ($file_type == 'CpanelAccounts' && !$is_cpanel_accounts) {
-			$_POST['file_type'] = 'error';
-		} 
-
-		if ($file_type == 'StripeSubscriptions' && !$is_stripe_subscriptions) {
-			$_POST['file_type'] = 'error';
+		$file_type = 'auto' === $selected && 1 === count( $supported ) ? $supported[0] : $selected;
+		if ( ! in_array( $file_type, $supported, true ) ) {
+			echo '<div class="notice notice-error"><p>' . esc_html__( 'The CSV header does not match the selected format.', 'live-support-tickets' ) . '</p></div>';
+			return;
 		}
-	
-	if ($file_type == 'error') {
-		echo '<p>Error: ' . esc_html( $file_type  ) . ' #' . count($first_row). ' / Unable to automatically detect or recognize the file type based on the fields in the first row, or the file_type is set incorrectly.</p>';
-		//var_dump($first_row);
-		return;
-	}
-
-		//detect type
-		$file_type = sanitize_text_field( wp_unslash( $_POST['file_type'] ?? '' ) );
 
 		$rowsFile = 0;
 		$rowsInserted = 0;
@@ -2213,7 +1988,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'process-upload') {
 
 		while (!$csv_file->eof()) {
 			$row = $csv_file->fgetcsv();
-			if ( !empty($row) && $row[0] ) {
+			if ( is_array( $row ) && count( $row ) === count( $first_row ) && ! empty( $row[0] ) ) {
 
 				$rowsFile++;
 
@@ -2263,56 +2038,29 @@ if (isset($_GET['action']) && $_GET['action'] == 'process-upload') {
 
 						//display $wpdb error and query if any
 						if ($wpdb->last_error) {
-							echo '<p>Database error: ' . esc_html( $wpdb->last_error ) . ' Query: ' . esc_html( $wpdb->last_query ) . '</p>';
+							echo '<p>' . esc_html__( 'A property could not be saved.', 'live-support-tickets' ) . '</p>';
 						}
 
 						break;
 
-						case 'StripeSubscriptions':
-							$data = array(
-								'type' => 'StripeSubscription',
-								'meta' => json_encode(array_combine($first_row, $row)),
-								'name' => $row[0], // id
-								'value' => $row[25], // Customer Name
-								'owner' => $row[3], // Customer Email
-								'category' => $row[5], // Product
-								'group' => $row[7], // Interval
-								'created' => strtotime($row[10]), // Created (UTC)
-								'status' => $row[9] == 'active' ? 0 : ($row[21] == 'true' ? 2 : 1), // Status
-								'updated' => strtotime($row[13]), // Current Period Start (UTC)
-							);
-						
-							// Check if Customer Email or Customer Name matches a contact in the $table_contacts
-							$contact = $wpdb->get_row($wpdb->prepare("SELECT * FROM $table_contacts WHERE contact = %s OR name = %s", $row[3], $row[24]));
-						
-							$data['cid'] = $contact ? $contact->id : 0;
-						
-							// Check if the id already exists
-							$existing = $wpdb->get_row($wpdb->prepare("SELECT * FROM $table_properties WHERE name = %s", $data['name']));
-						
-							if ($existing) {
-								// Update the row
-								$wpdb->update($table_properties, $data, array('id' => $existing->id));
-								$rowsUpdated++;
-
+						default:
+							$data = $csv_types[ $file_type ]['map']( $first_row, $row );
+							if ( ! is_array( $data ) ) {
+								break;
+							}
+							$existing = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM %i WHERE type = %s AND name = %s LIMIT 1", $table_properties, $data['type'], $data['name'] ) );
+							if ( $existing ) {
+								$rowsUpdated += false !== $wpdb->update( $table_properties, $data, array( 'id' => (int) $existing ) ) ? 1 : 0;
 							} else {
-								// Insert a new row
-								$wpdb->insert($table_properties, $data);
-								$rowsInserted++;
+								$rowsInserted += 1 === $wpdb->insert( $table_properties, $data ) ? 1 : 0;
 							}
 							break;
-
-							case 'auto':
-							case 'error':
-								// Do nothing
-								break;
 				}
 			}
 		}
 
 		echo '<p>' . esc_html( $file_type ) . ' CSV file uploaded successfully. Rows in file: ' . intval( $rowsFile ) . ' Rows inserted: ' . intval( $rowsInserted ) . ' Rows updated: ' . intval( $rowsUpdated ) . '</p>';
 
-		if ($file_type == 'auto') echo '<p>File type was not automatically detected. Count: ' . count($first_row) . ' Header: ' . json_encode($first_row). ' .</p>';
 
 	} else {
 		echo '<p>CSV file upload failed';
@@ -2502,7 +2250,7 @@ static function adminOrganizations()
 		echo '<p>Remote accounts are disabled. To enable, set accounts_db and accounts_host in settings.</p>';
 		return;
 	}
-		$mysqli = new \mysqli($options['accounts_host'], $options['accounts_user'], $options['accounts_pass'], $options['accounts_db'], $options['accounts_port']);
+		$mysqli = self::openAccountsDatabase( $options );
 
 		if ($mysqli->connect_error)
 		{
@@ -2609,7 +2357,8 @@ static function adminOrganizations()
 			echo '<p>Organization not found.</p>';
 		} else {
 			echo '<h2>Edit Organization</h2>';
-			echo '<form method="post" action="' . esc_url( wp_nonce_url(admin_url('admin.php?page=vw-support-organizations&action=update-organization&id=' . $id), 'update_organization') ) . '">';
+			echo '<form method="post" action="' . esc_url( wp_nonce_url(admin_url('admin.php?page=vw-support-organizations&action=update-organization&id=' . $id), 'update_organization_' . $id) ) . '">';
+		echo '<input type="hidden" name="expectedOrganizationPlanId" value="' . (int) $org['organizationPlanId'] . '">';
 			echo '<table class="form-table">';
 			echo '<tr><th><label for="name">Name:</label></th><td><input size="32" type="text" name="name" value="' . esc_attr(stripslashes($org['name'])) . '"></td></tr>';
 
@@ -2622,6 +2371,8 @@ static function adminOrganizations()
 				echo '<option value="' . esc_attr($op['id']) . '" ' . esc_attr($selected) . '>' . esc_html($op['name']) . '</option>';
 			}
 			echo '</select></td></tr>';
+			do_action( 'vws_crm_organization_optional_fields_v1' );
+
 
 			echo '<tr><th><label for="properties">Properties:</label></th><td><textarea cols="100" rows="2" name="properties">' . esc_textarea(stripslashes($org['properties'])) . '</textarea></td></tr>';
 			echo '<tr><th><label for="meta">Meta:</label></th><td><textarea cols="100" rows="4" name="meta">' . esc_textarea(stripslashes($org['meta'] ?? '')) . '</textarea></td></tr>';
@@ -2658,48 +2409,48 @@ static function adminOrganizations()
 		}
 	}
 
-	// Handle updates
-	if (isset($_GET['action']) && $_GET['action'] == 'update-organization' && isset($_GET['id']) && isset($_POST['name'])) {
-		if (!wp_verify_nonce(sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ?? '' ) ), 'update_organization')) {
-			die('Security check failed');
+	// Handle updates.
+	if ( isset( $_GET['action'] ) && 'update-organization' === $_GET['action'] && isset( $_GET['id'], $_POST['name'] ) ) {
+		$id = absint( $_GET['id'] );
+		check_admin_referer( 'update_organization_' . $id );
+		foreach ( array( 'name', 'organizationPlanId', 'expectedOrganizationPlanId', 'properties', 'meta' ) as $field ) {
+			if ( ! isset( $_POST[ $field ] ) || ! is_string( $_POST[ $field ] ) ) {
+				wp_die( esc_html__( 'Live Support Tickets: Reload the organization form before saving.', 'live-support-tickets' ), '', array( 'response' => 400 ) );
+			}
 		}
-		$id = intval($_GET['id']);
-		$name = sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) );
-		$organizationPlanId = intval( $_POST['organizationPlanId'] ?? 0 );
-		$properties = sanitize_textarea_field( wp_unslash( $_POST['properties'] ?? '' ) );
-		$meta = sanitize_textarea_field( wp_unslash( $_POST['meta'] ?? '' ) );
-
-		$stmt = $mysqli->prepare("UPDATE organizations SET name = ?, organizationPlanId = ?, properties = ?, meta = ? WHERE id = ?");
-		$stmt->bind_param("sissi", $name, $organizationPlanId, $properties, $meta, $id);
-		$stmt->execute();
-		$stmt->close();
-		echo '<p>Organization updated.</p>';
-	}
-
-	if (isset($_GET['action']) && ($_GET['action'] == 'suspend-organization' || $_GET['action'] == 'unsuspend-organization') && isset($_GET['id'])) {
-		if (!wp_verify_nonce(sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ?? '' ) ), 'toggle_organization_suspend')) {
-			die('Security check failed');
+		$name = sanitize_text_field( wp_unslash( $_POST['name'] ) );
+		$organizationPlanId = wp_unslash( $_POST['organizationPlanId'] );
+		$expected = wp_unslash( $_POST['expectedOrganizationPlanId'] );
+		if ( '' === $name || ! ctype_digit( $organizationPlanId ) || ! ctype_digit( $expected ) ) {
+			wp_die( esc_html__( 'Live Support Tickets: Enter an organization name and select a valid plan.', 'live-support-tickets' ), '', array( 'response' => 400 ) );
 		}
-
-		$id = intval($_GET['id']);
-		$orgRow = $mysqli->query("SELECT `properties`,`meta` FROM organizations WHERE id = $id LIMIT 1")->fetch_assoc();
-		if ($orgRow) {
-			$orgProps = self::adminDecodeArrayData( $orgRow['properties'] ?? '' );
-			$orgMeta  = self::adminDecodeArrayData( $orgRow['meta'] ?? '' );
-			$isSuspend = ($_GET['action'] == 'suspend-organization');
-
-			$orgProps['suspended'] = $isSuspend ? 1 : 0;
-			$orgMeta['suspended']  = $isSuspend ? 1 : 0;
-
-			$propsJson = self::adminEncodeArrayData( $orgProps );
-			$metaJson  = self::adminEncodeArrayData( $orgMeta );
-
-			$stmt = $mysqli->prepare("UPDATE organizations SET properties = ?, meta = ? WHERE id = ?");
-			$stmt->bind_param("ssi", $propsJson, $metaJson, $id);
-			$stmt->execute();
-			$stmt->close();
-
-			echo '<p>Organization ' . ( $isSuspend ? 'suspended' : 'unsuspended' ) . '.</p>';
+		$store = new \VWS_Lifecycle_Store( $mysqli );
+		try {
+			$result = $store->update_organization(
+				$id,
+				(int) $expected,
+				(int) $organizationPlanId,
+				$name,
+				sanitize_textarea_field( wp_unslash( $_POST['properties'] ) ),
+				sanitize_textarea_field( wp_unslash( $_POST['meta'] ) ),
+				apply_filters( 'vws_crm_organization_related_account_options_v1', array() )
+			);
+			echo '<div class="notice notice-success"><p>' . esc_html__( 'Live Support Tickets: Organization updated.', 'live-support-tickets' ) . ' ';
+			$count = count( $result['changed'] );
+			if ( $count ) {
+				/* translators: %d: number of converted accounts. */
+				echo esc_html( sprintf( _n( '%d free account was converted.', '%d free accounts were converted.', $count, 'live-support-tickets' ), $count ) ) . ' ';
+			}
+			if ( $result['skipped'] ) {
+				/* translators: %d: number of accounts skipped because they require review. */
+				echo esc_html( sprintf( _n( '%d account needs review before conversion.', '%d accounts need review before conversion.', $result['skipped'], 'live-support-tickets' ), $result['skipped'] ) );
+			}
+			echo '</p></div>';
+			foreach ( $result['changed'] as $account_id => $previous ) {
+				$store->notify_services( $account_id, $previous );
+			}
+		} catch ( \VWS_Lifecycle_Error $e ) {
+			echo '<div class="notice notice-error"><p>' . esc_html( 'Live Support Tickets: ' . $e->getMessage() ) . '</p></div>';
 		}
 	}
 
@@ -2857,7 +2608,7 @@ static function adminOrganizationPlans()
 		echo '<p>Remote accounts are disabled. To enable, set accounts_db and accounts_host in settings.</p>';
 		return;
 	}
-		$mysqli = new \mysqli($options['accounts_host'], $options['accounts_user'], $options['accounts_pass'], $options['accounts_db'], $options['accounts_port']);
+		$mysqli = self::openAccountsDatabase( $options );
 
 		if ($mysqli->connect_error)
 		{
@@ -2873,13 +2624,25 @@ static function adminOrganizationPlans()
 		return;
 	}
 
+	$store = new \VWS_Lifecycle_Store( $mysqli );
+	$account_plans = array();
+	if ( in_array( $_GET['action'] ?? '', array( 'create-org-plan', 'edit-org-plan' ), true ) ) {
+		foreach ( $store->query( 'SELECT id,name,properties FROM plans ORDER BY name,id' )['rows'] as $account_plan ) {
+			$props = json_decode( $account_plan['properties'] ?: '{}', true );
+			if ( is_array( $props ) && 'paid' !== ( $props['vws_plan_type'] ?? '' ) ) {
+				/* translators: %1$s: plan name, %2$d: plan ID. */
+				$account_plans[ (int) $account_plan['id'] ] = sprintf( __( '%1$s (#%2$d)', 'live-support-tickets' ), $account_plan['name'], $account_plan['id'] );
+			}
+		}
+	}
+
 	// Create form
 	if (isset($_GET['action']) && $_GET['action'] == 'create-org-plan') {
 		echo '<h2>Create Organization Plan</h2>';
 		echo '<form method="post" action="' . esc_url( wp_nonce_url(admin_url('admin.php?page=vw-support-organization-plans&action=add-org-plan'), 'add_org_plan') ) . '">';
 		echo '<table class="form-table">';
 		echo '<tr><th><label for="name">Name:</label></th><td><input size="32" type="text" name="name" value=""></td></tr>';
-		\VWS_Property_Editor::render( 'organization', '{"accounts":1}', $options );
+		\VWS_Property_Editor::render( 'organization', '{"accounts":1}', $options, $account_plans );
 		echo '</table>';
 		echo '<p><input type="submit" value="Create" class="button-primary"></p>';
 		echo '</form>';
@@ -2899,6 +2662,9 @@ static function adminOrganizationPlans()
 			echo '<p>Plan name is required.</p>';
 		} elseif ( $json_validation['error'] ) {
 			echo '<div class="notice notice-error"><p>' . esc_html( $json_validation['error'] ) . '</p></div>';
+		} elseif ( ! \VWS_Account_Quota::validate_organization_account_plan( $store, $properties ) ) {
+			echo '<div class="notice notice-error"><p>' . esc_html__( 'Live Support Tickets: Select an existing account plan eligible for free registration, or remove accountPlan from the properties.', 'live-support-tickets' ) . '</p></div>';
+
 		} else {
 			$stmt = $mysqli->prepare("INSERT INTO organizationPlans (name, properties) VALUES (?, ?)");
 			$stmt->bind_param("ss", $name, $properties);
@@ -2923,7 +2689,7 @@ static function adminOrganizationPlans()
 			echo '<form method="post" action="' . esc_url( wp_nonce_url(admin_url('admin.php?page=vw-support-organization-plans&action=update-org-plan&id=' . $id), 'update_org_plan') ) . '">';
 			echo '<table class="form-table">';
 			echo '<tr><th><label for="name">Name:</label></th><td><input size="32" type="text" name="name" value="' . esc_attr(stripslashes($plan['name'])) . '"></td></tr>';
-				\VWS_Property_Editor::render( 'organization', $plan['properties'], $options );
+				\VWS_Property_Editor::render( 'organization', $plan['properties'], $options, $account_plans );
 			echo '</table>';
 			echo '<p><input type="submit" value="Save" class="button-primary"></p>';
 			echo '</form>';
@@ -2944,6 +2710,9 @@ static function adminOrganizationPlans()
 			echo '<div class="notice notice-error"><p>' . esc_html__( 'Plan name is required.', 'live-support-tickets' ) . '</p></div>';
 		} elseif ( $json_validation['error'] ) {
 			echo '<div class="notice notice-error"><p>' . esc_html( $json_validation['error'] ) . '</p></div>';
+		} elseif ( ! \VWS_Account_Quota::validate_organization_account_plan( $store, $properties ) ) {
+			echo '<div class="notice notice-error"><p>' . esc_html__( 'Live Support Tickets: Select an existing account plan eligible for free registration, or remove accountPlan from the properties.', 'live-support-tickets' ) . '</p></div>';
+
 		} else {
 			$stmt = $mysqli->prepare("UPDATE organizationPlans SET name = ?, properties = ? WHERE id = ?");
 			$stmt->bind_param("ssi", $name, $properties, $id);
@@ -3001,7 +2770,7 @@ static function adminPlans()
 		echo '<p>Remote accounts are disabled. To enable, set accounts_db and accounts_host in settings.</p>';
 		return;
 	}
-		$mysqli = new \mysqli($options['accounts_host'], $options['accounts_user'], $options['accounts_pass'], $options['accounts_db'], $options['accounts_port']);
+		$mysqli = self::openAccountsDatabase( $options );
 
 		if ($mysqli->connect_error)
 		{
@@ -3119,6 +2888,7 @@ static function adminPlans()
 		echo '<p>Plan deleted.</p>';
 	}
 
+	do_action( 'vws_crm_before_account_plan_list_v1', $mysqli, $options );
 	\VWS_Plan_Admin::render_list( $mysqli, 'account' );
 
 	$mysqli->close();
@@ -3180,7 +2950,7 @@ static function adminAccounts()
 		echo '<p>Remote accounts are disabled. To enable, set accounts_db and accounts_host in settings.</p>';
 		return;
 	}
-		$mysqli = new \mysqli($options['accounts_host'], $options['accounts_user'], $options['accounts_pass'], $options['accounts_db'], $options['accounts_port']);
+		$mysqli = self::openAccountsDatabase( $options );
 		
 		if ($mysqli->connect_error) 
 		{
@@ -3280,8 +3050,8 @@ if (isset($_GET['action']) && $_GET['action'] == 'add-account') {
 				return;
 			}
 			echo '<h2>Edit Account</h2>';
-			echo '<p><a class="button" href="' . esc_url( add_query_arg( array( 'page' => 'vws-connect-bonus', 'account' => $id ), admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Review a bonus trial for this account', 'live-support-tickets' ) . '</a></p>';
-			echo '<p><a class="button" href="' . esc_url( \VWS_Billing_Admin::url( 'live', 'issues', array( 'contact' => intval( $account['contactId'] ) ) ) ) . '">' . esc_html__( 'Review billing and subscriptions', 'live-support-tickets' ) . '</a></p>';
+			do_action( 'vws_crm_account_review_actions_v1', $account );
+			do_action( 'vws_crm_account_admin_actions_v1', $account );
 			echo '<form method="post" action="' . esc_url( wp_nonce_url( admin_url('admin.php?page=vw-support-accounts&action=update-account&id=' . $id . '&s=' . (isset($_GET['s']) ? esc_attr( sanitize_text_field( wp_unslash( $_GET['s'] ?? '' ) ) ) : '')  ), 'update_account') ) . '">';
 			echo '<table class="form-table">';
 			echo '<tr><th><label for="name">Name:</label></th><td><input size="32" type="text" name="name" value="' . esc_attr(stripslashes($account['name'])) . '"></td></tr>';
@@ -3415,9 +3185,14 @@ if (isset($_GET['action']) && $_GET['action'] == 'add-account') {
 
 		// Add a search form
 		$filterOrgId = intval($_GET['organizationId'] ?? 0);
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only account list filter.
+		$filter_plan_id = isset( $_GET['planId'] ) && is_string( $_GET['planId'] ) ? filter_var( wp_unslash( $_GET['planId'] ), FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1, 'max_range' => 2147483647 ) ) ) : 0;
 		echo '<form method="get" action="' . esc_url( admin_url('admin.php') ) . '">';
 		echo '<input type="hidden" name="page" value="vw-support-accounts" />';
 		if ($filterOrgId) echo '<input type="hidden" name="organizationId" value="' . esc_html( $filterOrgId ) . '">';
+		if ( $filter_plan_id ) {
+			echo '<input type="hidden" name="planId" value="' . (int) $filter_plan_id . '">';
+		}
 		echo '<p class="search-box">';
 		echo '<label class="screen-reader-text" for="search-input">Search Accounts:</label>';
 		$search_keyword = isset( $_GET['s'] ) && is_string( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '';
@@ -3428,6 +3203,10 @@ if (isset($_GET['action']) && $_GET['action'] == 'add-account') {
 
 		if ($filterOrgId) {
 			echo '<div class="notice notice-info inline"><p>Filtering accounts for organization #' . esc_html( $filterOrgId ) . '. <a href="' . esc_url(admin_url('admin.php?page=vw-support-accounts')) . '">Show all</a></p></div>';
+		}
+		if ( $filter_plan_id ) {
+			/* translators: %d: account plan ID. */
+			echo '<div class="notice notice-info inline"><p>' . esc_html( sprintf( __( 'Showing accounts on plan #%1$d.', 'live-support-tickets' ), $filter_plan_id ) ) . ' <a href="' . esc_url( remove_query_arg( array( 'planId', 'paged' ) ) ) . '">' . esc_html__( 'Clear plan filter', 'live-support-tickets' ) . '</a></p></div>';
 		}
 
 	// Set up pagination
@@ -3450,7 +3229,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'add-account') {
 			return;
 		}
 	}
-	$listing = self::accountListing( $mysqli, $cid, $filterOrgId, $search_keyword, $sort, $order, $start, $perPage, $matching_contact_ids );
+	$listing = self::accountListing( $mysqli, $cid, $filterOrgId, $search_keyword, $sort, $order, $start, $perPage, $matching_contact_ids, (int) $filter_plan_id );
 	$data = $listing['rows'];
 	$total = $listing['total'];
 	if ( ! $data ) {
@@ -3479,20 +3258,19 @@ if (isset($_GET['action']) && $_GET['action'] == 'add-account') {
 	echo '<th>Properties</th>';
 	echo '<th>Meta</th>';
 	// Add sortable Created and Last Access columns
-	function build_sort_url($column, $currentSort, $currentOrder) {
-		$order = ($currentSort === $column && $currentOrder === 'DESC') ? 'asc' : 'desc';
-		$args = $_GET;
-		$args['sort'] = $column;
-		$args['order'] = $order;
-		return esc_url(add_query_arg($args, admin_url('admin.php')));
-	}
-	global $sort, $order;
-	echo '<th><a href="' . esc_url( build_sort_url('created', $sort, $order) ) . '">Created' . ($sort === 'created' ? ($order === 'DESC' ? ' ▼' : ' ▲') : '') . '</a></th>';
-	echo '<th><a href="' . esc_url( build_sort_url('lastAccess', $sort, $order) ) . '">Last Access' . ($sort === 'lastAccess' ? ($order === 'DESC' ? ' ▼' : ' ▲') : '') . '</a></th>';
+	$build_sort_url = static function ($column, $current_sort, $current_order) {
+		$order = ($current_sort === $column && $current_order === 'DESC') ? 'asc' : 'desc';
+		return add_query_arg( array( 'sort' => $column, 'order' => $order, 'paged' => false ) );
+	};
+	echo '<th><a href="' . esc_url( $build_sort_url('created', $sort, $order) ) . '">Created' . ($sort === 'created' ? ($order === 'DESC' ? ' ▼' : ' ▲') : '') . '</a></th>';
+	echo '<th><a href="' . esc_url( $build_sort_url('lastAccess', $sort, $order) ) . '">Last Access' . ($sort === 'lastAccess' ? ($order === 'DESC' ? ' ▼' : ' ▲') : '') . '</a></th>';
 	echo '<th>Actions</th>';
 	echo '</tr>';
 	echo '</thead>';
 	echo '<tbody>';
+	if ( 0 === $total ) {
+		echo '<tr><td colspan="10">' . esc_html__( 'No accounts match these filters.', 'live-support-tickets' ) . '</td></tr>';
+	}
 	while ($row = $data->fetch_assoc()) {
 		echo '<tr>';
 		echo '<td>' . esc_html($row['name']) . '</td>';
@@ -3649,8 +3427,7 @@ static function adminCans()
 			exit;
 		}
 
-		$query             = $wpdb->prepare( "SELECT * FROM `$table_cans` WHERE id = %d", $edit );
-		$r         = $wpdb->get_row( $query );
+		$r         = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM %i WHERE id = %d", $table_cans, $edit ) );
 
 		if ($r)
 		{
@@ -3680,8 +3457,7 @@ static function adminCans()
 			$title = sanitize_text_field( wp_unslash( $_POST['title'] ?? '' ) );
 			$message = sanitize_textarea_field( wp_unslash( $_POST['message'] ?? '' ) );
 
-			$sqlU = $wpdb->prepare("UPDATE `$table_cans` SET `title` = %s, `message` = %s WHERE `id` = %d", $title, $message, $save);
-			$wpdb->query( $sqlU );
+			$wpdb->query( $wpdb->prepare( "UPDATE %i SET `title` = %s, `message` = %s WHERE `id` = %d", $table_cans, $title, $message, $save ) );
 
 			echo '<p>Updated!</p>';
 			
@@ -3701,8 +3477,7 @@ static function adminCans()
 				exit;
 			}
 
-			$sqlD = $wpdb->prepare( "DELETE FROM `$table_cans` WHERE `id` = %d", $delete );
-			$wpdb->query( $sqlD );
+			$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE `id` = %d", $table_cans, $delete ) );
 			
 			// Show message with link back to search results if search parameter exists
 			if(isset($_GET['s'])) {
@@ -3716,22 +3491,18 @@ static function adminCans()
 		$paginationCode = '';
 		$search_term = isset($_GET['s']) ? sanitize_text_field( wp_unslash( $_GET['s'] ?? '' ) ) : '';
 		
-		if(!empty($search_term)) {
-			$query = $wpdb->prepare(
-				"SELECT * FROM `$table_cans` WHERE `title` LIKE %s ORDER BY `id` DESC",
-				'%' . $wpdb->esc_like($search_term) . '%'
-			);
-		} else {
-			$query = "SELECT * FROM `$table_cans` ORDER BY `id` DESC";
-		}
-		
-		$total_query = "SELECT COUNT(1) FROM ({$query}) AS combined_table";
-		$total = $wpdb->get_var( $total_query );
 		$items_per_page = 20;
 		$page = max( 1, min( 1000000, absint( $_GET['cpage'] ?? 1 ) ) );
 		$offset = ( $page * $items_per_page ) - $items_per_page;
 
-		$results = $wpdb->get_results( "{$query} LIMIT {$offset}, {$items_per_page}" );
+		if ( '' !== $search_term ) {
+			$search_pattern = '%' . $wpdb->esc_like( $search_term ) . '%';
+			$total = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE title LIKE %s', $table_cans, $search_pattern ) );
+			$results = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE title LIKE %s ORDER BY id DESC LIMIT %d, %d', $table_cans, $search_pattern, $offset, $items_per_page ) );
+		} else {
+			$total = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table_cans ) );
+			$results = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY id DESC LIMIT %d, %d', $table_cans, $offset, $items_per_page ) );
+		}
 		$totalPages = ceil($total / $items_per_page);
 
 		//display error if any
@@ -3886,6 +3657,7 @@ private static function adminDeleteContactsWithOwnedData( $contact_ids )
 			return;
 		}
 
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed statements below use plugin table names and integer ID lists.
 		$deleted = $wpdb->query( $query );
 		if ( false === $deleted ) {
 			$delete_ok = false;
@@ -3896,6 +3668,27 @@ private static function adminDeleteContactsWithOwnedData( $contact_ids )
 			$stats[ $stat_key ] += intval( $deleted );
 		}
 	};
+
+	if ( \VWS_Read_Receipts::ready() ) {
+		$read_receipts = $wpdb->prefix . 'vws_message_reads';
+		$run_delete(
+			"DELETE r FROM `$read_receipts` r INNER JOIN `$table_messages` m ON r.message_id=m.id
+			 WHERE r.reader_id IN ($id_list) OR m.cid IN ($id_list)"
+		);
+		if ( $delete_ticket_ids ) {
+			$ticket_list = implode( ',', $delete_ticket_ids );
+			$run_delete( "DELETE FROM `$read_receipts` WHERE ticket_id IN ($ticket_list)" );
+		}
+	}
+
+	if ( false !== \VWS_Conversation_Attention::baseline() ) {
+		$attention_table = \VWS_Conversation_Attention::table();
+		$run_delete( "DELETE FROM `$attention_table` WHERE contact_id IN ($id_list)" );
+		if ( $delete_ticket_ids ) {
+			$ticket_list = implode( ',', $delete_ticket_ids );
+			$run_delete( "DELETE FROM `$attention_table` WHERE ticket_id IN ($ticket_list)" );
+		}
+	}
 
 	// Preserve shared tickets, but remove messages authored by the deleted contacts.
 	$run_delete(
@@ -4312,7 +4105,7 @@ static function adminContacts()
 		$organizationPlans = array();
 		$canCreateOrganization = false;
 		if ( ( $options['accounts_db'] ?? false ) && ( $options['accounts_host'] ?? false ) ) {
-			$orgMysqli = new \mysqli( $options['accounts_host'], $options['accounts_user'], $options['accounts_pass'], $options['accounts_db'], $options['accounts_port'] );
+			$orgMysqli = self::openAccountsDatabase( $options );
 			if ( ! $orgMysqli->connect_error ) {
 				if ( ! empty( $r->organizationId ) ) {
 					$orgRow = $orgMysqli->query( 'SELECT name FROM organizations WHERE id = ' . intval( $r->organizationId ) );
@@ -4349,6 +4142,7 @@ static function adminContacts()
 		echo '</table>';
 		echo '<input name="save" type="hidden" value="' . intval($r->id) . '"/>';
 		echo '<p><input class="button" type="submit" name="submit" id="submit" value="Save"/></p></form>';
+		\VWS_Lifecycle_Connection::show_reported_plugins( (int) $r->id );
 
 		if ( 'email' === $r->type ) {
 			$replace_contact_url = wp_nonce_url( 'admin.php?page=vw-support-contacts&edit=' . intval( $r->id ) . '&replace_contact=1', 'vwsec' );
@@ -4472,8 +4266,7 @@ static function adminContacts()
 				$contact = $current_contact->contact;
 			}
 
-			$query = $wpdb->prepare("UPDATE `$table_contacts` SET `name` = %s, `contact` = %s, `organizationId` = %d WHERE id = %d", $name, $contact, $organizationId, $save);
-			$wpdb->query($query);
+			$wpdb->query( $wpdb->prepare( "UPDATE %i SET `name` = %s, `contact` = %s, `organizationId` = %d WHERE id = %d", $table_contacts, $name, $contact, $organizationId, $save ) );
 
 			echo '<p>Contact was updated.</p>';
 		}
@@ -4522,8 +4315,7 @@ static function adminContacts()
 			}
 
 			//get contact name
-			$sqlS = $wpdb->prepare( "SELECT * FROM `$table_contacts` WHERE id = %d LIMIT 1", $delete );
-			$contact = $wpdb->get_row( $sqlS );
+			$contact = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM %i WHERE id = %d LIMIT 1", $table_contacts, $delete ) );
 
 			//count tickets with this contact
 			$tickets = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $table_ticket_contacts WHERE cid = %d", $delete ) );
@@ -4588,8 +4380,7 @@ static function adminContacts()
 			}
 
 				//check if contact exists 
-				$sqlS = $wpdb->prepare( "SELECT * FROM `$table_contacts` WHERE id = %d LIMIT 1", $notify );
-				$contact = $wpdb->get_row( $sqlS );
+				$contact = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM %i WHERE id = %d LIMIT 1", $table_contacts, $notify ) );
 	
 				if ($contact)
 				{
@@ -4857,13 +4648,16 @@ if ($filterOrganizationId) {
 
 
 		$total_query     = "SELECT COUNT(1) FROM ({$query}) AS combined_table";
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Conditions use fixed fragments, integer IDs and a prepared LIKE pattern.
 		$total             = $wpdb->get_var( $total_query );
 		$items_per_page = 10;
 		$page             = max( 1, min( 1000000, absint( $_GET['cpage'] ?? 1 ) ) );
 		$orderby = isset( $_GET['orderby'] ) && is_string( $_GET['orderby'] ) ? sanitize_key( wp_unslash( $_GET['orderby'] ) ) : 'created';
 		if ( ! in_array( $orderby, array( 'created', 'lform', 'confirmed' ), true ) ) $orderby = 'created';
 		$offset         = ( $page * $items_per_page ) - $items_per_page;
-		$results         = $wpdb->get_results( $query . " ORDER BY `$orderby` DESC LIMIT {$offset}, {$items_per_page}" );
+		$order_and_page = $wpdb->prepare( ' ORDER BY %i DESC LIMIT %d, %d', $orderby, $offset, $items_per_page );
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Join the bounded contact filter with the separately prepared ordering and pagination.
+		$results         = $wpdb->get_results( $query . $order_and_page );
 		$totalPage         = ceil($total / $items_per_page);
 
 if ( $wpdb->last_error ) echo '<div class="error"><p>' . esc_html($wpdb->last_error) . '</p></div>';
@@ -4874,7 +4668,7 @@ $accountsEnabled = false;
 if ($options['accounts_db'] && $options['accounts_host'])
 	{
 		$accountsEnabled = true;
-		$mysqli = new \mysqli( $options['accounts_host'], $options['accounts_user'], $options['accounts_pass'], $options['accounts_db'] );
+		$mysqli = self::openAccountsDatabase( $options );
 		if ($mysqli->connect_error) {
 			echo '<div class="error"><p>Accounts Database connection error: ' . esc_html($mysqli->connect_error) . '</p></div>';
 			$accountsEnabled = true;
@@ -5087,8 +4881,7 @@ static function adminConversations()
 				global $wpdb;
 				$table_contacts = $wpdb->prefix . 'vws_contacts';
 
-				$sqlS = $wpdb->prepare( "SELECT * FROM `$table_contacts` WHERE uid = %d LIMIT 1", $uid );
-				$contact = $wpdb->get_row( $sqlS );
+				$contact = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE uid = %d LIMIT 1', $table_contacts, $uid ) );
 
 				if (!$contact)
 				{
@@ -5104,15 +4897,17 @@ static function adminConversations()
 					$meta['admin'] = 1;
 					$metaS = maybe_serialize($meta);
 
-					$sqlI = $wpdb->prepare(
-						"INSERT INTO `$table_contacts` ( `uid`, `name`, `contact`, `type`, `pin`, `created`, `confirmed`, `meta` ) VALUES ( %d, %s, %s, %s, %s, %d, %d, %s )",
-						$uid, $name, $email, $type, $pin, time(), time(), $metaS
-					);
-					$wpdb->query( $sqlI );
+					$wpdb->query( $wpdb->prepare(
+						'INSERT INTO %i ( uid, name, contact, type, pin, created, confirmed, meta ) VALUES ( %d, %s, %s, %s, %s, %d, %d, %s )',
+						$table_contacts, $uid, $name, $email, $type, $pin, time(), time(), $metaS
+					) );
 					$contact_id = $wpdb->insert_id;
 
-					if (!$contact_id)  echo esc_html('SQL error: ' . $wpdb->last_error . ' / ' . $sqlI);
-					else $contact = $wpdb->get_row( $sqlS );
+					$contact = $contact_id ? $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d LIMIT 1', $table_contacts, $contact_id ) ) : null;
+					if ( ! $contact ) {
+						echo esc_html__( 'Your CRM contact record could not be loaded.', 'live-support-tickets' );
+						return;
+					}
 
 
 					}
@@ -5128,8 +4923,7 @@ static function adminConversations()
 					$metaS = maybe_serialize($meta);
 
 					//update meta
-					$sqlU = $wpdb->prepare("UPDATE `$table_contacts` SET meta=%s WHERE id=%d", $metaS, intval($contact->id));
-					$wpdb->query($sqlU);
+					$wpdb->query( $wpdb->prepare( "UPDATE %i SET meta=%s WHERE id=%d", $table_contacts, $metaS, intval($contact->id) ) );
 					}
 
 		?>
@@ -5313,6 +5107,7 @@ static function adminTicketAdmin()
 
 			$delete_ok = true;
 			foreach ( $queries as $query ) {
+				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Fixed plugin table names and an IN list normalized to positive integer IDs.
 				if ( false === $wpdb->query( $query ) ) {
 					$delete_ok = false;
 					break;
@@ -5761,6 +5556,7 @@ private static function adminOrphanedDataCounters()
 	);
 
 	foreach ( $checks as &$check ) {
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- This fixed diagnostic query list uses plugin table names only.
 		$check['count'] = intval( $wpdb->get_var( $check['sql'] ) );
 		$check['error'] = (string) $wpdb->last_error;
 	}
@@ -6113,6 +5909,7 @@ static function adminDocumentation()
 			'autosaveInterval' => 10,    // seconds between draft autosaves
 			'attachmentTypes' => 'jpg,jpeg,png,gif,txt,doc,docx,pdf,mp4,mp3,ogg,opus,flv,avi,mpg,mpeg,webm,ppt,pptx,pps,ppsx,odt,odf,rtf,xls,xlsx',
 			'attachmentMaxBytes' => 0, // Zero uses the PHP/WordPress upload limit.
+			'readReceiptVisibility' => 'representatives',
 			'autosaveDrafts'   => 3,     // number of draft snapshots to keep per contact/ticket
 			'autosaveCleanup'  => 90,    // days before old drafts are purged
 			'perPage'          => 10,    // conversations per page in list view
@@ -6141,6 +5938,8 @@ static function adminDocumentation()
 
 			// Remote Connect API
 			'remoteConnectEnabled' => 0,
+			'remoteConnectPlanURL' => '',
+			'remoteConnectSupportURL' => '',
 			'remoteConnectForm' => 'Register',
 			'remoteConnectProperties' => 'streamUrl|notifyUrl|broadcastPin',
 			'remoteConnectAcceptProperties' => 'streamUrl|notifyUrl|loginURL|restreamURL',
@@ -6328,6 +6127,10 @@ Reply only from website because direct messages are not monitored. Access all {d
 			'notifyMessageFooterHtml'=> '<p>Use URL above to access. This is an automated message. Direct emails and email replies are not monitored or processed by this system. Send your messages and provide information exclusively using the online forms. If you need to contact us, please use the form on the contact page.</p>',
 
 			'departments' => self::dataUnserialize(  'a:6:{i:1;a:3:{s:4:"text";s:7:"\Sales\";s:4:"type";s:1:"0";s:6:"fields";s:38:"\How Did You Find Us|Already Customer\";}i:2;a:3:{s:4:"text";s:9:"\Support\";s:4:"type";s:1:"0";s:6:"fields";s:15:"\Support Issue\";}i:3;a:3:{s:4:"text";s:11:"\Technical\";s:4:"type";s:1:"0";s:6:"fields";s:39:"\Technical Issue|URL|Technical Details\";}i:4;a:3:{s:4:"text";s:16:"\Report Content\";s:4:"type";s:1:"1";s:6:"fields";s:15:"\Content Issue\";}i:5;a:2:{s:4:"text";s:15:"\Contact Owner\";s:4:"type";s:1:"2";}i:6;a:2:{s:4:"text";s:14:"\Contact User\";s:4:"type";s:1:"3";}}' ),
+			'departmentDefaultSetup' => 0,
+			'departmentDefaultSupport' => 0,
+			'departmentDefaultGeneral' => 0,
+			'departmentEditorMode' => 'visual',
 			'departmentsConfig'                => '
 			[1]
 			text="Sales"
@@ -6590,6 +6393,7 @@ static function adminOptions()
 	$vws_notification_notice = '';
 	$vws_notification_error = '';
 	$vws_attachment_inventory = null;
+	$vws_departments_error = null;
 	$vws_forms_error = null;
 	$vws_forms_draft = array();
 	if ( isset( $_POST['vws_attachment_inventory'] ) ) {
@@ -6684,7 +6488,7 @@ static function adminOptions()
 
 			foreach ( $options as $key => $value )
 			{
-				if ( in_array( $key, array( 'fields', 'forms', 'fieldsConfig', 'formsConfig' ), true ) ) {
+				if ( in_array( $key, array( 'fields', 'forms', 'fieldsConfig', 'formsConfig', 'departments', 'departmentsConfig', 'departmentEditorMode', 'departmentDefaultSetup', 'departmentDefaultSupport', 'departmentDefaultGeneral' ), true ) ) {
 					continue;
 				}
 				if ( isset( $_POST[ $key ] ) )
@@ -6692,6 +6496,8 @@ static function adminOptions()
 					$raw_value = wp_unslash( $_POST[ $key ] );
 					if ( preg_match( '/(Html|HtmlBody)$/', $key ) ) {
 						$new_value = trim( wp_kses_post( $raw_value ) );
+					} elseif ( in_array( $key, array( 'remoteConnectPlanURL', 'remoteConnectSupportURL' ), true ) ) {
+						$new_value = is_string( $raw_value ) ? esc_url_raw( trim( $raw_value ), array( 'https', 'http' ) ) : '';
 					} else {
 						$new_value = trim( sanitize_textarea_field( $raw_value ) );
 					}
@@ -6707,6 +6513,9 @@ static function adminOptions()
 					if ( 'attachmentTypes' === $key ) {
 						$allowed_types = self::attachmentAllowedTypes( array( 'attachmentTypes' => $new_value ) );
 						$new_value = implode( ',', $allowed_types );
+					}
+					if ( 'readReceiptVisibility' === $key ) {
+						$new_value = \VWS_Read_Receipts::visibility( $new_value );
 					}
 					if ( 'attachmentMaxBytes' === $key ) {
 						$new_value = max( 0, min( PHP_INT_MAX, intval( $new_value ) ) );
@@ -6737,12 +6546,14 @@ static function adminOptions()
 				$updateOptions = true;
 			}
 
-			//config options
-			foreach (['departments'] as $option)
-			if ( isset( $_POST[ $option . 'Config' ] ) )
-			{
-				$options[$option] = parse_ini_string( sanitize_textarea_field( wp_unslash( $_POST[ $option . 'Config' ] ) ), true );
-				$updateOptions = true;
+			if ( isset( $_POST['vws_department_mode'] ) || isset( $_POST['departmentsConfig'] ) ) {
+				$settings = \VWS_Support_Departments::submitted( $options, wp_unslash( $_POST ) );
+				if ( is_wp_error( $settings ) ) {
+					$vws_departments_error = $settings;
+				} else {
+					$options = array_replace( $options, $settings );
+					$updateOptions = true;
+				}
 			}
 
 			//save new options
@@ -7101,7 +6912,7 @@ static function adminOptions()
 				case 'remote':
 				?>
 				<h3>Remote Connect API</h3>
-				<p>Allow external VideoWhisper client plugins (<code>ppv-live-webcams</code>, <code>videowhisper-live-streaming-integration</code>) to register contacts, create accounts, and retrieve streaming settings via REST API. This enables one-click onboarding from client plugin admin pages.</p>
+				<p><?php esc_html_e( 'Allow compatible client plugins to register contacts, create accounts and retrieve configured streaming settings. To allow plugins to connect without creating accounts, configure their slugs separately.', 'live-support-tickets' ); ?> <a href="<?php echo esc_url( admin_url( 'admin.php?page=vws-connect-bonus' ) ); ?>"><?php esc_html_e( 'Manage connection rules', 'live-support-tickets' ); ?></a></p>
 
 				<h4>Enable Remote Connect API</h4>
 				<select name="remoteConnectEnabled" id="remoteConnectEnabled">
@@ -7109,6 +6920,13 @@ static function adminOptions()
 					<option value="1" <?php selected( $options['remoteConnectEnabled'] ?? 0, 1 ); ?>>Enabled</option>
 				</select>
 				<br>When enabled, the following REST endpoints become available under <code>/wp-json/video-live-support/v1/remote/</code>.
+
+				<h4><?php esc_html_e( 'Links returned to connected sites', 'live-support-tickets' ); ?></h4>
+				<p><label for="remoteConnectPlanURL"><?php esc_html_e( 'Plans URL', 'live-support-tickets' ); ?></label>
+					<input type="url" class="regular-text" id="remoteConnectPlanURL" name="remoteConnectPlanURL" value="<?php echo esc_attr( $options['remoteConnectPlanURL'] ); ?>"></p>
+				<p><label for="remoteConnectSupportURL"><?php esc_html_e( 'Support URL', 'live-support-tickets' ); ?></label>
+					<input type="url" class="regular-text" id="remoteConnectSupportURL" name="remoteConnectSupportURL" value="<?php echo esc_attr( $options['remoteConnectSupportURL'] ); ?>"></p>
+				<p class="description"><?php esc_html_e( 'Leave the Plans URL blank to omit it. If no Support URL is set, the configured support page is used.', 'live-support-tickets' ); ?></p>
 
 				<h4>Registration Form</h4>
 				<select name="remoteConnectForm" id="remoteConnectForm">
@@ -7256,7 +7074,7 @@ static function adminOptions()
 				<h4>Client Plugin Integration</h4>
 				<p>Client plugins should use these endpoints from their server-side PHP code via <code>wp_remote_post()</code>. The base URL for API calls is:</p>
 				<input type="text" value="<?php echo esc_attr( rest_url( 'video-live-support/v1/remote/' ) ); ?>" readonly size="80" onclick="this.select();" />
-				<br>Configure this URL in client plugins as the <strong>Remote Connect URL</strong> (default: <code>https://consult.videowhisper.com</code>).
+				<br><?php esc_html_e( 'In compatible client plugins, set the Remote Connect URL to the root URL of this CRM website.', 'live-support-tickets' ); ?>
 
 				<?php
 				break;
@@ -7596,7 +7414,7 @@ static function adminOptions()
 				//if database name is set, test connection and list tables with row count
 				if ($options['accounts_db'] && $options['accounts_host'])
 				{
-					$accountsDB = new \mysqli($options['accounts_host'], $options['accounts_user'], $options['accounts_pass'], $options['accounts_db'], $options['accounts_port']);
+					$accountsDB = self::openAccountsDatabase( $options );
 					if ($accountsDB->connect_error) echo '<BR><font color="red">Database connection failed: ' . esc_html( $accountsDB->connect_error ) . '</font>';
 					else
 					{
@@ -7922,30 +7740,11 @@ static function adminOptions()
 				break;
 
 				case 'departments':
-
-				$options['departmentsConfig'] =  stripslashes( $options['departmentsConfig'] ) ;
-
-				//type: 0 = site, 1 = content site, 2 = content owner, 3 = user; 13 = custom user, 23 = custom user remote site
-				?>
-				<h3>Departments</h3>
-
-				<h4>Configure Public Departments</h4>
-				<textarea name="departmentsConfig" id="departmentsConfig" cols="100" rows="12"><?php echo esc_textarea( $options['departmentsConfig'] ); ?></textarea>
-				<br>Department definition includes index number as title [] that will be assigned to tickets, text label and type number referring to usage: 0 = contact site support, 1 = report content to site support, 2 = contact content creator, 3 = contact user).
-				<br>Departments are available based on context: types 1,2 show when "content" (post ID) parameter is included and type 3 when "creator" (user ID) is included.
-				<br>Departments can show multiple custom fields defined in Forms settings section, divided by |.
-				<br>Default Settings:<br><textarea readonly cols="100" rows="6"><?php echo esc_textarea( $optionsDefault['departmentsConfig'] ); ?></textarea>
-				<BR>Parsed configuration (should be an array or arrays):<BR>
-								<?php
-							echo esc_html( wp_json_encode( $options['departments'], JSON_PRETTY_PRINT ) );
-
-							if ( $options['departmentsConfig'] && !$options['departments'] )
-							{
-								echo '<br><b>Warning: Configuration syntax error! Please review & correct.</b>';
-							}
-				?>
-				<?php
-				break;
+					if ( $vws_departments_error ) {
+						echo '<div class="notice notice-error inline"><p>' . esc_html( $vws_departments_error->get_error_message() ) . '</p></div>';
+					}
+					\VWS_Support_Departments::editor( $options );
+					break;
 
 				case 'notifications':
 				$notification_section = isset( $_GET['section'] ) ? sanitize_key( wp_unslash( $_GET['section'] ?? '' ) ) : 'configuration';
@@ -8630,6 +8429,15 @@ static function adminOptions()
 					<p><strong><?php esc_html_e( 'The count is incomplete because a file or directory could not be read, a referenced file was missing, or the scan limit was reached.', 'live-support-tickets' ); ?></strong></p>
 				<?php endif; ?>
 			<?php endif; ?>
+
+			<h4><label for="readReceiptVisibility"><?php esc_html_e( 'Who can see read receipts?', 'live-support-tickets' ); ?></label></h4>
+			<select name="readReceiptVisibility" id="readReceiptVisibility" aria-describedby="vws-receipts-help">
+				<?php $receipt_visibility = \VWS_Read_Receipts::visibility( $options['readReceiptVisibility'] ?? '' ); ?>
+				<option value="representatives" <?php selected( $receipt_visibility, 'representatives' ); ?>><?php esc_html_e( 'Administrators and representatives', 'live-support-tickets' ); ?></option>
+				<option value="all" <?php selected( $receipt_visibility, 'all' ); ?>><?php esc_html_e( 'All participants', 'live-support-tickets' ); ?></option>
+				<option value="none" <?php selected( $receipt_visibility, 'none' ); ?>><?php esc_html_e( 'None', 'live-support-tickets' ); ?></option>
+			</select>
+			<p class="description" id="vws-receipts-help"><?php esc_html_e( 'A receipt shows when another participant views a sent message in the support app. Staff can also see receipts for representative messages. Choosing None stops collecting and displaying receipts.', 'live-support-tickets' ); ?></p>
 
 			<h4>Autosave Interval</h4>
 			<input name="autosaveInterval" type="number" id="autosaveInterval" min="5" max="300" value="<?php echo esc_attr( $options['autosaveInterval'] ?? 10 ); ?>" size="5" /> seconds

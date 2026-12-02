@@ -32,6 +32,7 @@ import {
 import Linkify from "linkify-react";
 
 import ChatHistory from "../components/ChatHistory";
+import { ConversationTools, ReplyDelivery } from "../components/ConversationTools";
 import SupportFields from "../components/SupportFields";
 
 import Recorder from '../components/Recorder';
@@ -360,7 +361,7 @@ export default class Ticket extends React.Component {
     if (!this.messagesLoaded) {
       this.messagesLoaded = true;
       this.messageIDs = nextMessageIDs;
-      this.requestScrollToBottom();
+      if (!this.openUnreadId) this.requestScrollToBottom();
       return { messages: nextMessages };
     }
 
@@ -403,6 +404,8 @@ export default class Ticket extends React.Component {
     const self = this;
 
     if (!params) params = new FormData();
+
+    if (state.replyDelivery?.choices) params.append('delivery_choice', state.deliveryChoice || state.replyDelivery.defaultChoice);
 
     const params0 = {
       ticket_id: props.appState.ticket_id,
@@ -616,10 +619,20 @@ export default class Ticket extends React.Component {
     if (data.balance) this.props.appStateUpdate({ balance: data.balance }); //update balance if provided
 
     if (data.messages) {
+      const firstHistory = !this.messagesLoaded;
+      if (firstHistory) this.openUnreadId = Number(data.attention?.unreadFromId) || 0;
       this.setState({
         ...this.processMessages(data.messages, Boolean(data.messageSent)),
         contacts: data.contacts,
+        readReceiptEndpoint: data.readReceiptEndpoint,
+        attentionEndpoint: data.attentionEndpoint,
+        attention: data.attention,
+        preferencesURL: data.replyDelivery?.preferencesURL,
+        replyDelivery: data.replyDelivery,
+        unreadFromId: firstHistory ? this.openUnreadId : state.unreadFromId,
         ticket_status: data.ticket_status,
+      }, () => {
+        if (firstHistory && this.openUnreadId) this.jumpToMessage(this.openUnreadId, false);
       });
     } else if (data.messageSent) {
       this.requestScrollToBottom();
@@ -642,7 +655,7 @@ export default class Ticket extends React.Component {
     if (data.messageSent) {
       this.lastAutosavedMessage = '';
       this.pendingSubmitMessage = '';
-      this.setState({ drafts: [] });
+      this.setState({ drafts: [], deliveryChoice: '' });
     }
 
     if (data.info) this.setState({ info: data.info });
@@ -792,6 +805,68 @@ export default class Ticket extends React.Component {
     this.autosaveTimer = setInterval(this.autosaveTick, interval);
     if (this.devMode) console.log('VideoWhisper/screens/Ticket autosaveStart interval', interval);
   }
+
+  visitConversationEndpoint = async (url, operation, ids = []) => {
+    const { appState, callURL } = this.props;
+    const contactID = appState.contact?.id || appState.contact_id;
+    if (!url || !appState.ticket_id || !contactID) return false;
+
+    try {
+      const server = new URL(callURL, window.location.href);
+      const endpoint = new URL(url, server);
+      if (endpoint.origin !== server.origin) return false;
+      const params = new FormData();
+      params.append('ticket_id', appState.ticket_id);
+      params.append('contact_id', contactID);
+      params.append('pin', appState.pin || '');
+      params.append('rep', appState.rep === 'undefined' ? '' : appState.rep || '');
+      if (operation) params.append('operation', operation);
+      ids.forEach(id => params.append('messages[]', id));
+      const response = await axios.post(endpoint.href, params, this.axiosConfig);
+      return response.data?.ok === true ? response.data : false;
+    } catch {
+      return false;
+    }
+  };
+
+  recordMessageReads = async (ids) => {
+    const { readReceiptEndpoint, attentionEndpoint } = this.state;
+    if (this.holdUnread) return false;
+    const receipt = readReceiptEndpoint ? this.visitConversationEndpoint(readReceiptEndpoint, '', ids) : true;
+    this.attentionWrite = attentionEndpoint ? this.visitConversationEndpoint(attentionEndpoint, 'seen', ids) : true;
+    const [recorded, positioned] = await Promise.all([receipt, this.attentionWrite]);
+    return Boolean(recorded && positioned);
+  };
+
+  changeAttention = async (operation) => {
+    if (this.changingAttention) return;
+    this.changingAttention = true;
+    if (operation === 'unread') {
+      this.holdUnread = true;
+      await this.attentionWrite;
+    }
+    const result = await this.visitConversationEndpoint(this.state.attentionEndpoint, operation);
+    this.changingAttention = false;
+    if (!result) {
+      if (operation === 'unread') this.holdUnread = false;
+      this.setState({ attentionError: this.txt('Could not save conversation preferences.') });
+      return;
+    }
+    this.setState({ attention: result.attention, attentionError: '' });
+    if (operation === 'unread' && this.props.appState.openTicket) {
+      this.props.appStateUpdate({ openTicket: 0 }, { screen: true });
+    }
+  };
+
+  jumpToMessage = (id, focus = true) => {
+    const node = this.layContent?.querySelector(`#message${Number(id)}`);
+    if (!node) return;
+    if (focus) {
+      node.tabIndex = -1;
+      node.focus({ preventScroll: true });
+    }
+    node.scrollIntoView({ block: 'center' });
+  };
 
   autosaveTick = (force = false) => {
     const { state, props } = this;
@@ -2096,14 +2171,22 @@ inverted={props.appState.config.darkMode}
       </span>
     );
 
+    if (state.created) header.push(
+      <ConversationTools key="conversationTools" messages={state.messages} attention={state.attention}
+        preferencesURL={state.preferencesURL} txt={txt} jump={this.jumpToMessage} change={this.changeAttention} />
+    );
+    if (state.attentionError) header.push(<p key="attentionError" role="alert">{state.attentionError}</p>);
+
     if (state.created)
       header.push(
         <ChatHistory
-          key="history"
+          key={`history-${props.appState.ticket_id}-${props.appState.contact?.id || props.appState.contact_id}`}
           appState={props.appState}
           appStateUpdate={props.appStateUpdate}
           messages={state.messages}
           messageEdit={this.onMessageEditButton}
+          unreadFromId={state.unreadFromId}
+          onMessagesRead={!this.holdUnread && (state.readReceiptEndpoint || state.attentionEndpoint) ? this.recordMessageReads : undefined}
         />
       );
 
@@ -2202,6 +2285,11 @@ inverted={props.appState.config.darkMode}
           }
         }
     }
+
+    if (state.replyDelivery?.rows?.length) form.push(
+      <ReplyDelivery key="replyDelivery" delivery={state.replyDelivery}
+        choice={state.deliveryChoice} update={deliveryChoice => this.setState({ deliveryChoice })} />
+    );
 
     form.push(
       <Form.Field key="message">

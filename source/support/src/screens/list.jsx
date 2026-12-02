@@ -54,6 +54,7 @@ constructor(props) {
 			lastRequest: 'load',
 			searchModalShow: false,
 			searchInput: '',
+			inboxView: 'inbox',
 			};
 		
 }
@@ -95,6 +96,7 @@ serverUpdate=(extra = {}) => {
 		filter_department: state.filterDepartment,
 		filter_search: state.filterSearch,
 		filter_tag: state.filterTag,
+		inbox_view: state.inboxView,
 		filter_older: state.filterOlder,
 		sort: state.filterSort,
 		 ...extra} );
@@ -332,7 +334,10 @@ clearTagFilter = () => {
 							return (
 							<Table.Row key={'ticket' + ticket.id}>	
 								<Table.Cell collapsing><Checkbox name={'t' + ticket.id} value={ticket.id} checked={state.selection.includes(ticket.id) ? true : false} onChange={this.onCheckbox} aria-label={txt('Select conversation') + ' ' + ticket.id} /></Table.Cell>
-								<Table.Cell><Icon name='box' />{ticket.department_name}<br/><Icon name='users' /><small>{ticket.contact_list}</small><br/>{tagCode}</Table.Cell>
+								<Table.Cell><Icon name='box' />{ticket.department_name}<br/><Icon name='users' /><small> {ticket.contact_list}</small><br/>{tagCode}
+									{ticket.inbox_unread && <Label size="mini" color="blue">{txt('Unread')}</Label>}
+									{ticket.inbox_pinned && <Label size="mini">{txt('Pinned')}</Label>}
+									{ticket.inbox_snoozed && <Label size="mini">{txt('Snoozed')}</Label>}</Table.Cell>
 								<Table.Cell onClick={this.ticketClick(ticket)} data-tooltip={txt('View Conversation')}><Icon name={ticket.first_rep?'user md':'user'} />{ticket.first_contact + ': ' + ticket.first_message}<br />{ticket.first_id !== ticket.last_id ? (
     <div>
       <Icon name={ticket.last_rep ? 'user md' : 'user'} />
@@ -476,6 +481,11 @@ let filterOlderOptions = [
 	{ key: '90', text: txt('3 Months'), value: 90 },
 ];
 form.push( <span key='filters' size="tiny">
+	<Dropdown className="v-select" aria-label={txt('Inbox view')} selection value={state.inboxView}
+		options={['inbox', 'unread', 'snoozed', 'all'].map((value, index) => ({
+			key: value, value, text: txt(['Inbox', 'Unread', 'Snoozed', 'All conversations'][index]),
+		}))}
+		onChange={(event, data) => this.setState({ inboxView: data.value, page: 0 }, () => this.serverUpdate())} />
 	<Button
 		key="searchButton"
 		size="small"

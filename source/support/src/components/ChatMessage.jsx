@@ -196,6 +196,13 @@ translationError(error, data) {
       );
 
     var messageID = "message" + message.ID;
+    const receipt = !isNotification && (
+      message.readReceipt === 'read' ? props.txt('Read by another participant') :
+      message.readReceipt === 'sent' ? props.txt('Sent') : null
+    );
+    const readable = !isNotification && !message.modeText && !isOwnMessage &&
+      Number(message.ID) > 0 && Number(message.contactID) > 0;
+
 
  var multilanguageCode = '';
     if (props.appState.config.multilanguage) multilanguageCode =  ( message.flag ? ( message.flag != props.appState.flag ? ( state.flag == props.appState.flag ? (<div> <Flag name={message.flag}/> <br/> {state.translation.split("\n").map((i,key) => {return <div key={key}>{i}</div>; })} <Flag name={state.flag}/></div>) : ( props.appState.config.translations ? <Button onClick={this.translationUpdate} compact basic size='tiny' disabled={state.updating} loading={state.updating} className={(props.darkMode?'inverted ':'')}><Flag name={message.flag}/> → <Flag name={props.appState.flag}/></Button> : <Flag name={message.flag}/> ) ) : <Flag name={message.flag}/> ): '' );
@@ -205,8 +212,14 @@ translationError(error, data) {
         className={className}
         key={message.ID}
         ref={props.messageRef}
+        data-readable-message={readable ? message.ID : undefined}
         id={messageID}
         name={messageID}>
+        {receipt && (
+          <span className="chatMessageReceipt" role="img" aria-label={receipt} title={receipt}>
+            <span aria-hidden="true">{message.readReceipt === 'read' ? '✓✓' : '✓'}</span>
+          </span>
+        )}
         {outputHead}
         {outputImage}
 

@@ -65,6 +65,7 @@
 		if (form) form.classList.add('vws-properties-form');
 		let entries = [];
 		let invalid = false;
+		const submit = config.bulk && form.querySelector('[data-vws-bulk-submit]');
 		details.hidden = false;
 		function write() {
 			textarea.value = '{' + entries.map(e => JSON.stringify(e.key) + ':' + e.raw).join(',') + '}';
@@ -82,12 +83,13 @@
 				});
 			}
 			review.hidden = !list.childElementCount;
+			if (submit) submit.disabled = invalid || !entries.length;
 		}
 		function apply(key, type, input) {
 			const value = input.value;
 			let replacement = null;
 			try {
-				if (type === 'download') replacement = input.checked ? '1' : '0';
+				if (type === 'download') replacement = config.bulk ? (value || null) : (input.checked ? '1' : '0');
 				else if (value !== '') {
 					if (type === 'number') {
 						if (!/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(value)) throw new Error('number');
@@ -104,6 +106,7 @@
 			} catch (error) { input.setCustomValidity(config.invalidValue); }
 			invalid = Array.from(fields.querySelectorAll('input, select')).some(el => !el.checkValidity());
 			status.textContent = invalid ? config.invalidValue : '';
+			if (submit) submit.disabled = invalid || !entries.length;
 			if (input.validationMessage) return;
 			if (key === 'frameRate') entries = entries.filter(e => e.key !== 'framerate');
 			const index = entries.findIndex(e => e.key === key);
@@ -112,10 +115,10 @@
 			else entries.push({ key, raw: replacement });
 			write();
 		}
-		details.addEventListener('toggle', function () {
+		function renderFields() {
 			if (!details.open) {
 				if (invalid) { details.open = true; return; }
-				rawArea.hidden = false;
+				rawArea.hidden = config.bulk;
 				return;
 			}
 			try { entries = parseObject(textarea.value); }
@@ -132,7 +135,8 @@
 				const label = document.createElement('label');
 				label.textContent = config.downloadNames?.[key] || config.fieldLabels?.[key] || key;
 				const choices = config.fieldChoices?.[key];
-				const input = document.createElement(type === 'boolean' || choices ? 'select' : 'input');
+				const radios = config.bulk && (checkbox || type === 'boolean') && !choices;
+				const input = document.createElement(!radios && (type === 'boolean' || choices) ? 'select' : 'input');
 				input.id = 'vws-property-' + rootIndex + '-' + fieldIndex++;
 				label.htmlFor = input.id;
 				let current = entries.find(e => e.key === key);
@@ -141,7 +145,9 @@
 					const limits = candidates.filter(e => ['number', 'string'].includes(typeof JSON.parse(e.raw)) && Number.isFinite(Number(JSON.parse(e.raw))) && Number(JSON.parse(e.raw)) > 0);
 					current = limits.length ? limits.reduce((a,b) => Number(JSON.parse(a.raw)) <= Number(JSON.parse(b.raw)) ? a : b) : current || candidates[0];
 				}
-				if (choices) {
+				if (radios) {
+					input.type = 'radio';
+				} else if (choices) {
 					input.append(new Option(config.notSet, ''));
 					for (const [value, label] of Object.entries(choices)) {
 						input.append(new Option(label, value));
@@ -167,14 +173,65 @@
 						input.value = type === 'text' && typeof parsed === 'string' ? parsed : current.raw;
 					}
 				}
-				input.addEventListener('input', () => apply(key, type, input));
-				input.addEventListener('change', () => apply(key, type, input));
-				if (checkbox) {
+				if (config.bulk) {
+					const keepLabel = document.createElement('label');
+					const keep = document.createElement('input');
+					keep.type = 'checkbox';
+					keep.checked = !current;
+					keepLabel.append(keep, ' ' + config.keep);
+					keepLabel.className = 'vws-properties-keep';
+					const edit = (control) => {
+						keep.checked = control.value === '';
+						apply(key, type, control);
+					};
+					const controls = [];
+					if (radios) {
+						const group = document.createElement('fieldset');
+						const legend = document.createElement('legend');
+						legend.textContent = label.textContent;
+						group.append(legend);
+						(checkbox ? ['1', '0'] : ['true', 'false']).forEach((value, index) => {
+							const radio = index === 0 ? input : document.createElement('input');
+							radio.type = 'radio';
+							radio.name = input.id;
+							radio.value = value;
+							radio.checked = !!current && current.raw === value;
+							const option = document.createElement('label');
+							option.append(radio, ' ' + (index === 0 ? config.enabled : config.disabled));
+							group.append(option);
+							controls.push(radio);
+							radio.addEventListener('change', () => edit(radio));
+						});
+						row.append(group);
+					} else {
+						controls.push(input);
+						row.append(label, input);
+						input.addEventListener('input', () => edit(input));
+						input.addEventListener('change', () => edit(input));
+					}
+					keep.addEventListener('change', () => {
+						if (!keep.checked) return;
+						controls.forEach(control => {
+							if (radios) control.checked = false;
+							else control.value = '';
+							control.setCustomValidity('');
+						});
+						entries = entries.filter(entry => entry.key !== key);
+						invalid = Array.from(fields.querySelectorAll('input, select')).some(el => !el.checkValidity());
+						status.textContent = invalid ? config.invalidValue : '';
+						write();
+					});
+					row.append(keepLabel);
+				} else if (checkbox) {
 					label.prepend(input);
 					row.appendChild(label);
 				} else {
 					row.appendChild(label);
 					row.appendChild(input);
+				}
+				if (!config.bulk) {
+					input.addEventListener('input', () => apply(key, type, input));
+					input.addEventListener('change', () => apply(key, type, input));
 				}
 				const hint = document.createElement('p');
 				hint.className = 'description';
@@ -210,7 +267,9 @@
 				});
 			} else Object.keys(config.fields).forEach(key => renderField(key, fields));
 			rawArea.hidden = true;
-		});
+		}
+		details.addEventListener('toggle', renderFields);
+		if (config.bulk) renderFields();
 		if (form) form.addEventListener('submit', function (event) {
 			if (invalid) { event.preventDefault(); details.open = true; status.textContent = config.invalidValue; }
 		});

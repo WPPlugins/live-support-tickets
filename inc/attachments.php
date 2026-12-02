@@ -459,6 +459,7 @@ trait Attachments {
 		header( 'Content-Security-Policy: sandbox' );
 		header( 'Content-Disposition: attachment; filename="' . str_replace( array( '"', "\r", "\n" ), '', $name ) . '"' );
 		header( 'Content-Length: ' . filesize( $path ) );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- Stream the authorized private attachment with bounded memory.
 		readfile( $path );
 		exit;
 	}

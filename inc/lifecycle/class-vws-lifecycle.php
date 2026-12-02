@@ -9,7 +9,6 @@ class VWS_Lifecycle {
 	const HOOK = 'vws_lifecycle_tick';
 	public static function boot() {
 		VWS_Lifecycle_Portal::boot();
-		VWS_Lifecycle_Bonus::boot();
 		VWS_Lifecycle_Connection_Support::boot();
 		add_filter(
 			'cron_schedules',
@@ -29,7 +28,6 @@ class VWS_Lifecycle {
 	}
 	public static function routes() {
 		VWS_Lifecycle_Connection::routes();
-		VWS_Lifecycle_Bonus::routes();
 		foreach ( array( 'status', 'verify' ) as $action ) {
 			register_rest_route(
 				'video-live-support/v1',
@@ -68,7 +66,7 @@ class VWS_Lifecycle {
 		global $wpdb;
 		$c = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id=%d AND confirmed>0', $wpdb->prefix . 'vws_contacts', $id ) );
 		if ( ! $c || ! VWliveSupport::contactAccessAllowed( $c ) ) {
-			throw new VWS_Lifecycle_Error( __( 'A confirmed, active contact is required.', 'live-support-tickets' ), 'lifecycle_contact', 403 ); }
+			throw new VWS_Lifecycle_Error( __( 'A confirmed, active contact is required.', 'live-support-tickets' ), 'lifecycle_contact', 403 ); } // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 		return $c;
 	}
 	/** Recheck revocation and ownership at use, including after an outbound proof request. */
@@ -76,7 +74,7 @@ class VWS_Lifecycle {
 		$a = $s->account( (int) $request->get_param( '_vws_lifecycle_account' ) );
 		$token = $request->get_param( 'account_token' );
 		if ( ! is_string( $token ) || ! hash_equals( (string) $a['token'], $token ) || (int) $a['contactId'] !== (int) $request->get_param( '_vws_lifecycle_contact' ) || empty( VWliveSupport::getOptions()['remoteConnectEnabled'] ) ) {
-			throw new VWS_Lifecycle_Error( __( 'Account authentication required.', 'live-support-tickets' ), 'vws_lifecycle_auth', 403 );
+			throw new VWS_Lifecycle_Error( __( 'Account authentication required.', 'live-support-tickets' ), 'vws_lifecycle_auth', 403 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 		}
 		self::contact( (int) $a['contactId'] );
 		return $a;
@@ -86,7 +84,7 @@ class VWS_Lifecycle {
 		global $wpdb;
 		foreach ( $tables as $suffix ) {
 			if ( ! in_array( $suffix, array( 'vws_lifecycle_messages', 'vws_lifecycle_codes' ), true ) || 'InnoDB' !== $wpdb->get_var( $wpdb->prepare( 'SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s', $wpdb->prefix . $suffix ) ) ) {
-				throw new VWS_Lifecycle_Error( __( 'Trial storage requires administrator database preparation. No login code was accepted.', 'live-support-tickets' ), 'lifecycle_storage', 503 );
+				throw new VWS_Lifecycle_Error( __( 'Trial storage requires administrator database preparation. No login code was accepted.', 'live-support-tickets' ), 'lifecycle_storage', 503 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 			}
 		}
 	}
@@ -123,7 +121,9 @@ class VWS_Lifecycle {
 			$quota_record = $s->query( 'SELECT plan_id,policy FROM vws_lifecycle_records WHERE object_kind="account" AND object_id=?', 'i', array( (int) $account['id'] ) )['rows'][0] ?? null;
 			if ( $quota_record ) { $quota_record['policy'] = json_decode( $quota_record['policy'], true ); }
 		}
-		$quota_applies = VWS_Account_Quota::non_premium( $account, $free_plan, $quota_record );
+		$org_id = VWS_Account_Quota::identity( (int) $account['contactId'] )['organization_id'];
+		$override = $org_id ? VWS_Account_Quota::organization_account_plan( $s, $s->organization_plan( $org_id ) ) : null;
+		$quota_applies = VWS_Account_Quota::non_premium( $account, $free_plan, $quota_record, array_merge( VWS_Account_Quota::prior_free_plans( $config ), array( $override['id'] ?? 0 ) ) );
 		return array_merge(
 			$status,
 			self::links( (int) $account['id'] ),
@@ -167,7 +167,7 @@ class VWS_Lifecycle {
 				if ( ! is_string( $proof_key ) || ! preg_match( '/\A[a-f0-9]{64}\z/', $proof_key ) ) {
 					throw new VWS_Lifecycle_Error( __( 'Update the website connection client and retry domain verification.', 'live-support-tickets' ), 'lifecycle_proof_key', 409 ); }
 				$requested_domain = is_wp_error( $site ) ? null : VWS_Lifecycle_Policy::domain( $site );
-				if ( ! $r || is_wp_error( $site ) || ! in_array( $plugin, self::plugins(), true ) || $r['domain'] !== $requested_domain ) {
+				if ( ! $r || is_wp_error( $site ) || ! in_array( $plugin, self::plugins(), true ) || ( $r['details']['project_plugin'] ?? $plugin ) !== $plugin || $r['domain'] !== $requested_domain ) {
 					throw new VWS_Lifecycle_Error( __( 'This site does not match the trial domain.', 'live-support-tickets' ), 'lifecycle_domain', 403 ); }
 				$rate = 'vws_trial_proof_' . $a['id'];
 				if ( get_transient( $rate ) ) {
@@ -230,8 +230,9 @@ class VWS_Lifecycle {
 		$pin       = static function ( $handle, $args, $url ) use ( $endpoint, $host, $address ) {
 			if ( $url !== $endpoint ) {
 				return; }
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Harden the WordPress HTTP transport with a validated DNS pin and no proxy or redirect.
 			if ( ! curl_setopt( $handle, CURLOPT_RESOLVE, array( $host . ':443:' . $address ) ) || ! curl_setopt( $handle, CURLOPT_PROXY, '' ) || ! curl_setopt( $handle, CURLOPT_SSL_VERIFYPEER, true ) || ! curl_setopt( $handle, CURLOPT_SSL_VERIFYHOST, 2 ) || ! curl_setopt( $handle, CURLOPT_FOLLOWLOCATION, false ) ) {
-				throw new VWS_Lifecycle_Error( __( 'The site-verification transport could not be secured.', 'live-support-tickets' ), 'lifecycle_transport', 503 ); }
+				throw new VWS_Lifecycle_Error( __( 'The site-verification transport could not be secured.', 'live-support-tickets' ), 'lifecycle_transport', 503 ); } // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 		};
 		add_action( 'requests-requests.before_request', $transport, PHP_INT_MAX, 5 );
 		add_action( 'http_api_curl', $pin, PHP_INT_MAX, 3 );
@@ -263,30 +264,37 @@ class VWS_Lifecycle {
 	public static function plugins() {
 		return array( 'videowhisper-live-streaming-integration', 'ppv-live-webcams', 'webcam-2way-videochat', 'picture-gallery', 'video-share-vod', 'paid-membership' ); }
 	/** Returns null to preserve legacy registration while the global rollout gate is off. */
-	public static function create_from_form( int $contact_id, array $form, array $options ) {
+	public static function create_from_form( int $contact_id, array $form, array $options, ?string $preferred_name = null, ?string $project_plugin = null ) {
 		$s = VWS_Lifecycle_Store::connect();
 		try {
 			$c = $s->config();
 			if ( ! $c['enabled'] ) {
 				return null; }
-			$plan_id = (int) ( $c['settings']['free_plan'] ?? 0 );
-			$p       = $s->query( 'SELECT properties FROM plans WHERE id=?', 'i', array( $plan_id ) )['rows'][0] ?? null;
-			$policy  = VWS_Lifecycle_Policy::from_properties( $p ? json_decode( $p['properties'], true ) : null );
-			if ( is_wp_error( $policy ) || ! $policy['enabled'] ) {
-				throw new VWS_Lifecycle_Error( __( 'The free trial plan needs administrator configuration.', 'live-support-tickets' ), 'lifecycle_plan', 503 ); }
+			$contact = self::contact( $contact_id );
+			$plan    = VWS_Account_Quota::registration_plan( $s, (int) $contact->organizationId, $c );
+			$policy  = VWS_Lifecycle_Policy::from_properties( $plan['properties'] );
+			if ( is_wp_error( $policy ) || ( ! $policy['enabled'] && ! $plan['organization_override'] ) ) {
+				throw new VWS_Lifecycle_Error( __( 'The free trial plan needs administrator configuration.', 'live-support-tickets' ), 'lifecycle_plan', 503 );
+			}
 			$domain = VWS_Lifecycle_Policy::domain( $form['fields']['Website']['value'] ?? '' );
 			if ( is_wp_error( $domain ) ) {
 				throw new VWS_Lifecycle_Error( $domain->get_error_message(), 'lifecycle_domain' ); }
-			$contact = self::contact( $contact_id );
-			$limit   = self::free_limit( $s, $contact, $policy['free_limit'] );
-			$a       = $s->create( $contact_id, (int) $contact->organizationId, $domain, $plan_id, $policy, $limit );
-			// No legacy success notification with a token. Pending verification is explained in My Accounts.
+			$limit = self::free_limit( $s, $contact, $policy['free_limit'] );
+			$a     = $s->create( $contact_id, (int) $contact->organizationId, $domain, $plan['id'], $policy, $limit, $preferred_name, $project_plugin );
+			if ( ! empty( $a['newly_created'] ) && ! $policy['enabled'] ) {
+				$s->notify_services( (int) $a['id'] );
+			}
+			$status = $s->status( $a );
 			/* translators: %s: account name. */
+			$message = __( 'Account %s is available in My Accounts.', 'live-support-tickets' );
+			if ( 'verification_required' === $status['state'] ) {
+				/* translators: %s: account name. */
+				$message = __( 'Account %s is ready for domain verification. Save its connection in your website plugin or contact support for an ownership review.', 'live-support-tickets' );
+			}
 			return array(
 				'created'    => true,
 				'account_id' => (int) $a['id'],
-				/* translators: %s: account name. */
-				'message'    => sprintf( __( 'Account %s is ready for domain verification. Save its connection in your website plugin or contact support for an ownership review.', 'live-support-tickets' ), $a['name'] ),
+				'message'    => sprintf( $message, $a['name'] ),
 			);
 		} finally {
 			$s->close(); }

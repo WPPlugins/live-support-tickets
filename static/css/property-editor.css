@@ -16,3 +16,15 @@
 /* Keep the adjacent legacy plan list from widening the mobile editor page. */
 .vws-properties-form + table.wp-list-table td,
 .vws-properties-form + table.wp-list-table td small { overflow-wrap: anywhere; }
+.vws-properties-field .vws-properties-keep {
+	display: block;
+	margin-top: .4rem;
+}
+.vws-properties-field fieldset legend {
+	font-weight: 600;
+	margin-bottom: .25rem;
+}
+.vws-properties-field fieldset label {
+	display: inline-block;
+	margin-inline-end: 1rem;
+}

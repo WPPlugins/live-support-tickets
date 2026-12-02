@@ -18,7 +18,7 @@ export default class App extends React.Component {
   //set false before build
   devMode = false;
   devServer = "https://consult.videowhisper.com/";
-  version = "2026.11.16.11.45"; //update to current date/time year.month.day.hour.minute for each build to stamp it (can be used for support/debug to identify version in use)
+  version = "2026.11.22.22.47"; //update to current date/time year.month.day.hour.minute for each build to stamp it (can be used for support/debug to identify version in use)
   // /wp-admin/admin-ajax.php?action=vws_app
   // /wp-json/video-live-support/v1/
 

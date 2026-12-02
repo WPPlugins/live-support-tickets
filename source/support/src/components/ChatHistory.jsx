@@ -4,6 +4,7 @@ import ReactDOM from 'react-dom';
 import PropTypes from 'prop-types';
 
 import ChatMessage from './ChatMessage';
+import MessageReadObserver from './MessageReadObserver';
 
 export default class ChatHistory extends Component {
 
@@ -14,6 +15,8 @@ export default class ChatHistory extends Component {
 
 	messages: PropTypes.array.isRequired,
 	messageEdit: PropTypes.func,
+	onMessagesRead: PropTypes.func,
+	unreadFromId: PropTypes.number,
  };
 
 
@@ -89,13 +92,31 @@ export default class ChatHistory extends Component {
   }
 
   componentDidMount() {
-   if(this.devMode)  console.log('components/ChatHistory componentDidMount', this.props);
+    this.updateReadObserver();
   }
 
   componentDidUpdate() {
-//	this.scrollToBottom();
+    this.updateReadObserver();
   }
-  
+
+  componentWillUnmount() {
+    this.readObserver?.disconnect();
+  }
+
+  updateReadObserver() {
+    const root = this.refs.messageList;
+    if (!this.props.onMessagesRead || typeof IntersectionObserver !== 'function' || this.readRoot !== root) {
+      this.readObserver?.disconnect();
+      this.readObserver = null;
+    }
+    if (!this.props.onMessagesRead || typeof IntersectionObserver !== 'function' || !root) return;
+    if (!this.readObserver) {
+      this.readRoot = root;
+      this.readObserver = new MessageReadObserver(ids => this.props.onMessagesRead?.(ids));
+    }
+    this.readObserver.observe(root.querySelectorAll('[data-readable-message]'));
+  }
+
   render() {
 	const { props, onScroll } = this;
 
@@ -145,7 +166,9 @@ export default class ChatHistory extends Component {
 
 		  //output
 		 this.mIDs.push(previousID); //remember displayed
-		 return output;
+		 return Number(message.ID) === props.unreadFromId
+		   ? <React.Fragment key={message.ID}><li className="vwsUnreadDivider">{this.txt('Unread messages')}</li>{output}</React.Fragment>
+		   : output;
 
 	  })
 	  }

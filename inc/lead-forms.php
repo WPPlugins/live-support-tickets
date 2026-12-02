@@ -112,6 +112,7 @@ trait LeadForms {
 		$script_src = add_query_arg( array( 'form' => $form_key, 'ver' => defined( 'VWLS_VERSION' ) ? VWLS_VERSION : '1' ), $script_url );
 		return array(
 			'script_url'                   => $script_url,
+			// phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- Copyable HTML for a destination outside this WordPress site.
 			'html'                         => '<div class="vw-lead-form"></div><script async src="' . esc_url( $script_src ) . '"></script>',
 			'site_manager_embed_shortcode' => '[vwsm_embed_script src="' . esc_url( $script_url ) . '" form="' . esc_attr( $form_key ) . '"]',
 		);

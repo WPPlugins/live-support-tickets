@@ -15,7 +15,7 @@ class VWS_Property_Editor {
 	public static function defaults() {
 		return array(
 			'account'      => "loginURL|text\nstreamUrl|text\nstreamsUrl|text\nnotifyUrl|text\nrestreamURL|text\nbroadcastPin|text\nplaybackPin|text\nrestrictPublish|text\nsuspended|boolean\nschedule|number\nschedulePath|text\nrecord|number\nrecordUser|text\nrecordPath|text\nrecordClean|number",
-			'plan'         => "connections|number\ntotalBitrate|number\nbitrate|number\naudioBitrate|number\nwidth|number\nheight|number\nframeRate|number\nstreamPlayers|number\nrecord|number\nrestream|number\nrestreamMax|number\nrestreamConcurrent|number\nschedule|number\nscheduleMax|number\nsite-manager-users|number\nsite-manager-rate-x|number\nsite-manager-context-advanced|number\nsite-manager-context-shared-max-chars|number\nsite-manager-attachment-types|json\nsite-manager-attachment-max-mb|number\nsite-manager-attachment-uploads-per-hour-user|number\nsite-manager-attachment-uploads-per-hour-server-user|number\nsite-manager-attachment-uploads-per-hour-account|number",
+			'plan'         => "connections|number\ntotalBitrate|number\nbitrate|number\naudioBitrate|number\nwidth|number\nheight|number\nframeRate|number\nstreamPlayers|number\nrecord|number\nrestream|number\nrestreamMax|number\nrestreamConcurrent|number\nschedule|number\nscheduleMax|number",
 			'organization' => 'accounts|number',
 		);
 	}
@@ -72,6 +72,9 @@ class VWS_Property_Editor {
 				}
 			}
 		}
+		if ( 'organization' === $kind ) {
+			$fields['accountPlan'] = 'number';
+		}
 		if ( 'plan' === $kind ) {
 			$fields['vws_plan_type'] = 'text';
 			$fields['vws_trial_end'] = 'text';
@@ -118,15 +121,17 @@ class VWS_Property_Editor {
 				'keys'  => array(),
 			),
 			'other'        => array(
-				'label' => __( 'Other properties', 'live-support-tickets' ),
-				'help'  => __( 'Additional configured fields, including organization account limits. Unlisted properties remain available in the manual JSON editor.', 'live-support-tickets' ),
+				'label' => 'organization' === $kind ? __( 'Accounts', 'live-support-tickets' ) : __( 'Other properties', 'live-support-tickets' ),
+				'help'  => 'organization' === $kind ? __( 'Choose the plan for new accounts owned by contacts in this organization and set the shared account allowance.', 'live-support-tickets' ) : __( 'Additional configured fields, including organization account limits. Unlisted properties remain available in the manual JSON editor.', 'live-support-tickets' ),
 				'keys'  => array(),
 			),
 		);
 		$trial     = array( 'vws_plan_type', 'vws_trial_end', 'vws_trial_enabled', 'vws_trial_days', 'vws_trial_renew_days', 'vws_trial_renew_limit', 'vws_inactivity_days', 'vws_warning_days', 'vws_legacy_inactivity_days', 'vws_free_accounts', 'vws_domain_required', 'vws_trial_fallback_plan' );
 		$streaming = array( 'connections', 'totalBitrate', 'bitrate', 'audioBitrate', 'width', 'height', 'frameRate', 'streamPlayers', 'record', 'restream', 'restreamMax', 'restreamConcurrent', 'schedule', 'scheduleMax' );
 		foreach ( $fields as $key => $type ) {
-			if ( in_array( $key, $download_keys, true ) ) {
+			if ( 'organization' === $kind && in_array( $key, array( 'accounts', 'accountPlan' ), true ) ) {
+				$group = 'other';
+			} elseif ( in_array( $key, $download_keys, true ) ) {
 				$group = 'downloads';
 			} elseif ( in_array( $key, $trial, true ) ) {
 				$group = 'trial';
@@ -142,31 +147,43 @@ class VWS_Property_Editor {
 		return array_filter( $groups, static fn( $group ) => ! empty( $group['keys'] ) );
 	}
 
+	/** Match fields to the configured download catalog. */
+	public static function download_names( $kind, $fields, $options ) {
+		$names = array();
+		if ( in_array( $kind, array( 'plan', 'organization' ), true ) && is_array( $options['downloadsCatalog'] ?? null ) ) {
+			foreach ( $options['downloadsCatalog'] as $item ) {
+				$key = is_array( $item ) ? ( $item['access'] ?? null ) : null;
+				if ( is_string( $key ) && isset( $fields[ $key ] ) && ! ( 'organization' === $kind && in_array( $key, array( 'accounts', 'accountPlan' ), true ) ) ) {
+					$names[ $key ] = is_string( $item['name'] ?? null ) ? $item['name'] : $key;
+				}
+			}
+		}
+		return $names;
+	}
+
 	/**
-	 * Render the editor and preserve the raw field.
+	 * Render a single record or a patch for selected plans.
 	 *
 	 * @param string $kind Property context.
 	 * @param string $value Existing properties.
 	 * @param array  $options CRM options.
+	 * @param array  $account_plans Native registration plan labels keyed by ID.
+	 * @param bool   $bulk Whether fields start unset and represent a patch.
 	 * @return void
 	 */
-	public static function render( $kind, $value, $options ) {
+	public static function render( $kind, $value, $options, array $account_plans = array(), $bulk = false ) {
 		$fields         = self::definitions( $kind, $options );
-		$download_keys  = array();
-		$download_names = array();
-		if ( in_array( $kind, array( 'plan', 'organization' ), true ) && ! empty( $options['downloadsCatalog'] ) && is_array( $options['downloadsCatalog'] ) ) {
-			foreach ( $options['downloadsCatalog'] as $item ) {
-				if ( is_array( $item ) && isset( $item['access'] ) && is_string( $item['access'] ) && isset( $fields[ $item['access'] ] ) ) {
-					$download_keys[]                   = $item['access'];
-					$download_names[ $item['access'] ] = isset( $item['name'] ) && is_string( $item['name'] ) ? $item['name'] : $item['access'];
-				}
-			}
-		}
+		$download_names = self::download_names( $kind, $fields, $options );
+		$download_keys  = array_keys( $download_names );
 		// Separate the final editor assets from caches of the private review candidate.
-		$asset_version = VWLS_VERSION . '-properties-3';
+		$asset_version = VWLS_VERSION . '-properties-5';
 		wp_enqueue_script( 'vws-property-editor', plugins_url( 'static/js/property-editor.js', dirname( __DIR__ ) . '/live-support-tickets.php' ), array(), $asset_version, true );
 		wp_enqueue_style( 'vws-property-editor', plugins_url( 'static/css/property-editor.css', dirname( __DIR__ ) . '/live-support-tickets.php' ), array(), $asset_version );
 		$config = array(
+			'bulk'               => $bulk,
+			'keep'               => __( 'Leave unchanged', 'live-support-tickets' ),
+			'enabled'            => __( 'Enabled', 'live-support-tickets' ),
+			'disabled'           => __( 'Disabled', 'live-support-tickets' ),
 			'fields'             => $fields,
 			'groups'             => self::groups( $kind, $fields, $download_keys ),
 			'downloadKeys'       => $download_keys,
@@ -175,13 +192,15 @@ class VWS_Property_Editor {
 			'fieldChoices'       => 'plan' === $kind ? array(
 				'vws_plan_type' => array( 'free' => __( 'Free', 'live-support-tickets' ), 'paid' => __( 'Paid', 'live-support-tickets' ) ),
 				'vws_trial_end' => array( 'suspend' => __( 'Suspend the account', 'live-support-tickets' ), 'free_plan' => __( 'Return to a free plan', 'live-support-tickets' ) ),
-			) : array(),
+			) : ( 'organization' === $kind ? array( 'accountPlan' => (object) $account_plans ) : array() ),
 			'fieldLabels'        => array(
+				'accountPlan' => __( 'New account plan', 'live-support-tickets' ),
 				'vws_plan_type' => __( 'Plan type', 'live-support-tickets' ),
 				'vws_trial_end' => __( 'At the end of the trial', 'live-support-tickets' ),
 				'vws_trial_fallback_plan' => __( 'Free fallback plan ID', 'live-support-tickets' ),
 			),
 			'fieldHelp'          => array(
+				'accountPlan' => __( 'Leave unset to use the site registration plan. A persistent plan has no trial deadline. Trial plans require reviewed trial enrollment in Accounts → Trial lifecycle. Existing accounts can be converted when changing an organization’s plan.', 'live-support-tickets' ),
 				'frameRate'                             => __( 'Maximum frames per second. Legacy framerate is read for compatibility; conflicting positive limits use the lower value. Opening the editor preserves the original JSON. Changing this field writes frameRate and removes its legacy alias. Update the streaming server before migrating saved properties.', 'live-support-tickets' ),
 				'accounts'                              => __( 'Shared organization pool for active free and trial accounts across all contacts. Suspended and non-trial premium accounts do not consume slots. Pro-plugin allowances are separate.', 'live-support-tickets' ),
 				'vws_free_accounts'                     => 'organization' === $kind ? __( 'Optional per-contact ceiling, from zero to 100, within the shared organization pool. It cannot increase the organization total.', 'live-support-tickets' ) : __( 'Per-contact trial-policy default when no organization project allowance is configured. Shared organization capacity and explicit per-contact overrides still apply.', 'live-support-tickets' ),
@@ -207,9 +226,9 @@ class VWS_Property_Editor {
 		);
 		echo '<tr><th><label for="vws-properties">' . esc_html__( 'Properties', 'live-support-tickets' ) . '</label></th><td>';
 		echo '<div class="vws-property-editor" data-config="' . esc_attr( wp_json_encode( $config ) ) . '">';
-		echo '<div class="vws-properties-raw"><textarea id="vws-properties" name="properties" cols="100" rows="4">' . esc_textarea( (string) $value ) . '</textarea></div>';
-		echo '<details class="vws-properties-details" hidden><summary>' . esc_html__( 'Edit common properties', 'live-support-tickets' ) . '</summary>';
-		echo '<p class="description">' . esc_html__( 'Only changed fields are applied. Clear a field to remove it. Other properties are preserved.', 'live-support-tickets' ) . '</p>';
+		echo '<div class="vws-properties-raw"' . ( $bulk ? ' hidden' : '' ) . '><textarea id="vws-properties" name="properties" cols="100" rows="4">' . esc_textarea( (string) $value ) . '</textarea></div>';
+		echo '<details class="vws-properties-details" hidden' . ( $bulk ? ' open' : '' ) . '><summary>' . esc_html__( 'Edit common properties', 'live-support-tickets' ) . '</summary>';
+		echo '<p class="description">' . ( $bulk ? esc_html__( 'Enter a value to change it on every selected plan. Select Leave unchanged again to discard that field’s edit.', 'live-support-tickets' ) : esc_html__( 'Only changed fields are applied. Clear a field to remove it. Other properties are preserved.', 'live-support-tickets' ) ) . '</p>';
 		echo '<div class="vws-properties-fields"></div></details><div class="vws-properties-review" hidden><strong>' . esc_html__( 'Changes to review before saving', 'live-support-tickets' ) . '</strong><ul></ul></div><p class="vws-properties-status" role="status"></p>';
 		echo '<p class="description"><a href="' . esc_url( admin_url( 'admin.php?page=vw-support&tab=accounts#vws-property-settings' ) ) . '">' . esc_html__( 'Configure property fields', 'live-support-tickets' ) . '</a></p></div></td></tr>';
 	}

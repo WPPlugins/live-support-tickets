@@ -9,6 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 /** Plan copies/defaults never assign a customer or enable a policy. */
 final class VWS_Plan_Admin {
+	private const PAGE_SIZE = 20;
 
 	/** Register cookie-authenticated POST actions. */
 	public static function boot() {
@@ -47,11 +48,22 @@ final class VWS_Plan_Admin {
 	 * @param mixed $value Candidate ID.
 	 * @return int
 	 */
-	private static function id( $value ) {
+	public static function id( $value ) {
 		if ( ! ( is_int( $value ) || ( is_string( $value ) && ctype_digit( $value ) ) ) || (int) $value < 1 || (float) $value > 2147483647 ) {
 			return 0;
 		}
 		return (int) $value;
+	}
+
+	/** Aggregate counts for the visible plans with a single prepared query. */
+	public static function account_counts( VWS_Lifecycle_Store $store, array $ids ): array {
+		if ( ! $ids ) {
+			return array();
+		}
+		$slots = implode( ',', array_fill( 0, count( $ids ), '?' ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Only generated placeholders form SQL syntax.
+		$rows = $store->query( "SELECT planId, COUNT(*) AS total FROM accounts WHERE planId IN ($slots) GROUP BY planId", str_repeat( 'i', count( $ids ) ), $ids )['rows'];
+		return array_column( $rows, 'total', 'planId' );
 	}
 
 	/**
@@ -101,15 +113,20 @@ final class VWS_Plan_Admin {
 		return 1 === $changed;
 	}
 
+	/** Enforce the same native administrator boundary for each plan write. */
+	public static function require_native_post() {
+		if ( ! current_user_can( 'manage_options' ) || get_current_user_id() !== wp_validate_auth_cookie( '', 'logged_in' ) || 'POST' !== sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) {
+			wp_die( esc_html__( 'Live Support Tickets: A signed-in administrator POST is required.', 'live-support-tickets' ), '', array( 'response' => 403 ) );
+		}
+	}
+
 	/**
 	 * Validate native actor, operation, exact object and scoped nonce before writes.
 	 *
 	 * @throws RuntimeException When a committed copy returns no ID.
 	 */
 	public static function handle() {
-		if ( ! current_user_can( 'manage_options' ) || get_current_user_id() !== wp_validate_auth_cookie( '', 'logged_in' ) || 'POST' !== sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) {
-			wp_die( esc_html__( 'Live Support Tickets: A signed-in administrator POST is required.', 'live-support-tickets' ), '', array( 'response' => 403 ) );
-		}
+		self::require_native_post();
 		$kind = isset( $_POST['kind'] ) && is_string( $_POST['kind'] ) ? sanitize_text_field( wp_unslash( $_POST['kind'] ) ) : '';
 		$op   = isset( $_POST['operation'] ) && is_string( $_POST['operation'] ) ? sanitize_text_field( wp_unslash( $_POST['operation'] ) ) : '';
 		$id   = self::id( isset( $_POST['plan_id'] ) && is_string( $_POST['plan_id'] ) ? sanitize_text_field( wp_unslash( $_POST['plan_id'] ) ) : null );
@@ -243,13 +260,23 @@ final class VWS_Plan_Admin {
 			$config  = $store->config();
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Fixed table identifier, no request interpolation.
 			$total = (int) ( $store->query( "SELECT COUNT(*) AS total FROM {$map['table']}" )['rows'][0]['total'] ?? 0 );
-			$pages = max( 1, (int) ceil( $total / 20 ) );
+			$pages = max( 1, (int) ceil( $total / self::PAGE_SIZE ) );
 			$page  = min( $pages, max( 1, isset( $_GET['paged'] ) && is_string( $_GET['paged'] ) ? (int) $_GET['paged'] : 1 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only bounded pagination.
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Fixed table and bound pagination values.
-			$rows = $store->query( "SELECT id,name,properties FROM {$map['table']} ORDER BY id ASC LIMIT ? OFFSET ?", 'ii', array( 20, ( $page - 1 ) * 20 ) )['rows'];
+			$rows = $store->query( "SELECT id,name,properties FROM {$map['table']} ORDER BY id ASC LIMIT ? OFFSET ?", 'ii', array( self::PAGE_SIZE, ( $page - 1 ) * self::PAGE_SIZE ) )['rows'];
 		} catch ( Throwable $e ) {
 			echo '<div class="notice notice-error"><p>' . esc_html__( 'Live Support Tickets: Plans could not be loaded. Check the account database connection.', 'live-support-tickets' ) . '</p></div>';
 			return;
+		}
+		$account_list = 'account' === $kind;
+		$counts       = array();
+		if ( $account_list ) {
+			try {
+				$counts = self::account_counts( $store, array_map( 'intval', array_column( $rows, 'id' ) ) );
+			} catch ( Throwable $error ) {
+				$counts = null;
+				echo '<div class="notice notice-warning"><p>' . esc_html__( 'Live Support Tickets: Account counts are temporarily unavailable.', 'live-support-tickets' ) . '</p></div>';
+			}
 		}
 		echo '<style>
 			.vws-plan-list{table-layout:fixed;width:100%}
@@ -270,19 +297,32 @@ final class VWS_Plan_Admin {
 		if ( in_array( $result, array( 'replicate', 'default' ), true ) ) {
 			echo '<div class="notice notice-success"><p>' . ( 'replicate' === $result ? esc_html__( 'Live Support Tickets: Plan replicated. Review the copy above before making changes.', 'live-support-tickets' ) : esc_html__( 'Live Support Tickets: Default plan saved. Existing plan assignments are unchanged.', 'live-support-tickets' ) ) . '</p></div>';
 		}
-		echo '<table class="wp-list-table widefat striped vws-plan-list"><thead><tr><th scope="col" class="vws-plan-id">' . esc_html__( 'ID', 'live-support-tickets' ) . '</th><th scope="col" class="vws-plan-name">' . esc_html__( 'Name', 'live-support-tickets' ) . '</th><th scope="col">' . esc_html__( 'Properties', 'live-support-tickets' ) . '</th>';
-		if ( 'organization' === $kind ) {
-			echo '<th scope="col" class="vws-plan-count">' . esc_html__( 'Organizations', 'live-support-tickets' ) . '</th>';
+		if ( $account_list ) {
+			do_action( 'vws_crm_account_plan_list_actions_v1', $rows, $page, $result );
 		}
+		echo '<table class="wp-list-table widefat striped vws-plan-list"><thead><tr>';
+		if ( $account_list ) {
+			do_action( 'vws_crm_account_plan_column_header_v1' );
+		}
+		echo '<th scope="col" class="vws-plan-id">' . esc_html__( 'ID', 'live-support-tickets' ) . '</th><th scope="col" class="vws-plan-name">' . esc_html__( 'Name', 'live-support-tickets' ) . '</th><th scope="col">' . esc_html__( 'Properties', 'live-support-tickets' ) . '</th>';
+		echo '<th scope="col" class="vws-plan-count">' . ( $account_list ? esc_html__( 'Accounts', 'live-support-tickets' ) : esc_html__( 'Organizations', 'live-support-tickets' ) ) . '</th>';
 		echo '<th scope="col" class="vws-plan-controls">' . esc_html__( 'Actions', 'live-support-tickets' ) . '</th></tr></thead><tbody>';
 		foreach ( $rows as $row ) {
 			$id = (int) $row['id'];
-			echo '<tr><td>' . (int) $id . '</td><td>' . esc_html( $row['name'] );
+			echo '<tr>';
+			if ( $account_list ) {
+				do_action( 'vws_crm_account_plan_column_v1', $row );
+			}
+			echo '<td>' . (int) $id . '</td><td>' . esc_html( $row['name'] );
 			if ( $id === $default ) {
 				echo ' <span class="vws-plan-default">' . esc_html__( 'Default', 'live-support-tickets' ) . '</span>';
 			}
 			echo '</td><td class="vws-plan-properties"><details><summary>' . esc_html__( 'View properties', 'live-support-tickets' ) . '</summary><pre>' . esc_html( $row['properties'] ) . '</pre></details></td>';
-			if ( 'organization' === $kind ) {
+			if ( $account_list ) {
+				$url = add_query_arg( array( 'page' => 'vw-support-accounts', 'planId' => $id ), admin_url( 'admin.php' ) );
+				// The filter includes every assigned account, including suspended accounts.
+				echo '<td>' . ( null === $counts ? '—' : '<a href="' . esc_url( $url ) . '">' . esc_html( number_format_i18n( $counts[ $id ] ?? 0 ) ) . '</a>' ) . '</td>';
+			} else {
 				$count = $store->query( 'SELECT COUNT(*) AS total FROM organizations WHERE organizationPlanId=?', 'i', array( $id ) )['rows'][0]['total'] ?? 0;
 				echo '<td>' . (int) $count . '</td>';
 			}
@@ -321,7 +361,7 @@ final class VWS_Plan_Admin {
 			echo '</div></td></tr>';
 		}
 		if ( ! $rows ) {
-			echo '<tr><td colspan="' . ( 'organization' === $kind ? 5 : 4 ) . '">' . esc_html__( 'No plans found.', 'live-support-tickets' ) . '</td></tr>';
+			echo '<tr><td colspan="' . ( $account_list && has_action( 'vws_crm_account_plan_column_header_v1' ) ? 6 : 5 ) . '">' . esc_html__( 'No plans found.', 'live-support-tickets' ) . '</td></tr>';
 		}
 		echo '</tbody></table>';
 		if ( $pages > 1 ) {

@@ -1,6 +1,9 @@
 <?php
 /** Native, owner-scoped trial actions and renewal conversations. @package LiveSupportTickets */
 defined( 'ABSPATH' ) || exit;
+
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exceptions are escaped by native HTML handlers or serialized as REST errors.
+
 class VWS_Lifecycle_Customer {
 	public static function owner() {
 		if ( ! is_user_logged_in() && VWS_Lifecycle_Portal::session() ) {
@@ -237,13 +240,31 @@ class VWS_Lifecycle_Customer {
 	}
 	/** Transactional receipt + message; retry converges without extending again or duplicating a ticket. */
 	public static function conversation( string $key, int $account_id, object $contact, array $data ) {
+		$meta = array(
+			'created_contact'     => (int) $contact->id,
+			'created_by'          => 'trial_renewal',
+			'lifecycle_operation' => $key,
+			'account_id'          => $account_id,
+			'fields'              => $data,
+		);
+		/* translators: 1: account ID, 2: renewal reason, 3: customer message. */
+		$content = sprintf( __( 'Trial renewal for account #%1$d. Reason: %2$s. Message: %3$s', 'live-support-tickets' ), $account_id, self::reasons()[ $data['reason'] ] ?? $data['reason'], $data['message'] );
+		try {
+			return self::create_conversation( $key, $contact, (int) self::form_settings()['department'], $meta, $content );
+		} catch ( VWS_Lifecycle_Error $e ) {
+			throw new VWS_Lifecycle_Error( __( 'Your renewal is recorded. Retry this same submission to complete its support conversation without granting another extension.', 'live-support-tickets' ), $e->reason, $e->getCode() );
+		}
+	}
+
+	/** Create an owner-scoped conversation with a transactional, idempotent receipt. */
+	public static function create_conversation( string $key, object $contact, int $department, array $meta, string $content ): int {
 		global $wpdb;
 		$receipt = $wpdb->prefix . 'vws_lifecycle_messages';
 		$tables  = array( $receipt, $wpdb->prefix . 'vws_tickets', $wpdb->prefix . 'vws_ticket_contacts', $wpdb->prefix . 'vws_messages' );
 		foreach ( $tables as $table ) {
 			$engine = $wpdb->get_var( $wpdb->prepare( 'SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s', $table ) );
 			if ( 'InnoDB' !== $engine ) {
-				throw new VWS_Lifecycle_Error( __( 'Your renewal is recorded, but its conversation needs administrator database preparation. Retry this same submission after support resolves it.', 'live-support-tickets' ), 'lifecycle_conversation', 503 ); }
+				throw new VWS_Lifecycle_Error( __( 'The support conversation needs administrator database preparation.', 'live-support-tickets' ), 'lifecycle_conversation', 503 ); }
 		}
 		$wpdb->query( 'START TRANSACTION' );
 		try {
@@ -251,19 +272,11 @@ class VWS_Lifecycle_Customer {
 			if ( $prior ) {
 				$wpdb->query( 'COMMIT' );
 				return (int) $prior; }
-			$now  = time();
-			$f    = self::form_settings();
-			$meta = array(
-				'created_contact'     => (int) $contact->id,
-				'created_by'          => 'trial_renewal',
-				'lifecycle_operation' => $key,
-				'account_id'          => $account_id,
-				'fields'              => $data,
-			);
-			$ok   = $wpdb->insert(
+			$now = time();
+			$ok  = $wpdb->insert(
 				$tables[1],
 				array(
-					'department' => (int) $f['department'],
+					'department' => $department,
 					'created'    => $now,
 					'updated'    => $now,
 					'meta'       => maybe_serialize( $meta ),
@@ -277,8 +290,6 @@ class VWS_Lifecycle_Customer {
 			$tid  = (int) $wpdb->insert_id;
 			if ( ! $ok || ! $tid ) {
 				throw new RuntimeException(); }
-			/* translators: 1: account ID, 2: renewal reason, 3: customer message. */
-			$content = sprintf( __( 'Trial renewal for account #%1$d. Reason: %2$s. Message: %3$s', 'live-support-tickets' ), $account_id, self::reasons()[ $data['reason'] ] ?? $data['reason'], $data['message'] );
 			if ( ! $wpdb->insert(
 				$tables[2],
 				array(
@@ -310,6 +321,6 @@ class VWS_Lifecycle_Customer {
 			return $tid;
 		} catch ( Throwable $e ) {
 			$wpdb->query( 'ROLLBACK' );
-			throw new VWS_Lifecycle_Error( __( 'Your renewal is recorded. Retry this same submission to complete its support conversation without granting another extension.', 'live-support-tickets' ), 'lifecycle_conversation', 503 ); }
+			throw new VWS_Lifecycle_Error( __( 'The support conversation could not be saved. Retry this same request.', 'live-support-tickets' ), 'lifecycle_conversation', 503 ); }
 	}
 }

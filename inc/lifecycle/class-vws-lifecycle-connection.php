@@ -9,7 +9,7 @@ class VWS_Lifecycle_Connection {
 		return in_array( $params['connection_only'] ?? 0, array( 1, '1' ), true );
 	}
 	public static function supports_product( $slug ): bool {
-		return is_string( $slug ) && array_key_exists( $slug, VWS_Lifecycle_Bonus::products() );
+		return is_string( $slug ) && array_key_exists( $slug, VWS_CRM_Connected_Projects::products() );
 	}
 	public static function validate_product( array $params ): ?WP_Error {
 		if ( self::requested( $params ) && ! self::supports_product( $params['client_plugin'] ?? null ) ) {
@@ -68,18 +68,9 @@ class VWS_Lifecycle_Connection {
 				'methods'             => 'POST',
 				'permission_callback' => '__return_true',
 				'callback'            => static function () {
-					$products = array_map( 'strval', array_keys( VWS_Lifecycle_Bonus::products() ) );
-					return array( 'kind' => 'contact_only', 'products' => $products, 'updater_connection' => (bool) $products );
+					$products = array_map( 'strval', array_keys( VWS_CRM_Connected_Projects::products() ) );
+					return array( 'kind' => 'contact_only', 'products' => $products, 'updater_connection' => (bool) $products && (bool) apply_filters( 'vws_crm_updater_identity_available_v1', false ) );
 				},
-			)
-		);
-		register_rest_route(
-			'video-live-support/v1',
-			'/connection/updater',
-			array(
-				'methods'             => 'POST',
-				'permission_callback' => array( 'VWS_Pro_Installs', 'permission' ),
-				'callback'            => array( __CLASS__, 'from_updater' ),
 			)
 		);
 		foreach ( array( 'status', 'verify', 'disconnect' ) as $action ) {
@@ -95,9 +86,9 @@ class VWS_Lifecycle_Connection {
 	}
 	/** Reuse a verified Updater site after a separate, explicit plugin opt-in. */
 	public static function from_updater( WP_REST_Request $request ) {
-		$allowed = VWS_Pro_Installs::permission( $request );
-		if ( is_wp_error( $allowed ) ) {
-			return $allowed;
+		$allowed = apply_filters( 'vws_crm_updater_identity_permission_v1', null, $request );
+		if ( true !== $allowed ) {
+			return is_wp_error( $allowed ) ? $allowed : new WP_Error( 'vws_updater_unavailable', __( 'A managed Updater connection is unavailable.', 'live-support-tickets' ), array( 'status' => 503 ) );
 		}
 		$body = $request->get_json_params();
 		$site = VWS_Lifecycle_Policy::site( $body['site'] ?? '' );
@@ -111,7 +102,10 @@ class VWS_Lifecycle_Connection {
 		try {
 			$store = VWS_Lifecycle_Store::connect();
 			$digest = hash( 'sha256', $credential );
-			$owner = VWS_Pro_Installs::support_owner( $store, $id, $site, $digest );
+			$owner = apply_filters( 'vws_crm_updater_bound_owner_v1', null, $store, $id, $site, $digest );
+			if ( ! is_object( $owner ) || empty( $owner->id ) ) {
+				return new WP_Error( 'vws_updater_unavailable', __( 'A managed Updater connection is unavailable.', 'live-support-tickets' ), array( 'status' => 503 ) );
+			}
 			$identity = array( 'account' => $id, 'digest' => $digest );
 			$rate = 'vws_updater_connect_' . hash( 'sha256', $id . '|' . $slug );
 			if ( get_transient( $rate ) ) {
@@ -178,8 +172,8 @@ class VWS_Lifecycle_Connection {
 				);
 				if ( 'paused' === $state['state'] ) {
 					$state['state'] = 'trial_ended'; }
-				$offer = VWS_Lifecycle_Bonus::offer( $s, $session, $request->get_param( 'connection_token' ) );
-				$account = VWS_Lifecycle_Bonus::connected_account( $s, $session, $request->get_param( 'connection_token' ) );
+				$offer = apply_filters( 'vws_crm_connected_trial_offer_v1', null, $s, $session, $request->get_param( 'connection_token' ) );
+				$account = VWS_CRM_Connected_Projects::connected_account( $s, $session, $request->get_param( 'connection_token' ) );
 
 				return new WP_REST_Response(
 					array_merge(
@@ -293,7 +287,8 @@ class VWS_Lifecycle_Connection {
 		$owned = ! $store;
 		$store = $store ?? VWS_Lifecycle_Store::connect();
 		try {
-			if ( ! VWS_Pro_Installs::settings()['enabled'] || (int) VWS_Pro_Installs::support_owner( $store, $link['account'], $session['site'], $link['digest'] )->id !== $session['contact_id'] ) {
+			$owner = apply_filters( 'vws_crm_updater_bound_owner_v1', null, $store, $link['account'], $session['site'], $link['digest'] );
+			if ( ! is_object( $owner ) || (int) ( $owner->id ?? 0 ) !== $session['contact_id'] ) {
 				throw new VWS_Lifecycle_Error( __( 'Reconnect the website in VideoWhisper Updater.', 'live-support-tickets' ), 'vws_connection_auth', 403 );
 			}
 		} finally {

@@ -27,14 +27,14 @@ class VWS_Lifecycle_Portal {
 		$token = bin2hex( random_bytes( 32 ) );
 		$expires = time() + 10 * MINUTE_IN_SECONDS;
 		if ( ! set_transient( 'vws_trial_flow_' . hash( 'sha256', $token ), array( 'email_hash' => hash( 'sha256', $email ), 'expires' => $expires ), 10 * MINUTE_IN_SECONDS ) || ! setcookie( self::flow_cookie(), $token, array( 'expires' => $expires, 'path' => '/', 'secure' => is_ssl() || 'local' !== wp_get_environment_type(), 'httponly' => true, 'samesite' => 'Strict' ) ) ) {
-			throw new VWS_Lifecycle_Error( __( 'Trial email access needs administrator database preparation.', 'live-support-tickets' ), 'lifecycle_code_store', 503 );
+			throw new VWS_Lifecycle_Error( __( 'Trial email access needs administrator database preparation.', 'live-support-tickets' ), 'lifecycle_code_store', 503 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 		}
 	}
 	private static function verify_flow( string $email, $csrf ) {
 		$token = self::flow_token();
 		$flow = $token ? get_transient( 'vws_trial_flow_' . hash( 'sha256', $token ) ) : null;
 		if ( ! is_array( $flow ) || ! is_int( $flow['expires'] ?? null ) || $flow['expires'] < time() || ! is_string( $flow['email_hash'] ?? null ) || ! hash_equals( $flow['email_hash'], hash( 'sha256', $email ) ) || ! is_string( $csrf ) || ! hash_equals( self::flow_csrf(), $csrf ) ) {
-			throw new VWS_Lifecycle_Error( __( 'Request a new email code in this browser before confirming trial access.', 'live-support-tickets' ), 'lifecycle_login_csrf', 403 );
+			throw new VWS_Lifecycle_Error( __( 'Request a new email code in this browser before confirming trial access.', 'live-support-tickets' ), 'lifecycle_login_csrf', 403 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 		}
 	}
 	public static function boot() {
@@ -67,10 +67,10 @@ class VWS_Lifecycle_Portal {
 	public static function contact() {
 		$data = self::session();
 		if ( ! $data ) {
-			throw new VWS_Lifecycle_Error( __( 'Your trial-management session expired. Request a new email code.', 'live-support-tickets' ), 'lifecycle_portal', 403 ); }
+			throw new VWS_Lifecycle_Error( __( 'Your trial-management session expired. Request a new email code.', 'live-support-tickets' ), 'lifecycle_portal', 403 ); } // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 		$c = VWS_Lifecycle::contact( $data['contact_id'] );
 		if ( 'email' !== $c->type || ! hash_equals( $data['email_hash'], hash( 'sha256', strtolower( $c->contact ) ) ) ) {
-			throw new VWS_Lifecycle_Error( __( 'Your contact changed. Request a fresh email code.', 'live-support-tickets' ), 'lifecycle_portal', 403 ); }
+			throw new VWS_Lifecycle_Error( __( 'Your contact changed. Request a fresh email code.', 'live-support-tickets' ), 'lifecycle_portal', 403 ); } // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 		return $c;
 	}
 	public static function csrf( int $id ) {
@@ -80,7 +80,7 @@ class VWS_Lifecycle_Portal {
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput,WordPress.Security.NonceVerification.Missing -- This validates the dedicated trial-session CSRF MAC, not a WordPress login nonce.
 		$value = $_POST['portal_csrf'] ?? '';
 		if ( ! is_string( $value ) || ! self::session() || ! hash_equals( self::csrf( $id ), $value ) ) {
-			throw new VWS_Lifecycle_Error( __( 'This trial form expired. Reload it before continuing.', 'live-support-tickets' ), 'lifecycle_csrf', 403 ); }
+			throw new VWS_Lifecycle_Error( __( 'This trial form expired. Reload it before continuing.', 'live-support-tickets' ), 'lifecycle_csrf', 403 ); } // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 	}
 	public static function render() {
 		nocache_headers();
@@ -150,7 +150,7 @@ class VWS_Lifecycle_Portal {
 			$wpdb->query( 'ROLLBACK' );
 			if ( $e instanceof VWS_Lifecycle_Error ) {
 				throw $e;
-			} throw new VWS_Lifecycle_Error( __( 'Trial email access needs administrator database preparation.', 'live-support-tickets' ), 'lifecycle_code_store', 503 ); }
+			} throw new VWS_Lifecycle_Error( __( 'Trial email access needs administrator database preparation.', 'live-support-tickets' ), 'lifecycle_code_store', 503 ); } // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 	}
 	public static function consume_code( string $key, $code ) {
 		global $wpdb;
@@ -183,7 +183,7 @@ class VWS_Lifecycle_Portal {
 			$wpdb->query( 'ROLLBACK' );
 			if ( $e instanceof VWS_Lifecycle_Error ) {
 				throw $e;
-			} throw new VWS_Lifecycle_Error( __( 'Trial email access needs administrator database preparation.', 'live-support-tickets' ), 'lifecycle_code_store', 503 ); }
+			} throw new VWS_Lifecycle_Error( __( 'Trial email access needs administrator database preparation.', 'live-support-tickets' ), 'lifecycle_code_store', 503 ); } // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain text for escaped HTML or structured REST errors.
 	}
 	public static function post() {
 		try {
